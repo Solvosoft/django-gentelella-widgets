@@ -24,7 +24,6 @@ queryset is empty.
 
 import copy
 import dataclasses
-import json
 import re
 import threading
 from collections import OrderedDict
@@ -51,6 +50,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella import chartjs
 from djgentelella.authorization import evaluate_condition
@@ -492,7 +492,7 @@ def parse_filters(raw):
     """The ``gtfilters`` query parameter: a JSON list of filters of the
     parameter document (:mod:`djgentelella.datasources.query`)."""
     try:
-        filters = json.loads(raw)
+        filters = json_loads(raw)
     except ValueError:
         raise ValidationError({'gtfilters': [_('not valid JSON')]})
     if not isinstance(filters, list) or not all(isinstance(item, dict)

@@ -38,6 +38,7 @@ try:
     from selenium.common.exceptions import (
         StaleElementReferenceException, WebDriverException,
     )
+    from selenium.webdriver.common.action_chains import ActionChains
     from selenium.webdriver.chrome.options import Options
     from selenium.webdriver.chrome.service import Service
     from selenium.webdriver.common.by import By
@@ -47,7 +48,7 @@ try:
     HAS_SELENIUM = True
 except ImportError:                                  # pragma: no cover
     HAS_SELENIUM = False
-    By = EC = Keys = WebDriverWait = None
+    ActionChains = By = EC = Keys = WebDriverWait = None
     WebDriverException = StaleElementReferenceException = Exception
 
 

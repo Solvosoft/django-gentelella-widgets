@@ -14,7 +14,6 @@ reach that object, see :func:`has_document_access`.
 """
 import base64
 import binascii
-import json
 import logging
 
 from django.conf import settings
@@ -22,6 +21,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core import signing
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.utils.module_loading import import_string
+from djgentelella.jsonutils import loads as json_loads
 
 logger = logging.getLogger('djgentelella')
 
@@ -82,7 +82,7 @@ def decode_document_value(value):
     if reference is not None:
         return reference
     try:
-        data = json.loads(base64.b64decode(value.encode()).decode())
+        data = json_loads(base64.b64decode(value.encode()).decode())
     except (AttributeError, binascii.Error, UnicodeError, ValueError,
             RecursionError):
         return None

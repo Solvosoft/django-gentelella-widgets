@@ -1,8 +1,8 @@
-import json
 
 from django.contrib.admin.models import LogEntry
 from django_filters.rest_framework import CharFilter, ChoiceFilter, FilterSet
 from django_filters import DateTimeFromToRangeFilter
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.fields.drfdatetime import DateTimeRangeTextWidget
 from djgentelella.history.utils import action_choices
 
@@ -31,7 +31,7 @@ class HistoryFilterSet(FilterSet):
         does not implement JSONField containment.
         """
         try:
-            wanted = json.loads(value)
+            wanted = json_loads(value)
         except (TypeError, ValueError):
             return queryset.none()
         if not isinstance(wanted, dict) or not wanted:

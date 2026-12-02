@@ -5,7 +5,6 @@ import json
 
 from django.contrib.auth.models import Group
 from django.test import tag
-from selenium.webdriver.common.action_chains import ActionChains
 
 from demoapp.models import SupportTicket
 from djgentelella.designs import engine, publishing
@@ -13,7 +12,7 @@ from djgentelella.flows import get_flow
 from djgentelella.flows.models import FlowTransitionLog
 from djgentelella.tests.DesignsData_Test import DEMO_DESIGNS
 
-from .base import EC, By, SeleniumTestCase
+from .base import EC, ActionChains, By, SeleniumTestCase
 
 FLOW = 'demoapp.TicketFlow'
 BOARD = '[data-gtdesign="tickets"]'

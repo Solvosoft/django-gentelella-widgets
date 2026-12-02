@@ -174,11 +174,6 @@ such parent``/``No such object``, the 404/403 of a design endpoint and the 400s
 of the data source API (``"columns" is required.``...), with the ``es``
 catalog.
 
-**CI runs the consumers.** Two informative jobs (``continue-on-error``) run
-the suite of djgentelella-editor (``main``) and of djodo (only when the
-repository variable ``DJODO_GIT`` is set) against the djgentelella of the
-commit.
-
 **Optimistic locking** (``djgentelella.locking``, off by default): the second
 of two users saving the same object gets a clear, translated error -- with
 who changed it last and when, if the history knows -- instead of silently
@@ -1072,6 +1067,9 @@ Fixes
   On PostgreSQL, a NUL in a search (lookups, CRUDs, tables, regions, data
   sources, the blog, the task inbox) and a data source ``offset`` past a bigint
   were a 500 too.
+* A JSON nested too deep for the Python in use is an invalid document (a 400), not
+  a 500 (``djgentelella.jsonutils.loads``); Python 3.11 reads less depth. The
+  ``help/`` URL is anchored: it also answered ``admin/djgentelella/help/``.
 * Two people at once: publishing the same page or flow, or importing the same
   menu, no longer fails nor doubles rows (``djgentelella.sites.lock_scope``),
   and a push subscription or a translation the database picked as the victim of

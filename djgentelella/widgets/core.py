@@ -1,4 +1,3 @@
-import json
 import re
 from dataclasses import dataclass, field
 
@@ -23,6 +22,7 @@ from django.urls import reverse_lazy
 from django.utils import formats
 from django.utils.translation import gettext as _
 
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.chunked_upload.constants import COMPLETE
 from djgentelella.models import ChunkedUpload
 
@@ -67,7 +67,7 @@ class JSWidgetName(str):
 def upload_token(value):
     """The ``{"token": ...}`` dict an upload widget posts, or None."""
     try:
-        token = json.loads(value)
+        token = json_loads(value)
     except (TypeError, ValueError):
         return None
     return token if isinstance(token, dict) else None

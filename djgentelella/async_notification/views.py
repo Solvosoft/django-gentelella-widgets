@@ -4,7 +4,6 @@ Views for the async_notification module.
 Contains both DRF ViewSets for the API and server-rendered HTML views.
 """
 
-import json
 import logging
 import mimetypes
 import os
@@ -31,6 +30,7 @@ from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.response import Response
 
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.async_notification.attachments import (
     _has_model_perm, can_read_attachment,
@@ -928,7 +928,7 @@ def suppression_webhook(request):
         return JsonResponse({'error': 'forbidden'}, status=403)
 
     try:
-        payload = json.loads(request.body or b'{}')
+        payload = json_loads(request.body or b'{}')
     except (ValueError, TypeError):
         return JsonResponse({'error': 'invalid json'}, status=400)
     email = (payload.get('email') or '').strip().lower()

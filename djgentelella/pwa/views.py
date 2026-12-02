@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.models import PushSubscription
 from djgentelella.public import public_view
 from djgentelella.pwa import push
@@ -68,7 +69,7 @@ def _json_login_required(view):
 
 def _json_body(request):
     try:
-        return json.loads(request.body or b'{}')
+        return json_loads(request.body or b'{}')
     except (ValueError, UnicodeDecodeError):
         return None
 

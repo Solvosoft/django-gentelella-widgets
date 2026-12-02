@@ -39,7 +39,6 @@ module or another app's ``AppConfig``): models, ``auth.mixins`` and
 imported on first access.
 """
 
-import json
 import logging
 import re
 from functools import wraps
@@ -54,6 +53,7 @@ from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
 from rest_framework.permissions import BasePermission
 
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.autodiscover import autodiscover_once
 from djgentelella.designs.jsonschema import Error
 from djgentelella.sites import get_current_site, resolve_site, site_pk
@@ -374,7 +374,7 @@ def parse_condition(value):
         return None
     if isinstance(value, str):
         try:
-            return json.loads(value)
+            return json_loads(value)
         except ValueError:
             return value  # validate_condition says why it is not one
     return value

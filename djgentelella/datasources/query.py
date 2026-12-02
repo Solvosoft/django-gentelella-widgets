@@ -40,6 +40,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.translation import gettext as _
 
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.designs.jsonschema import Error
 
 from .base import (
@@ -120,7 +121,7 @@ def parse_params(params):
         params = {}
     if isinstance(params, (str, bytes)):
         try:
-            params = json.loads(params)
+            params = json_loads(params)
         except ValueError as e:
             raise ValidationError(_('The query parameters are not valid JSON: %s')
                                   % e)

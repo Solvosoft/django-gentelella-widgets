@@ -12,7 +12,6 @@ may run it.
 ``lov_view`` serves a registered LOV in the select2 format.
 """
 
-import json
 
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -23,6 +22,7 @@ from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.forms.dynamic import load_token, server_methods
 from djgentelella.lov import get_lov
 
@@ -57,7 +57,7 @@ def _valid_data(data):
 @require_POST
 def dynamic_action_view(request):
     try:
-        body = json.loads(request.body)
+        body = json_loads(request.body)
     except (ValueError, UnicodeDecodeError):
         return _error(_('The body is not valid json.'), 400)
     if not isinstance(body, dict):

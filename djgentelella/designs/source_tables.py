@@ -21,7 +21,6 @@ Both read the rows through the node's endpoint (``gtapis/designs/<page>/
 condition hides here is not a secret there.
 """
 
-import json
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import Http404
@@ -34,6 +33,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.datasources import query
 from djgentelella.datasources.api import _int
 from djgentelella.datasources.base import (
@@ -253,7 +253,7 @@ class SourceRowsMixin:
         if not raw:
             return []
         try:
-            filters = json.loads(raw)
+            filters = json_loads(raw)
         except ValueError:
             raise ValidationError({'gtfilters': [_('not valid JSON')]})
         if not isinstance(filters, list) or not all(isinstance(item, dict)

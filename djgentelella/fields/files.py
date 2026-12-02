@@ -1,5 +1,4 @@
 import base64
-import json
 from pathlib import Path
 
 from django.contrib.contenttypes.models import ContentType
@@ -8,6 +7,7 @@ from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.chunked_upload.utils import find_upload, request_user
 from djgentelella.firmador_digital.access import same_object
 from djgentelella.firmador_digital.signvalue_utils import ValueDSParser
@@ -101,7 +101,7 @@ class ChunkedFileField(serializers.FileField):
         """
         dev = None
         try:
-            dev = json.loads(value)
+            dev = json_loads(value)
             if not isinstance(dev, dict) or not (
                     'url' in dev or 'token' in dev or 'actions' in dev):
                 dev = None

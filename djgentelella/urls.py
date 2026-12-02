@@ -168,7 +168,8 @@ base_urlpatterns = [
         name='upload_pdf_done',
     ),
     re_path(
-        r'help/(?P<pk>\d+)?',
+        # Anchored: without the ^ it also answered .../admin/djgentelella/help/.
+        r'^help/(?P<pk>\d+)?',
         HelperWidgetView.as_view(
             {'get': 'list', 'post': 'create', 'put': 'update', 'delete': 'destroy'}
         ),

@@ -66,6 +66,7 @@ from rest_framework import viewsets
 from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 from rest_framework.response import Response
 
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.datasources import query
 from djgentelella.datasources.base import api_error
@@ -500,7 +501,7 @@ def decode_cursor(build, text):
     """``(start, pk)`` of a cursor; 400 if it is not one."""
     try:
         padded = text + '=' * (-len(text) % 4)
-        value, pk = json.loads(base64.urlsafe_b64decode(padded.encode()).decode())
+        value, pk = json_loads(base64.urlsafe_b64decode(padded.encode()).decode())
     except (ValueError, TypeError, binascii.Error, UnicodeDecodeError):
         raise ValidationError({'detail': _('invalid cursor')}) from None
     moment = parse_moment(value)

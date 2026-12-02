@@ -1,7 +1,7 @@
-import json
 
 from django.forms import Widget
 
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.widgets.core import Input, js_widget_name, set_js_widget
 
 
@@ -17,7 +17,7 @@ class TaggingInput(Input):
     def value_from_datadict(self, data, files, name):
         value = data.get(name)
         if value:
-            data = json.loads(value)
+            data = json_loads(value)
             value = ', '.join([item['value'] for item in data])
         return value
 
@@ -34,7 +34,7 @@ class EmailTaggingInput(Input):
     def value_from_datadict(self, data, files, name):
         value = data.get(name)
         if value:
-            data = json.loads(value)
+            data = json_loads(value)
             value = ', '.join([item['value'] for item in data])
         return value
 
