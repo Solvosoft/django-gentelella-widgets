@@ -3,10 +3,11 @@ from django.shortcuts import render
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework import mixins, permissions, viewsets
-from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.viewsets import GenericViewSet
 from rest_framework.response import Response
 
+from rest_framework.permissions import IsAuthenticated
+from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.models import Notification
 from djgentelella.notification.serializer import (
     NotificationSerializer,
@@ -46,7 +47,8 @@ class NotificacionAPIView(
 
 class NotificationViewSet(viewsets.ModelViewSet):
     serializer_class = NotificationDataTableSerializer
-    pagination_class = LimitOffsetPagination
+    permission_classes = (IsAuthenticated,)
+    pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     search_fields = (
         'description',

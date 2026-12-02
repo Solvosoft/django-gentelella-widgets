@@ -48,7 +48,8 @@ class TestEntryModel(TestCase):
         self.entry.title = SafeText(
             'Please tell me where everyone is getting their assumptions about me?' * 100
         )
-        self.entry.save()
+        # Not saved: a title that long does not fit its own column.
+        self.entry._slugify_title()
         # The ending should not be a split word.
         self.assertEqual(self.entry.slug[-25:], 'everyone-is-getting-their')
 

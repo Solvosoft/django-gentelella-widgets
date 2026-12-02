@@ -277,7 +277,7 @@ def tree_level(build, source, request, queryset, parent=None, offset=0,
             level = queryset.filter(**{parent_name: parent}).exclude(
                 **{id_name: parent})
         page = list(level.values_list('pk', flat=True)[offset:offset + build.limit + 1])
-    except (ValueError, TypeError, DjangoValidationError):
+    except (ValueError, TypeError, OverflowError, DjangoValidationError):
         raise ValidationError({'detail': _('parent is not an id of this tree')}) \
             from None
     if len(page) > build.limit:

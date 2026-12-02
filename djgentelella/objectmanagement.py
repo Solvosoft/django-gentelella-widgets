@@ -3,13 +3,14 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.exceptions import MethodNotAllowed
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication, SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter, OrderingFilter
-from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.response import Response
 
+from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.permission_management import AllPermissionByAction, \
     AnyPermissionByAction
 
@@ -28,7 +29,7 @@ class BaseObjectManagement(viewsets.ModelViewSet):
     # each override has to have. Only `queryset` is mandatory.
     # authentication_classes = (TokenAuthentication, SessionAuthentication)
     # queryset =
-    pagination_class = LimitOffsetPagination
+    pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     # search_fields = ['name', 'num_children', ]  # for the global search
     # filterset_class = PersonFilterSet
@@ -39,7 +40,11 @@ class BaseObjectManagement(viewsets.ModelViewSet):
     def get_serializer_class(self):
         if isinstance(self.serializer_class, dict):
             if self.action in self.serializer_class:
-                return self.serializer_class[self.action]
+                found = self.serializer_class[self.action]
+                if found is None:
+                    # Declared as not available (a list that only deletes).
+                    raise MethodNotAllowed(self.request.method)
+                return found
         return super().get_serializer_class()
 
     def list(self, request, *args, **kwargs):

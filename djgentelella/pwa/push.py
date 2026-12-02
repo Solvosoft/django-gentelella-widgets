@@ -22,6 +22,7 @@ from django.utils import timezone
 from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
 
+from djgentelella.deadlocks import retry_on_deadlock
 from djgentelella.models import (
     PushPreference, PushSubscription, push_endpoint_hash,
 )
@@ -224,6 +225,7 @@ def clean_subscription(data):
             _b64url(keys.get('auth'), 'auth'))
 
 
+@retry_on_deadlock
 def subscribe(user, data, *, site=None, user_agent=''):
     """Store the subscription ``data`` of ``user`` (moving it if the endpoint
     was another user's) and return it."""

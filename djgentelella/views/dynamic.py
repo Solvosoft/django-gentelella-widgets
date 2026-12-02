@@ -126,8 +126,10 @@ def lov_view(request, name):
     if not 1 <= page <= MAX_PAGE:
         return _error(_('page must be between 1 and %(max)d.') % {'max': MAX_PAGE},
                       400)
-    q = request.GET.get('q', request.GET.get('term', ''))[:MAX_QUERY]
-    parents = {key: request.GET.get(key) for key in lov.depends_on}
+    q = request.GET.get('q', request.GET.get('term', '')).replace(
+        '\0', '')[:MAX_QUERY]
+    parents = {key: (request.GET.get(key) or '').replace('\0', '')
+               if key in request.GET else None for key in lov.depends_on}
     rows, more = lov.page(request, parents, q, page)
     return JsonResponse({
         'results': [{'id': value, 'text': label} for value, label in rows],

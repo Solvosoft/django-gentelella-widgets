@@ -17,6 +17,7 @@ from django.apps import apps
 from django.db import transaction
 from django.utils.translation import gettext as _
 
+from djgentelella.deadlocks import retry_on_deadlock
 from djgentelella import lov
 from djgentelella import translations as core
 from djgentelella.designs.jsonschema import Error
@@ -153,6 +154,7 @@ def lov_rows(lov, request=None, limit=1000):
     return rows
 
 
+@retry_on_deadlock
 def save_lov(name, update):
     """Apply ``update`` (``{value: {language: label}}``) to LOV ``name``:
     ``[]``, or the errors and nothing written."""

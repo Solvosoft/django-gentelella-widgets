@@ -432,7 +432,9 @@ class CardsTests(RegionBase):
                                  'cards')
         self.assertEqual(titles, ['Alpha', 'Alphabet'])
         searched = [item['sql'] for item in queries.captured_queries
-                    if 'demoapp_meetup' in item['sql'] and 'LIKE' in item['sql']]
+                    if 'demoapp_meetup' in item['sql']
+                    # PostgreSQL searches with full text.
+                    and ('LIKE' in item['sql'] or '@@' in item['sql'])]
         # The count and the page of pks; the rows of that page by pk only.
         self.assertEqual(len(searched), 2, searched)
 

@@ -1,6 +1,6 @@
 from rest_framework import serializers
-from rest_framework.pagination import LimitOffsetPagination
 
+from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.models import Notification
 from djgentelella.serializers import DataTableSerializer
 from django.utils import formats
@@ -40,7 +40,7 @@ class UserSerializer(serializers.ModelSerializer):
         )
 
 
-class NotificationPagination(LimitOffsetPagination):
+class NotificationPagination(GTLimitOffsetPagination):
     default_limit = 5
 
 

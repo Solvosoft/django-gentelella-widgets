@@ -51,11 +51,11 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.relations import PrimaryKeyRelatedField
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
+from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.authorization import evaluate_condition
 from djgentelella.datasources.base import (
     ModelDataSource, get_datasource, project_model_of,
@@ -1118,7 +1118,7 @@ class GridMixin:
         return batch.response()
 
 
-class GridPagination(LimitOffsetPagination):
+class GridPagination(GTLimitOffsetPagination):
     default_limit = 25
     max_limit = 200
 

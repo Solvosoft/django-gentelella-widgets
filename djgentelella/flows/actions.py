@@ -26,6 +26,7 @@ Recipients (``to``, ``owners``) are ``'actor'`` (who runs the transition),
 async_notification identifier such as ``'editors@group.local'``.
 """
 
+import re
 import logging
 
 from django.conf import settings
@@ -198,7 +199,8 @@ def _user(value):
     User = get_user_model()
     if value is None or isinstance(value, User):
         return value
-    if isinstance(value, int) or (isinstance(value, str) and value.isdigit()):
+    if isinstance(value, int) or (
+            isinstance(value, str) and re.fullmatch('[0-9]{1,18}', value)):
         return User.objects.filter(pk=value).first()
     return User.objects.filter(username=value).first()
 

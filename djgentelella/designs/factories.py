@@ -48,10 +48,10 @@ from rest_framework import serializers, viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
-from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
+from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella import chartjs
 from djgentelella.authorization import evaluate_condition
 from djgentelella.cruds.base import CRUDMixin, CRUDView
@@ -156,7 +156,7 @@ def json_value(value):
 def search_q(fields, text):
     """DRF's ``SearchFilter`` as a ``Q``: every word in some of ``fields``."""
     query_q = Q()
-    for word in re.split(r'[\s,]+', (text or '').strip()):
+    for word in re.split(r'[\s,]+', (text or '').replace('\0', '').strip()):
         if not word:
             continue
         word_q = Q()
@@ -554,7 +554,7 @@ def parent_link(request):
     return reverse('gt-design-page', args=[path])
 
 
-class TablePagination(LimitOffsetPagination):
+class TablePagination(GTLimitOffsetPagination):
     """Pages of 10 rows unless the table asks; never more than 1000."""
 
     default_limit = 10

@@ -278,7 +278,7 @@ class SourceRowsMixin:
         ordering, only over the columns the request sees; 400 on a filter or
         an ordering by any other."""
         build, source, request = self.build, self.source, self.request
-        search = (request.query_params.get('search') or '').strip()
+        search = (request.query_params.get('search') or '').replace('\0', '').strip()
         if ordering is None:
             ordering = [item for item in build.ordering
                         if str(item).lstrip('-') not in self.hidden]
@@ -298,7 +298,8 @@ class SourceRowsMixin:
         """Every row of the source. Without filters nor a search it is the
         count of ``rows_queryset``: ``filtered``, when that is already known,
         and no second COUNT."""
-        searched = (self.request.query_params.get('search') or '').strip()
+        searched = (self.request.query_params.get('search') or '').replace(
+            '\0', '').strip()
         if filtered is not None and not filters and not searched:
             return filtered
         return query.source_queryset(self.source, self.request, {}).count()

@@ -2,7 +2,7 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter, OrderingFilter
-from rest_framework.pagination import LimitOffsetPagination
+from djgentelella.pagination import GTLimitOffsetPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -23,7 +23,7 @@ class ObjectManagerDemoModelManagement(BaseObjectManagement):
     # permission_classes = (IsAuthenticated,)
     # authentication_classes = (TokenAuthentication, SessionAuthentication)
     queryset = ObjectManagerDemoModel.objects.all()
-    pagination_class = LimitOffsetPagination
+    pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     search_fields = ['name', 'description', ]  # for the global search
     filterset_class = serializer.ObjectManagerDemoModelFilterSet

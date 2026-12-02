@@ -167,11 +167,13 @@ class BaseSelect2View(generics.ListAPIView, viewsets.GenericViewSet):
 
     def query_get(self, name, default, aslist=False):
         if aslist:
-            q = self.request.GET.getlist(name, default)
+            q = [item.replace('\0', '') for item in
+                 self.request.GET.getlist(name, default)]
         else:
             q = self.request.GET.get(name, default)
             if isinstance(q, str):
-                q = q.split(',')
+                # PostgreSQL takes no NUL in a text.
+                q = q.replace('\0', '').split(',')
             if q == ['']:
                 q = []
         return q

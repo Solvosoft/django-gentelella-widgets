@@ -289,7 +289,7 @@ def request_params(build, request, hidden=()):
         params = query.parse_params(request.query_params.get('params'))
     except DjangoValidationError as error:
         raise ValidationError({'detail': error.messages})
-    search = request.query_params.get('search')
+    search = (request.query_params.get('search') or '').replace('\0', '')
     if search and not params['search']:
         params['search'] = search
     names = [flt.get('column') for flt in params['filters']]

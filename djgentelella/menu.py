@@ -53,7 +53,9 @@ from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.autodiscover import autodiscover_once
 from djgentelella import translations
 from djgentelella.designs.jsonschema import Error
-from djgentelella.sites import get_current_site, resolve_site, site_pk, site_q
+from djgentelella.sites import (
+    get_current_site, lock_scope, resolve_site, site_pk, site_q,
+)
 
 __all__ = ['MAX_MENU_DEPTH', 'MENU_FIELDS', 'MENU_WIDGETS_MODULE', 'PAGE_PREFIX',
            'PLACEHOLDER_URL_NAMES', 'MenuTree', 'context_value', 'export_tree',
@@ -568,7 +570,8 @@ def _check_node(node, path, depth, site, errors, keys):
     for name in sorted(set(node) - known):
         errors.append(Error('%s.%s' % (path, name), _('unknown field')))
     # A title that is not empty; a url_name, empty or not (a dropdown).
-    if not node.get('title'):
+    # A widget draws itself: the bell has no title.
+    if not node.get('title') and node.get('is_widget') is not True:
         errors.append(Error(path + '.title', _('required')))
     if 'url_name' not in node:
         errors.append(Error(path + '.url_name', _('required')))
@@ -664,6 +667,7 @@ def import_tree(data, site=None, *, replace=True):
     model = _menu_model()
     site = resolve_site(site)
     with transaction.atomic(using=router.db_for_write(model)):
+        lock_scope(site)
         existing = {item.key: item for item in
                     model.objects.filter(_scope(site), key__isnull=False)}
         # The items without a key are matched by what they are, in id order.
@@ -679,7 +683,7 @@ def import_tree(data, site=None, *, replace=True):
             if node.get('key'):
                 item = existing.get(node['key'])
             else:
-                same = keyless.get((node['title'], node['url_name'],
+                same = keyless.get((node.get('title', ''), node['url_name'],
                                     node.get('category', 'main')))
                 item = same.pop(0) if same and replace else None
             if item is None:

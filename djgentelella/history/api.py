@@ -4,9 +4,9 @@ from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.filters import SearchFilter, OrderingFilter
-from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.response import Response
 
+from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.history.filterset import HistoryFilterSet
 from djgentelella.history.serializers import HistoryDataTableSerializer
 from djgentelella.history.utils import add_log
@@ -126,7 +126,7 @@ class HistoryViewSet(AuthAllPermBaseObjectManagement):
     authentication_classes = [SessionAuthentication]
     serializer_class = HistoryDataTableSerializer
     queryset = LogEntry.objects.all()
-    pagination_class = LimitOffsetPagination
+    pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     search_fields = ['object_repr']
     filterset_class = HistoryFilterSet

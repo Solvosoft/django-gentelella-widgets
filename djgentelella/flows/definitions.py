@@ -51,7 +51,7 @@ from djgentelella.flows.taskforms import (
     validate_task_forms,
 )
 from djgentelella.flows.utils import to_timedelta
-from djgentelella.sites import resolve_site, site_pk
+from djgentelella.sites import lock_scope, resolve_site, site_pk
 
 #: The keys of an activity that are not arguments of its class.
 COMMON = ('id', 'type', 'label', 'help_text', 'on_enter', 'on_exit', 'icon',
@@ -216,6 +216,7 @@ def publish_definition(document, site=None, activate=True, version=None):
         raise invalid_definition(errors)
     name = document['name']
     with transaction.atomic():
+        lock_scope(site)
         same = FlowDefinition.objects.filter(name=name, site=site)
         # PostgreSQL refuses FOR UPDATE with an aggregate: lock, then count.
         list(same.select_for_update().values_list('pk', flat=True))

@@ -15,8 +15,7 @@ def check_duplicate_global_settings(apps, schema_editor):
     duplicates until now (set_settings() already failed on them, because
     update_or_create finds two). Which value is the right one is not for a
     migration to guess: it fails, deleting nothing, and lists the rows to
-    resolve by hand. The migration runs in one transaction, so the columns
-    it added before this step are rolled back too.
+    resolve by hand. It runs before any column is added.
     """
     settings_model = apps.get_model('djgentelella', 'GentelellaSettings')
     rows = {}
@@ -44,6 +43,10 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
+        # First: on MySQL the columns of a migration that stops stay, and it
+        # could not run again.
+        migrations.RunPython(
+            check_duplicate_global_settings, migrations.RunPython.noop),
         migrations.AddField(
             model_name='gentelellasettings',
             name='site',
@@ -54,8 +57,6 @@ class Migration(migrations.Migration):
             name='site',
             field=models.ForeignKey(blank=True, help_text='Empty: the item is global, shown on every site.', null=True, on_delete=django.db.models.deletion.CASCADE, related_name='gentelella_menu_items', to='sites.site', verbose_name='Site'),
         ),
-        migrations.RunPython(
-            check_duplicate_global_settings, migrations.RunPython.noop),
         migrations.AlterUniqueTogether(
             name='gentelellasettings',
             unique_together={('key', 'site')},

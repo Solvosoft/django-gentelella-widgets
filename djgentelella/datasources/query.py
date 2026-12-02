@@ -131,7 +131,8 @@ def parse_params(params):
                 'highlights': []}
     result = {key: (default if params.get(key) is None else params[key])
               for key, default in defaults.items()}
-    if not isinstance(result['search'], str):
+    # PostgreSQL takes no NUL in a text.
+    if not isinstance(result['search'], str) or '\0' in result['search']:
         raise ValidationError(_('"search" must be a string.'))
     for key in ('filters', 'ordering', 'columns', 'group_by', 'aggregates',
                 'highlights'):
@@ -289,11 +290,11 @@ def coerce_value(column, value, target=None):
                     return key
             raise ValueError(value)
         if kind in TEXT_KINDS:
-            if isinstance(value, (dict, list)):
+            if isinstance(value, (dict, list)) or '\0' in str(value):
                 raise ValueError(value)
             return str(value)
         if kind in ('fk', 'm2m'):
-            if isinstance(value, (dict, list, bool)):
+            if isinstance(value, (dict, list, bool)) or '\0' in str(value):
                 raise ValueError(value)
             if target is not None:
                 return target.to_python(value)

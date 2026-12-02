@@ -648,7 +648,8 @@ class CRUDView(object):
                     self.split_space_search = ' '
 
                 if self.search_fields and 'q' in self.request.GET:
-                    q = self.request.GET.get('q')
+                    # PostgreSQL takes no NUL in a text.
+                    q = self.request.GET.get('q').replace('\0', '')
                     if self.split_space_search:
                         q = q.split(self.split_space_search)
                     elif q:

@@ -25,7 +25,8 @@ class EntriesList(ListView):
         queryset = super(EntriesList, self).get_queryset().filter(
             Q(is_published=True) | Q(author__isnull=False, author=self.request.user.id))
 
-        q = self.request.GET.get('q', '')
+        # PostgreSQL takes no NUL in a text.
+        q = self.request.GET.get('q', '').replace('\0', '')
         if q:
             queryset = queryset.filter(
                 Q(published_content__icontains=q) | Q(title__icontains=q))

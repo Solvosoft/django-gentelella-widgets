@@ -1,7 +1,7 @@
 from datetime import datetime, time
 
 from django.contrib import messages
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
@@ -66,11 +66,18 @@ def event_create(request):
     return JsonResponse(_event_json(event))
 
 
+def _event_or_404(request):
+    try:
+        return get_object_or_404(Event, pk=request.POST.get('id'))
+    except (ValueError, OverflowError):
+        raise Http404() from None
+
+
 @require_POST
 def event_update(request):
     """Answers CalendarInput's edit modal the same shape event_create does,
     so the JS can reuse one success handler shape for both."""
-    event = get_object_or_404(Event, pk=request.POST.get('id'))
+    event = _event_or_404(request)
     title = request.POST.get('title', '').strip()
     start_raw = request.POST.get('start')
     if not title or not start_raw:
@@ -90,6 +97,6 @@ def event_update(request):
 
 @require_POST
 def event_delete(request):
-    event = get_object_or_404(Event, pk=request.POST.get('id'))
+    event = _event_or_404(request)
     event.delete()
     return JsonResponse({'ok': True})

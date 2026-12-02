@@ -33,6 +33,8 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from djgentelella.pagination import MAX_NUMBER
+
 from .base import DataSourceUnavailable, get_datasource, query_timeout
 from .export import available_formats, handle_export
 from .query import (
@@ -100,6 +102,8 @@ class DataSourceView(APIView):
         # The keys gt_datatables' formatDataTableParams sends next to them.
         search = request.query_params.get('search')
         if search and not params['search']:
+            if '\0' in search:
+                raise ValidationError(_('"search" must be a string.'))
             params['search'] = search
         ordering = request.query_params.get('ordering')
         if ordering:
@@ -148,7 +152,7 @@ class DataSourceRowsView(DataSourceView):
     def answer(self, request, source, params):
         data = request.data if request.method == 'POST' and hasattr(
             request.data, 'get') else request.query_params
-        offset = max(0, _int(data.get('offset', data.get('start')), 0))
+        offset = min(max(0, _int(data.get('offset', data.get('start')), 0)), MAX_NUMBER)
         limit = _int(data.get('limit', data.get('length')), 10)
         if limit < 0 or limit > MAX_PAGE_SIZE:
             limit = MAX_PAGE_SIZE

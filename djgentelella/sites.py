@@ -20,10 +20,13 @@ A project that wants ``SITE_ID`` to decide adds ``CurrentSiteMiddleware``,
 which puts that Site in ``request.site`` (step 1).
 """
 
+import re
+
 from django.apps import apps
 # requests.py imports nothing and works without sites installed.
 from django.contrib.sites.requests import RequestSite
 from django.core.exceptions import DisallowedHost
+from django.db import connections, router
 from django.db.models import Model, Q
 from django.http import HttpRequest, QueryDict
 from django.http.request import split_domain_port
@@ -111,7 +114,7 @@ def site_pk(site):
     if isinstance(site, int):
         return site
     if isinstance(site, str):
-        if site.strip().isdigit():
+        if re.fullmatch('[0-9]{1,18}', site.strip()):
             return int(site)
         raise ValueError('%r is not a Site id.' % site)
     if isinstance(site, Model):
@@ -188,3 +191,23 @@ def site_request(site, user=None):
     request.site = site
     request.is_site_request = True
     return request
+
+
+def lock_scope(site=None):
+    """Inside a transaction: wait for whoever else writes the configuration
+    of ``site`` (a menu, a page, a flow definition; ``None``: the global one).
+
+    Two first writes find no row of their own to lock, so the row locked is
+    the Site's -- for the global scope, the first Site's. Databases without
+    row locks (SQLite) serialize the writes already.
+    """
+    model = apps.get_model('sites', 'Site')
+    features = connections[router.db_for_write(model)].features
+    if not features.has_select_for_update:
+        return
+    pk = site_pk(site)
+    sites = model._default_manager.order_by('pk')
+    sites = sites.filter(pk=pk) if pk is not None else sites
+    # NO KEY: rows that point to the Site can still be written meanwhile.
+    list(sites.select_for_update(
+        no_key=features.has_select_for_no_key_update)[:1])

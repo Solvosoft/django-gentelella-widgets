@@ -1063,6 +1063,20 @@ Fixes
   the date filters work with ``USE_TZ = False``.
 * ``accounts/password_change/`` answered ``TemplateDoesNotExist``: it draws
   ``password_change_form.html`` (or a project's ``change-password.html``).
+* Found by the new scenarios (``demo/demoapp/tests/scenarios``): a ``?limit=``
+  no database takes (``djgentelella.pagination.GTLimitOffsetPagination``), an
+  anonymous request to the notifications table, an action a management declares
+  as ``None`` (405), ``send_selected`` with a list, ``?priority=`` of the task
+  inbox and a huge ``parent`` of a lazy tree answered a 500. A menu with a
+  widget without a title can be imported again.
+  On PostgreSQL, a NUL in a search (lookups, CRUDs, tables, regions, data
+  sources, the blog, the task inbox) and a data source ``offset`` past a bigint
+  were a 500 too.
+* Two people at once: publishing the same page or flow, or importing the same
+  menu, no longer fails nor doubles rows (``djgentelella.sites.lock_scope``),
+  and a push subscription or a translation the database picked as the victim of
+  a deadlock is tried again. ``0022_site_scoping`` checks the duplicated settings
+  before adding columns: on MySQL it could not run again after stopping.
 * Stars, range and QR widgets redraw when a CRUD modal or a reset writes their
   value.
 

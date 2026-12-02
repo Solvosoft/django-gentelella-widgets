@@ -1,8 +1,8 @@
 from demoapp.models import Customer
+from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
 from demoapp.trash.serializer import CustomerSerializer, CustomerDataTableSerializer, \
     CustomerValidateSerializer
-from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.filters import SearchFilter, OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from djgentelella.history.api import BaseViewSetWithLogs
@@ -26,7 +26,7 @@ class CustomerViewSet(BaseViewSetWithLogs):
     permission_classes = ()
 
     queryset = Customer.objects.all()
-    pagination_class = LimitOffsetPagination
+    pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     search_fields = ['name']
     filterset_class = None

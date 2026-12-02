@@ -460,3 +460,16 @@ Most of the rest is decided by the environment and the server:
 The menus cost three queries per page whatever their size (see
 :doc:`menus`), and forms that list ``Permission`` rows load their content
 types with them.
+
+Databases
+-----------------
+
+The suite passes on SQLite and PostgreSQL; on MySQL 8.4 a few tests assume what
+the other two have. MySQL and MariaDB have no
+conditional unique indexes, so Django leaves them out (``models.W036``): there
+the *global* rows (those without a Site) of menu keys, settings, design pages
+and flow definitions, and the open events of the alerts, are not unique in the
+database. Publishing a page or a flow and importing a menu take a lock, so two
+at once do not double anything; a row written by your own code is yours to
+check. The query time limit (``GT_DATASOURCE_QUERY_TIMEOUT``) works on
+PostgreSQL and SQLite.

@@ -9,6 +9,7 @@ import logging
 import mimetypes
 import os
 import re
+from collections.abc import Mapping
 from functools import wraps
 
 from django.apps import apps
@@ -28,9 +29,9 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter, OrderingFilter
-from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.response import Response
 
+from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.async_notification.attachments import (
     _has_model_perm, can_read_attachment,
 )
@@ -230,7 +231,7 @@ class EmailNotificationManagement(AuthAllPermBaseObjectManagement):
         'duplicate': [f'{APP_PERM_PREFIX}.add_emailnotification'],
     }
     queryset = EmailNotification.objects.all()
-    pagination_class = LimitOffsetPagination
+    pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     search_fields = ['subject', 'status']
     filterset_class = EmailNotificationFilterSet
@@ -297,8 +298,8 @@ class EmailNotificationManagement(AuthAllPermBaseObjectManagement):
     @action(detail=False, methods=['post'])
     def send_selected(self, request):
         """Send multiple selected notifications."""
-        pks = request.data.get('pks', [])
-        if not pks:
+        pks = request.data.get('pks') if isinstance(request.data, Mapping) else None
+        if not pks or not isinstance(pks, list):
             return Response(
                 {'result': False, 'detail': _('No notifications selected')}, status=400
             )
@@ -339,7 +340,7 @@ class EmailTemplateManagement(AuthAllPermBaseObjectManagement):
         'preview': [f'{APP_PERM_PREFIX}.view_emailtemplate'],
     }
     queryset = EmailTemplate.objects.all()
-    pagination_class = LimitOffsetPagination
+    pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     filterset_class = EmailTemplateFilterSet
     search_fields = ['code', 'subject']
@@ -380,7 +381,7 @@ class NewsLetterTemplateManagement(AuthAllPermBaseObjectManagement):
         'preview': [f'{APP_PERM_PREFIX}.view_newslettertemplate'],
     }
     queryset = NewsLetterTemplate.objects.all()
-    pagination_class = LimitOffsetPagination
+    pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     filterset_class = NewsletterTemplateFilterSet
     search_fields = ['title', 'slug']
@@ -422,7 +423,7 @@ class NewsLetterManagement(AuthAllPermBaseObjectManagement):
         'preview_recipients': [f'{APP_PERM_PREFIX}.view_newsletter'],
     }
     queryset = NewsLetter.objects.select_related('template', 'created_by')
-    pagination_class = LimitOffsetPagination
+    pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     filterset_class = NewsletterFilterSet
     search_fields = ['subject', 'code']
@@ -481,7 +482,7 @@ class NewsLetterTaskManagement(AuthAllPermBaseObjectManagement):
         'send_now': [f'{APP_PERM_PREFIX}.change_newslettertask'],
     }
     queryset = NewsLetterTask.objects.select_related('newsletter')
-    pagination_class = LimitOffsetPagination
+    pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     search_fields = ['newsletter__subject']
     filterset_class = NewsLetterTaskFilterSet
@@ -613,7 +614,7 @@ def email_autocomplete_view(request):
     Searches registered resolvers and the User model.
     Returns an HTML fragment with matching results.
     """
-    query = request.GET.get('q', '').strip()
+    query = request.GET.get('q', '').replace('\0', '').strip()
     if len(query) < 2:
         return HttpResponse('')
 

@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 
 from django import forms
@@ -340,10 +341,11 @@ def filter_tasks(queryset, params, now=None):
     if state == 'open':
         queryset = queryset.filter(state__in=Task.OPEN)
     elif state != 'all':
-        queryset = queryset.filter(state=state)
+        queryset = queryset.filter(state=state.replace('\0', ''))
     if params.get('flow'):
-        queryset = queryset.filter(instance__flow=params['flow'])
-    if (params.get('priority') or '').isdigit():
+        queryset = queryset.filter(
+            instance__flow=params['flow'].replace('\0', ''))
+    if re.fullmatch('[0-9]{1,9}', params.get('priority') or ''):
         queryset = queryset.filter(priority=int(params['priority']))
     due = params.get('due')
     if due == 'overdue':

@@ -1,12 +1,12 @@
 import logging
 
+from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
 from djgentelella.trash.serializer import TrashSerializer, TrashDataTableSerializer
 from djgentelella.models import Trash
 from djgentelella.utils import contenttypes_from_labels
 from djgentelella.trash.filterset import TrashFilter
 from rest_framework.filters import SearchFilter, OrderingFilter
-from rest_framework.pagination import LimitOffsetPagination
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -35,7 +35,7 @@ class TrashViewSet(AuthAllPermBaseObjectManagement):
     }
 
     queryset = Trash.objects.all()
-    pagination_class = LimitOffsetPagination
+    pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     search_fields = ['content_type__model', 'object_id', 'deleted_by__username']
     filterset_class = TrashFilter

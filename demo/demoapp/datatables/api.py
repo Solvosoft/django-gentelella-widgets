@@ -1,7 +1,7 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from rest_framework.filters import SearchFilter, OrderingFilter
-from rest_framework.pagination import LimitOffsetPagination
+from djgentelella.pagination import GTLimitOffsetPagination
 from rest_framework.response import Response
 
 from . import serializer
@@ -14,7 +14,7 @@ class PersonViewSet(viewsets.ModelViewSet):
     # authentication_classes = (TokenAuthentication,)
     serializer_class = serializer.PersonDataTableSerializer
     queryset = Person.objects.all()
-    pagination_class = LimitOffsetPagination
+    pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
     search_fields = ['name', 'num_children', ]  # for the global search
     filterset_class = PersonFilterSet

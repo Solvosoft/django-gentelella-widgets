@@ -14,7 +14,7 @@ from django.utils.translation import gettext as _
 from djgentelella.designs import engine, format
 from djgentelella.designs.data_components import publishing_path
 from djgentelella.designs.models import Page, normalize_path
-from djgentelella.sites import resolve_site
+from djgentelella.sites import lock_scope, resolve_site
 
 
 def default_path(document):
@@ -74,6 +74,7 @@ def publish(document, *, site=None, path=None, user=None, published=True,
         return None, errors
     path = normalize_path(path) if path else default_path(document)
     with transaction.atomic():
+        lock_scope(site)
         page = Page.objects.filter(site=site, path=path).first() or Page(
             site=site, path=path)
         page.document = document

@@ -330,7 +330,9 @@ class SearchTest(SearchFixture, TestCase):
                                           sources=SOURCES)}
         self.assertEqual(names, set(SOURCES))
 
-    def test_text_is_never_sql(self):
+    @mock.patch.object(engine, 'use_fulltext', return_value=False)
+    def test_text_is_never_sql(self, _fulltext):
+        # (Full text matches words, not characters: icontains is asked for.)
         # %, _ and quotes are matched as the characters they are: no LIKE
         # wildcard, no quoting trouble.
         for name, code in (('Rate 100% sure', 'pc'), ('Snake__case', 'sc'),
