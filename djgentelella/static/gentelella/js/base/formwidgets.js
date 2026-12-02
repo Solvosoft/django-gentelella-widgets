@@ -70,6 +70,17 @@ function gt_fire(element) {
     element.dispatchEvent(new Event('change', {bubbles: true}));
 }
 
+/* Call `show` when the value of `element` changes: typed, written by code
+   ($.trigger('change'), which native listeners do not receive, or the
+   'gt:value' of the CRUD modals) or emptied by a reset of its form. */
+function gt_follow_value(element, show) {
+    $(element).on('input change gt:value', function () { show(); });
+    if (element.form) {
+        // The fields get their initial value after the event.
+        element.form.addEventListener('reset', function () { setTimeout(show); });
+    }
+}
+
 /* ---- StarRatingInput ---------------------------------------------------- */
 function gt_star_rating(instance) {
     instance.each(function (i, input) {
@@ -96,7 +107,7 @@ function gt_star_rating(instance) {
             });
         };
         paint(current());
-        input.addEventListener('change', function () { paint(current()); });
+        gt_follow_value(input, function () { paint(current()); });
         if (readonly || input.disabled) return;
 
         var set = function (value) {
@@ -140,8 +151,7 @@ function gt_range_input(instance) {
         if (!output) return;
         var suffix = input.getAttribute('data-suffix') || '';
         var show = function () { output.textContent = input.value + suffix; };
-        input.addEventListener('input', show);
-        input.addEventListener('change', show);
+        gt_follow_value(input, show);
         show();
     });
 }
@@ -167,6 +177,7 @@ function gt_qr_draw(canvas, text, size, status) {
     var context = canvas.getContext('2d');
     if (!text) {
         canvas.width = canvas.height = 0;
+        canvas.removeAttribute('data-qr-text');
         if (status) status.textContent = '';
         return;
     }
@@ -278,8 +289,7 @@ function gt_qrcode_input(instance) {
         var size = parseInt(input.getAttribute('data-size'), 10) || 160;
         gt_load_script(input.getAttribute('data-qr-lib')).then(function () {
             var draw = function () { gt_qr_draw(canvas, input.value, size, status); };
-            input.addEventListener('input', draw);
-            input.addEventListener('change', draw);
+            gt_follow_value(input, draw);
             draw();
         }).catch(function (error) { console.error('QRCodeInput', error); });
         var button = document.getElementById(input.id + '_scan');

@@ -28,39 +28,65 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
-WIDTH, HEIGHT = 150, 40
-COLUMN, ROW = 270, 90
-MARGIN = 30
+from djgentelella.flows.appearance import VERTICAL, diagram_options
+
 LINE = 14
 #: The id of the node that stands for ``'*'``.
 ANY = '*'
 
+#: Every colour is a ``--gt-flow-*`` variable a project sets in its CSS (on
+#: ``:root``, or on ``[data-flow="app.Flow"]`` for one flow), then Bootstrap's,
+#: which follow the Site's theme. The same names are used by flows.css.
 STYLE = """
-.gt-flow-node rect{fill:var(--bs-body-bg,#fff);stroke:var(--bs-secondary,#6c757d);
-stroke-width:1.5}
+.gt-flow-diagram{font-family:var(--gt-flow-font,inherit)}
+.gt-flow-node rect{fill:var(--gt-flow-node,var(--bs-body-bg,#fff));
+stroke:var(--gt-flow-line,var(--bs-secondary,#6c757d));stroke-width:1.5}
 .gt-flow-node.initial rect{stroke-width:3}
-.gt-flow-node.final rect{stroke-dasharray:4 2}
+.gt-flow-node.final rect{fill:var(--gt-flow-final-bg,var(--bs-secondary-bg,#e9ecef))}
 .gt-flow-node.any rect{stroke-dasharray:2 3;fill:none}
-.gt-flow-node.current rect,.gt-flow-node.active rect{fill:var(--bs-info,#0dcaf0);
-stroke:var(--bs-info,#0dcaf0)}
-.gt-flow-node.completed rect{fill:var(--bs-success-bg-subtle,#d1e7dd);
-stroke:var(--bs-success,#198754)}
-.gt-flow-node.error rect{fill:var(--bs-danger-bg-subtle,#f8d7da);
-stroke:var(--bs-danger,#dc3545);stroke-width:3}
+.gt-flow-node.human_task rect{stroke:var(--gt-flow-task,var(--bs-primary,#0d6efd))}
+.gt-flow-node.wait rect,.gt-flow-node.subflow rect{
+stroke:var(--gt-flow-wait,#b07400)}
 .gt-flow-node.switch rect,.gt-flow-node.parallel rect,.gt-flow-node.join rect{
-stroke-dasharray:8 3}
-.gt-flow-node .gt-flow-type{font:10px sans-serif;fill:var(--bs-secondary,#6c757d)}
-.gt-flow-node text,.gt-flow-edge text{font:12px sans-serif;
-fill:var(--bs-body-color,#212529)}
-.gt-flow-edge text{paint-order:stroke;stroke:var(--bs-body-bg,#fff);stroke-width:4px;
+fill:var(--gt-flow-gateway-bg,var(--bs-tertiary-bg,#f8f9fa));stroke-dasharray:8 3}
+.gt-flow-node.completed rect{
+fill:var(--gt-flow-done-bg,var(--bs-success-bg-subtle,#d1e7dd));
+stroke:var(--gt-flow-done,var(--bs-success,#198754))}
+.gt-flow-node.current rect,.gt-flow-node.active rect{
+fill:var(--gt-flow-current-bg,var(--bs-primary-bg-subtle,#cfe2ff));
+stroke:var(--gt-flow-current,var(--bs-primary,#0d6efd));stroke-width:3}
+.gt-flow-node.error rect{
+fill:var(--gt-flow-error-bg,var(--bs-danger-bg-subtle,#f8d7da));
+stroke:var(--gt-flow-error,var(--bs-danger,#dc3545));stroke-width:3}
+.gt-flow-node .gt-flow-type{font-size:10px;
+fill:var(--gt-flow-muted,var(--bs-secondary,#6c757d))}
+.gt-flow-node .gt-flow-icon{font-size:13px;line-height:1;text-align:center;
+color:var(--gt-flow-muted,var(--bs-secondary,#6c757d))}
+.gt-flow-node text,.gt-flow-edge text,.gt-flow-legend text{font-size:12px;
+fill:var(--gt-flow-text,var(--bs-body-color,#212529))}
+.gt-flow-node.current text,.gt-flow-node.active text{font-weight:bold}
+.gt-flow-edge text{paint-order:stroke;
+stroke:var(--gt-flow-background,var(--bs-body-bg,#fff));stroke-width:4px;
 stroke-linejoin:round}
-.gt-flow-edge path{fill:none;stroke:var(--bs-secondary,#6c757d);stroke-width:1.2}
+.gt-flow-edge path{fill:none;stroke:var(--gt-flow-line,var(--bs-secondary,#6c757d));
+stroke-width:1.2}
 .gt-flow-edge.auto path{stroke-dasharray:5 3}
-.gt-flow-edge.timeout path{stroke:var(--bs-danger,#dc3545)}
-.gt-flow-edge.taken path{stroke:var(--bs-success,#198754);stroke-width:2.4}
-.gt-flow-edge.available path{stroke:var(--bs-primary,#0d6efd);stroke-width:2.4;
+.gt-flow-edge.timeout path{stroke:var(--gt-flow-error,var(--bs-danger,#dc3545))}
+.gt-flow-edge.taken path{stroke:var(--gt-flow-done,var(--bs-success,#198754));
+stroke-width:2.4}
+.gt-flow-edge.available path{stroke:var(--gt-flow-available,var(--bs-primary,#0d6efd));
+stroke-width:2.4;stroke-dasharray:7 3}
+.gt-flow-edge.available text{font-weight:bold;
+fill:var(--gt-flow-available,var(--bs-primary,#0d6efd))}
+.gt-flow-arrow path{fill:var(--gt-flow-line,var(--bs-secondary,#6c757d));
+fill:context-stroke}
+.gt-flow-legend line{stroke:var(--gt-flow-line,var(--bs-secondary,#6c757d));
+stroke-width:2}
+.gt-flow-legend .auto{stroke-dasharray:5 3}
+.gt-flow-legend .timeout{stroke:var(--gt-flow-error,var(--bs-danger,#dc3545))}
+.gt-flow-legend .taken{stroke:var(--gt-flow-done,var(--bs-success,#198754))}
+.gt-flow-legend .available{stroke:var(--gt-flow-available,var(--bs-primary,#0d6efd));
 stroke-dasharray:7 3}
-.gt-flow-edge.available text{font-weight:bold;fill:var(--bs-primary,#0d6efd)}
 """
 
 
@@ -124,17 +150,27 @@ def rows(graph, column):
     return row
 
 
+def edge_label(edge):
+    """The text of an edge. The case of a switch is named by its condition,
+    a dotted function: only its last part, in words."""
+    text = edge['label']
+    if edge.get('kind') == 'case':
+        return _('otherwise') if text == 'default' else \
+            text.rsplit('.', 1)[-1].replace('_', ' ')
+    return text
+
+
 def _edges(graph):
     """Edges merged by (source, target), with all their labels."""
     merged = {}
     for edge in graph['edges']:
         key = (edge['source'], edge['target'])
         if key in merged:
-            merged[key]['labels'].append(edge['label'])
+            merged[key]['labels'].append(edge_label(edge))
             merged[key]['auto'] &= edge['auto']
             merged[key]['timeout'] |= edge['timeout']
         else:
-            merged[key] = {**edge, 'labels': [edge['label']]}
+            merged[key] = {**edge, 'labels': [edge_label(edge)]}
     return merged.values()
 
 
@@ -223,14 +259,142 @@ def describe(graph, runtime=None, available=(), title=''):
     return heading, ' '.join(sentences)
 
 
+class Layout:
+    """Where the nodes and the edges of a diagram go. Columns are the steps
+    from the initial state; a vertical diagram draws them downwards."""
+
+    def __init__(self, graph, options):
+        self.vertical = options['direction'] == VERTICAL
+        self.width, self.height = options['node_width'], options['node_height']
+        self.column = layers(graph)
+        self.row = rows(graph, self.column)
+        along, across = options['column_gap'], options['row_gap']
+        if self.vertical:
+            # The gaps are measured along and across the flow: a node is wide.
+            along, across = (max(options['row_gap'], self.height + 50),
+                             max(options['column_gap'] * 3 // 4, self.width + 80))
+        self.across = across
+        margin = options['margin']
+        # A loop on a node of the first row needs room over it.
+        loops = any(edge['source'] == edge['target'] and not self.row[edge['source']]
+                    for edge in graph['edges'])
+        start = margin + (LINE * 2 if loops else 0)
+        self.position = {}
+        for state, column in self.column.items():
+            x, y = margin + column * along, start + self.row[state] * across
+            self.position[state] = (y, x) if self.vertical else (x, y)
+        self.backs = {}
+        self.right = max(x for x, _y in self.position.values()) + self.width
+        self.bottom = max(y for _x, y in self.position.values()) + self.height
+        self.left = self.top = 0
+        self.margin = margin
+
+    def reach(self, x, y):
+        self.right, self.bottom = max(self.right, x), max(self.bottom, y)
+
+    def between(self, source, target):
+        """Whether a node sits between two of the same column."""
+        low, high = sorted((self.row[source], self.row[target]))
+        return any(low < self.row[state] < high for state, column
+                   in self.column.items() if column == self.column[source])
+
+    def flip(self, x, y):
+        return (y, x) if self.vertical else (x, y)
+
+    def edge(self, source, target):
+        """``(path, label x, label y, anchor)`` of the edge."""
+        # Worked out as a horizontal diagram; a vertical one swaps the axes.
+        sx, sy = self.flip(*self.position[source])
+        tx, ty = self.flip(*self.position[target])
+        length, breadth = self.flip(self.width, self.height)
+        anchor = 'middle'
+        if source == target:
+            rise = 35
+            points = [(sx + length * .6, sy), (sx + length * .6, sy - rise),
+                      (sx + length * .9, sy - rise), (sx + length * .9, sy)]
+            label = (sx + length * .75, sy - 30)
+        elif self.column[target] > self.column[source]:
+            x1, y1 = sx + length, sy + breadth / 2
+            x2, y2 = tx, ty + breadth / 2
+            middle = (x1 + x2) / 2
+            points = [(x1, y1), (middle, y1), (middle, y2), (x2, y2)]
+            label = (middle, (y1 + y2) / 2 - (0 if self.vertical else 6))
+        elif self.column[target] == self.column[source] and not self.between(
+                source, target):
+            x = sx + length / 2
+            y1, y2 = (sy + breadth, ty) if ty > sy else (sy, ty + breadth)
+            points = [(x, y1), (x, y2)]
+            # (Flipped for a vertical diagram: over the middle of the line.)
+            label = (x - 10 if self.vertical else x + 6,
+                     (y1 + y2) / 2 + (0 if self.vertical else 4))
+            if not self.vertical:
+                anchor = 'start'
+        else:
+            # Back, or past a node of its column: under (beside) the boxes,
+            # each one a little further out so their texts do not meet.
+            x1, y1 = sx + length / 2, sy + breadth
+            x2, y2 = tx + length / 2, ty + breadth
+            level = (max(y1, y2), 'x')
+            turn = self.backs.get(level, 0)
+            self.backs[level] = turn + 1
+            low = max(y1, y2) + self.across / 2 + turn * LINE * 1.4
+            if x1 == x2:
+                x1 += length * .3
+                x2 += length * .3
+                points = [(x1, y1), (x1 + length, low), (x2 + length, low), (x2, y2)]
+                label = (x1 + length * .7, low - self.across / 4)
+            else:
+                below = [self.flip(*self.position[state])[1] + breadth
+                         for state, column in self.column.items()
+                         if column == self.column[source]
+                         and self.row[state] > self.row[source]]
+                if below:
+                    # Out by the side, around the nodes under it.
+                    low = max(low, max(below) + self.across * .7)
+                    x1, y1 = sx + length, sy + breadth * .75
+                    points = [(x1, y1), (x1 + length * 1.1, low + breadth),
+                              (x2, low + breadth / 2), (x2, y2)]
+                    self.reach(*self.flip(x1 + length * .45, 0))
+                else:
+                    points = [(x1, y1), (x1, low), (x2, low), (x2, y2)]
+                label = ((x1 + x2) / 2, low - self.across / 8)
+            self.reach(*self.flip(0, low))
+        points = [self.flip(*point) for point in points]
+        label = self.flip(*label)
+        if len(points) == 2:
+            path = 'M%d,%d L%d,%d' % (points[0] + points[1])
+        else:
+            path = _curve(*(value for point in points for value in point))
+        return path, label[0], label[1], anchor
+
+
+def legend(x, y, with_runtime):
+    """``(svg, width)`` of the legend, in one line from ``(x, y)``."""
+    items = [('', _('transition')), ('auto', _('automatic')),
+             ('timeout', _('on a deadline'))]
+    if with_runtime:
+        items += [('taken', _('way taken')), ('available', _('you can run it'))]
+    parts, at = [], x
+    for name, text in items:
+        parts.append('<line class="%s" x1="%d" y1="%d" x2="%d" y2="%d"/>'
+                     '<text x="%d" y="%d">%s</text>' % (
+                         name, at, y, at + 28, y, at + 34, y + 4, escape(text)))
+        at += 34 + 7 * len(text) + 24
+    return '<g class="gt-flow-legend">%s</g>' % ''.join(parts), at
+
+
 def render_svg(graph, current=None, runtime=None, available=None, title='',
-               available_labels=None):
+               available_labels=None, name='', options=None):
     """The SVG of ``graph``. ``current`` highlights one state; ``runtime``
     (``{'active': [...], 'completed': [...], 'error': [...]}``, and
     optionally ``'taken'`` and ``'path'``) the activities of an instance and
     the transitions it took; ``available`` -- transition names -- those the
     user may run now from its active activities. ``title`` (the flow) and
-    ``available_labels`` go into the ``<title>``/``<desc>`` of the image."""
+    ``available_labels`` go into the ``<title>``/``<desc>`` of the image.
+
+    ``name`` (the flow's) is its ``data-flow``, to style one flow, and
+    ``options`` those of :mod:`djgentelella.flows.appearance`."""
+    options = diagram_options(options, name or 'options')
     graph = collapse_any(graph)
     taken = taken_edges(graph, (runtime or {}).get('taken'))
     offered = available_edges(graph, set(available or ()),
@@ -239,30 +403,13 @@ def render_svg(graph, current=None, runtime=None, available=None, title='',
     for flag in ('completed', 'active', 'error'):  # the later wins
         for state in (runtime or {}).get(flag, ()):
             marks[state] = flag
-    column = layers(graph)
-    row = rows(graph, column)
-    position = {state: (MARGIN + column[state] * COLUMN, MARGIN + row[state] * ROW)
-                for state in column}
-    width = MARGIN * 2 + max(column.values()) * COLUMN + WIDTH
-    height = MARGIN * 2 + max(row.values()) * ROW + HEIGHT + ROW // 2
+    layout = Layout(graph, options)
     ident = 'gt-flow-%s' % uuid.uuid4().hex[:8]
     heading, description = describe(graph, runtime, available_labels or (), title)
-    parts = ['<svg xmlns="http://www.w3.org/2000/svg" class="gt-flow-diagram" '
-             'viewBox="0 0 %d %d" width="%d" style="max-width:100%%;height:auto" '
-             'role="img" aria-labelledby="%s-title %s-desc">' % (
-                 width, height, width, ident, ident),
-             '<title id="%s-title">%s</title><desc id="%s-desc">%s</desc>' % (
-                 ident, escape(heading), ident, escape(description)),
-             '<defs><marker id="gt-flow-arrow" viewBox="0 0 10 10" refX="10" '
-             'refY="5" markerWidth="7" markerHeight="7" orient="auto">'
-             '<path d="M0,0L10,5L0,10z" fill="#6c757d"/></marker></defs>',
-             '<style>%s</style>' % STYLE]
-    labels = []
+    parts, labels = [], []
     for edge in _edges(graph):
-        sx, sy = position[edge['source']]
-        tx, ty = position[edge['target']]
-        flags = [name for name in ('auto', 'timeout') if edge[name]]
         key = (edge['source'], edge['target'])
+        flags = [flag for flag in ('auto', 'timeout') if edge[flag]]
         if key in taken:
             flags.append('taken')
         if key in offered:
@@ -271,30 +418,9 @@ def render_svg(graph, current=None, runtime=None, available=None, title='',
         data = (' data-transition="%s"' % escape(' '.join(offered[key]))
                 if key in offered else '')
         lines = [escape(text) for text in edge['labels']]
-        anchor = 'middle'
-        if edge['source'] == edge['target']:
-            path = _curve(sx + WIDTH * 0.6, sy, sx + WIDTH * 0.6, sy - 35,
-                          sx + WIDTH * 0.9, sy - 35, sx + WIDTH * 0.9, sy)
-            lx, ly = sx + WIDTH * 0.75, sy - 30
-        elif column[edge['target']] > column[edge['source']]:
-            x1, y1 = sx + WIDTH, sy + HEIGHT / 2
-            x2, y2 = tx, ty + HEIGHT / 2
-            middle = (x1 + x2) / 2
-            path = _curve(x1, y1, middle, y1, middle, y2, x2, y2)
-            lx, ly = middle, (y1 + y2) / 2 - 6
-        elif column[edge['target']] == column[edge['source']]:
-            x = sx + WIDTH / 2
-            y1, y2 = (sy + HEIGHT, ty) if ty > sy else (sy, ty + HEIGHT)
-            path = 'M%d,%d L%d,%d' % (x, y1, x, y2)
-            lx, ly, anchor = x + 6, (y1 + y2) / 2 + 4, 'start'
-        else:  # back: under the boxes
-            x1, y1 = sx + WIDTH / 2, sy + HEIGHT
-            x2, y2 = tx + WIDTH / 2, ty + HEIGHT
-            low = max(y1, y2) + ROW / 2
-            path = _curve(x1, y1, x1, low, x2, low, x2, y2)
-            lx, ly = (x1 + x2) / 2, low - 4
-        parts.append('<g class="%s"%s><path d="%s" marker-end="url(#gt-flow-arrow)"/>'
-                     '</g>' % (classes, data, path))
+        path, lx, ly, anchor = layout.edge(*key)
+        parts.append('<g class="%s"%s><path d="%s" marker-end="url(#%s-arrow)"/>'
+                     '</g>' % (classes, data, path, ident))
         # Labels after every path, so no line crosses over a text; one line
         # per transition, the block ending where a single label would sit.
         ly -= LINE * (len(lines) - 1)
@@ -305,29 +431,59 @@ def render_svg(graph, current=None, runtime=None, available=None, title='',
                       '</g>' % (classes, lx, ly, anchor, spans))
     parts += labels
     for node in graph['nodes']:
-        x, y = position[node['id']]
-        flags = [name for name in ('initial', 'final', 'any') if node.get(name)]
-        kind = node.get('type', 'state')
-        if kind != 'state':
-            flags.append(kind)
-        if node['id'] == current:
-            flags.append('current')
-        if node['id'] in marks:
-            flags.append(marks[node['id']])
-        classes = ' '.join(['gt-flow-node'] + flags)
-        mark = TYPE_MARKS.get(kind)
-        mark = ('<text class="gt-flow-type" x="%d" y="%d">%s</text>' % (
-            x + 6, y + 12, mark) if mark else '')
-        status = STATUS_LABELS.get(marks.get(node['id']))
-        tip = ('%s (%s)' % (node['label'], status)) if status else node['label']
-        parts.append('<g class="%s" data-state="%s" data-type="%s"%s><title>%s</title>'
-                     '<rect x="%d" '
-                     'y="%d" width="%d" height="%d" rx="%d"/>%s<text x="%d" y="%d" '
-                     'text-anchor="middle">%s</text></g>' % (
-                         classes, escape(node['id']), escape(kind),
-                         ' data-status="%s"' % marks[node['id']]
-                         if node['id'] in marks else '', escape(tip),
-                         x, y, WIDTH, HEIGHT, 2 if kind == 'switch' else 8, mark,
-                         x + WIDTH / 2, y + HEIGHT / 2 + 4, escape(node['label'])))
-    parts.append('</svg>')
-    return mark_safe(''.join(parts))
+        parts.append(_node(node, layout, marks.get(node['id']), node['id'] == current))
+    width, height = layout.right + layout.margin, layout.bottom + layout.margin
+    if options['legend']:
+        text, end = legend(layout.margin, height, runtime is not None)
+        parts.append(text)
+        width, height = max(width, end), height + 24
+    top = ''.join([
+        '<svg xmlns="http://www.w3.org/2000/svg" class="gt-flow-diagram"',
+        ' data-flow="%s"' % escape(name) if name else '',
+        ' viewBox="0 0 %d %d" width="%d" style="--gt-flow-width:%dpx;'
+        'max-width:100%%;height:auto" role="img" '
+        'aria-labelledby="%s-title %s-desc">' % (
+            width, height, width, width, ident, ident),
+        '<title id="%s-title">%s</title><desc id="%s-desc">%s</desc>' % (
+            ident, escape(heading), ident, escape(description)),
+        '<defs><marker id="%s-arrow" class="gt-flow-arrow" viewBox="0 0 10 10" '
+        'refX="10" refY="5" markerWidth="8" markerHeight="8" '
+        'markerUnits="userSpaceOnUse" orient="auto">'
+        '<path d="M0,0L10,5L0,10z"/></marker></defs>' % ident,
+        '<style>%s</style>' % STYLE])
+    return mark_safe(top + ''.join(parts) + '</svg>')
+
+
+def _node(node, layout, mark, is_current):
+    x, y = layout.position[node['id']]
+    flags = [name for name in ('initial', 'final', 'any') if node.get(name)]
+    kind = node.get('type', 'state')
+    if kind != 'state':
+        flags.append(kind)
+    if is_current:
+        flags.append('current')
+    if mark:
+        flags.append(mark)
+    if node.get('css_class'):
+        flags.append(escape(node['css_class']))
+    classes = ' '.join(['gt-flow-node'] + flags)
+    sign = TYPE_MARKS.get(kind)
+    sign = ('<text class="gt-flow-type" x="%d" y="%d">%s</text>' % (
+        x + 6, y + 12, sign) if sign else '')
+    middle = x + layout.width / 2
+    if node.get('icon'):
+        sign += ('<foreignObject x="%d" y="%d" width="20" height="16">'
+                 '<div xmlns="http://www.w3.org/1999/xhtml" class="gt-flow-icon">'
+                 '<i class="%s" aria-hidden="true"></i></div></foreignObject>' % (
+                     x + 8, y + layout.height / 2 - 7, escape(node['icon'])))
+        middle += 10
+    status = STATUS_LABELS.get(mark)
+    tip = ('%s (%s)' % (node['label'], status)) if status else node['label']
+    return ('<g class="%s" data-state="%s" data-type="%s"%s><title>%s</title>'
+            '<rect x="%d" '
+            'y="%d" width="%d" height="%d" rx="%d"/>%s<text x="%d" y="%d" '
+            'text-anchor="middle">%s</text></g>' % (
+                classes, escape(node['id']), escape(kind),
+                ' data-status="%s"' % mark if mark else '', escape(tip),
+                x, y, layout.width, layout.height, 2 if kind == 'switch' else 8, sign,
+                middle, y + layout.height / 2 + 4, escape(node['label'])))

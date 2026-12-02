@@ -142,12 +142,42 @@ function gt_lov_popup(instance) {
             return prefix ? prefix + '-' + depends[param] : depends[param];
         });
         if (parents.length && form) {
-            form.addEventListener('change', function (event) {
-                if (event.target && parents.indexOf(event.target.name) !== -1
-                        && select.value) {
-                    setValue('', '');
-                }
+            // jQuery: select2 reports its changes with trigger('change'),
+            // which a native listener does not receive.
+            var parentsState = function () {
+                return Object.keys(depends).map(function (param) {
+                    return parentValue(depends[param]);
+                }).join('\u0000');
+            };
+            var last = parentsState();
+            $(form).on('change', function (event) {
+                if (!event.target || parents.indexOf(event.target.name) === -1) return;
+                var now = parentsState();
+                if (now === last) return;
+                last = now;
+                if (select.value) setValue('', '');
             });
         }
+        // A value written from outside (a CRUD modal, a reset): its label.
+        var repaint = function () {
+            var option = select.selectedOptions[0];
+            label.value = option && option.value ? option.textContent : '';
+            if (parents.length && form) last = parentsState();
+        };
+        $(select).on('gt:value', function (event, value) {
+            if (value && typeof value === 'object') {
+                setValue(value.id, value.text || value.display_name || '');
+            } else if (!value) {
+                setValue('', '');
+            } else {
+                // Only the id: its own option says its label, if it has one.
+                var known = Array.prototype.filter.call(select.options, function (option) {
+                    return option.value === String(value);
+                })[0];
+                setValue(value, known ? known.textContent : String(value));
+            }
+            repaint();
+        });
+        if (form) form.addEventListener('reset', function () { setTimeout(repaint); });
     });
 }

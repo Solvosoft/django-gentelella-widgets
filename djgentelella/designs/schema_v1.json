@@ -96,6 +96,13 @@
             },
             "position": {
               "type": "integer"
+            },
+            "translations": {
+              "description": "The title in other languages, {language: title}, as MenuItem.translations.",
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
             }
           }
         },

@@ -145,4 +145,5 @@ def without_hidden(names, hidden):
     ``'category__name'``) without those over a ``hidden`` column."""
     return [name for name in names
             if not isinstance(name, str)
-            or name.lstrip('-?').split('__')[0] not in hidden]
+            or not {name.lstrip('-?'), name.lstrip('-?').split('__')[0]}
+            & set(hidden)]

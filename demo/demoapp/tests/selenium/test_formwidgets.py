@@ -58,6 +58,30 @@ class FormWidgetsTest(SeleniumTestCase):
         element.click()
         return element
 
+    def test_a_value_written_by_a_crud_modal(self):
+        """What fill_form and a reset do: a free value of the combobox and the
+        value of the popup LOV are kept, and the stars, the range and the QR
+        draw what their input holds."""
+        self.open()
+        self.js("updateInstanceForm($('#id_name').closest('form'), {"
+                "rating: 3, volume: 80, category: 'Typed value', code: 'ABC',"
+                "product: {id: 'p9', text: 'Nine'}});")
+        value = "return document.getElementById('id_%s').value"
+        self.assertEqual(self.js(value % 'category'), 'Typed value')
+        self.assertEqual(self.js(value % 'product'), 'p9')
+        self.assertEqual(self.js(value % 'product_label'), 'Nine')
+        self.assertEqual(len(self.driver.find_elements(
+            By.CSS_SELECTOR, '#id_rating_rating .gt-rating-on')), 3)
+        self.assertIn('80', self.js(
+            "return document.getElementById('id_volume_value').textContent"))
+        self.wait_js("return document.getElementById('id_code_qr')"
+                     ".getAttribute('data-qr-text') === 'ABC'")
+        self.js("clear_action_form($('#id_name').closest('form')[0]);")
+        self.wait_js("return document.getElementById('id_product_label').value === ''"
+                     " && !document.querySelector('#id_rating_rating .gt-rating-on')"
+                     " && !document.getElementById('id_code_qr')"
+                     ".hasAttribute('data-qr-text')")
+
     def test_fill_every_widget_and_save(self):
         self.open()
         d = self.driver

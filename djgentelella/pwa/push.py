@@ -11,11 +11,13 @@ import binascii
 import base64
 import json
 import logging
+import re
 from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
@@ -158,7 +160,8 @@ def on_notification_saved(sender, instance, created, raw=False, **kwargs):
     the commit, if push is on: sent there or queued (``GT_PUSH_QUEUE``)."""
     if not created or raw or not push_enabled():
         return
-    transaction.on_commit(lambda: dispatch_notification(instance))
+    # robust: a broker that is down is logged, the notification is saved.
+    transaction.on_commit(lambda: dispatch_notification(instance), robust=True)
 
 
 # -- subscribing --------------------------------------------------------------
@@ -171,6 +174,11 @@ def _b64url(value, field):
     except (binascii.Error, ValueError):
         raise ValidationError(_('Invalid %(field)s.') % {'field': field})
     return value
+
+
+#: The characters of a URL (RFC 3986), all ASCII.
+_URL_TEXT = re.compile(r"^[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+\Z")
+_HOST_NAME = re.compile(r'^[a-z0-9.-]+\Z')
 
 
 def _host_allowed(host):
@@ -196,8 +204,18 @@ def clean_subscription(data):
     if not isinstance(endpoint, str) or len(endpoint) > 1000 \
             or not isinstance(keys, dict):
         raise ValidationError(_('Invalid subscription.'))
-    parts = urlsplit(endpoint)
-    if parts.scheme != 'https' or not parts.hostname:
+    # Whoever sends to it must read the same host as urlsplit: no character
+    # a URL does not carry as it is (a backslash, a blank, a control or non
+    # ASCII character), no user, and a plain host name.
+    if not _URL_TEXT.match(endpoint):
+        raise ValidationError(_('The endpoint must be an https URL.'))
+    try:
+        parts = urlsplit(endpoint)
+        parts.port
+    except ValueError:
+        raise ValidationError(_('The endpoint must be an https URL.')) from None
+    if parts.scheme != 'https' or not parts.hostname or '@' in parts.netloc \
+            or not _HOST_NAME.match(parts.hostname):
         raise ValidationError(_('The endpoint must be an https URL.'))
     if not _host_allowed(parts.hostname.lower()):
         raise ValidationError(
@@ -245,6 +263,7 @@ def resubscribe(old, data):
 
 
 SESSION_KEY = 'gt_push_endpoints'
+SESSION_PKS_KEY = 'gt_push_subscriptions'
 
 
 def remember_in_session(request, endpoint):
@@ -255,6 +274,11 @@ def remember_in_session(request, endpoint):
         return
     endpoints = [item for item in session.get(SESSION_KEY, []) if item != endpoint]
     session[SESSION_KEY] = (endpoints + [endpoint])[-10:]
+    # The row as well: the browser may renew its endpoint without a session.
+    found = PushSubscription.objects.filter(
+        endpoint_hash=push_endpoint_hash(endpoint)).values_list('pk', flat=True)
+    pks = [pk for pk in session.get(SESSION_PKS_KEY, []) if pk not in found]
+    session[SESSION_PKS_KEY] = (pks + list(found))[-10:]
 
 
 def on_user_logged_out(sender, request=None, user=None, **kwargs):
@@ -264,9 +288,12 @@ def on_user_logged_out(sender, request=None, user=None, **kwargs):
         return
     session = getattr(request, 'session', None)
     endpoints = session.get(SESSION_KEY, []) if session is not None else []
-    if endpoints:
-        PushSubscription.objects.filter(user=user, endpoint_hash__in=[
-            push_endpoint_hash(endpoint) for endpoint in endpoints]).delete()
+    pks = session.get(SESSION_PKS_KEY, []) if session is not None else []
+    if endpoints or pks:
+        PushSubscription.objects.filter(
+            Q(pk__in=pks) | Q(endpoint_hash__in=[
+                push_endpoint_hash(endpoint) for endpoint in endpoints]),
+            user=user).delete()
 
 
 def unsubscribe(user, endpoint):

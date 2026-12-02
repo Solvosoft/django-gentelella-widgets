@@ -95,3 +95,5 @@ from .PwaPush_Test import *
 from .MetadataTranslations_Test import *
 from .ProposalsW34_Test import *
 from .ProposalsW35_Test import *
+from .FlowsAppearance_Test import *
+from .ReleaseReview080_Test import *

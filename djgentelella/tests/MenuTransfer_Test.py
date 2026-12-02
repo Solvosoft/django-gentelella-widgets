@@ -116,8 +116,8 @@ class MenuTransferTests(TestCase):
         self.assertEqual(sales.title, 'Sales and more')
         self.assertEqual(sorted(sales.children.values_list('title', flat=True)),
                          ['Invoices', 'Orders'])
-        # The items without a key were created again.
-        self.assertFalse(MenuItem.objects.filter(pk=self.child.pk).exists())
+        # The items without a key are matched by title, URL and category.
+        self.assertTrue(MenuItem.objects.filter(pk=self.child.pk).exists())
         self.assertEqual(MenuItem.objects.filter(site=self.site).count(), 4)
 
     def test_without_replace_the_other_items_stay(self):

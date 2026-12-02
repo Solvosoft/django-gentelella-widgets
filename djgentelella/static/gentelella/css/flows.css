@@ -1,0 +1,32 @@
+/* djgentelella.flows: the pages, badges and diagrams of a flow.
+
+   Every colour is a --gt-flow-* variable, with Bootstrap's (which follow the
+   Site's theme) behind it. Set them in the project's stylesheet, on :root or
+   on [data-flow="app.Flow"] for one flow. The list is in docs/source/flows.rst
+   ("Appearance"); flows/diagram.py uses the same names. */
+/* .badge too: Bootstrap comes after this file. */
+.badge.gt-flow-state { font-size: .8em; font-weight: 600; white-space: normal; text-align: start; padding: .4em .65em; border-radius: var(--gt-flow-radius, var(--bs-border-radius, .375rem)); background-color: var(--gt-flow-current-bg, var(--bs-primary-bg-subtle, #cfe2ff)); color: var(--gt-flow-current-text, var(--bs-primary-text-emphasis, #052c65)); }
+.badge.gt-flow-state-final { background-color: var(--gt-flow-final-bg, var(--bs-secondary-bg, #e9ecef)); color: var(--gt-flow-final-text, var(--bs-body-color, #212529)); }
+/* A class of the state (bg-success...) decides its own text colour. */
+.badge.gt-flow-state[class*="bg-success"], .badge.gt-flow-state[class*="bg-danger"], .badge.gt-flow-state[class*="bg-primary"], .badge.gt-flow-state[class*="bg-secondary"], .badge.gt-flow-state[class*="bg-dark"] { color: #fff; }
+.gt-flow-status, .gt-flow-buttons, .gt-flow-control { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gt-flow-gap, .5rem); }
+.gt-flow-buttons .btn, .gt-flow-status .btn, .gt-flow-control .btn { margin: 0; }
+.gt-flow-status form, .gt-flow-control form { margin: 0; }
+.gt-flow-section { margin-bottom: 1.5rem; }
+.gt-flow-section > h5, .gt-flow-section > summary { font-size: 1rem; font-weight: 600; color: var(--gt-flow-text, var(--bs-body-color, #212529)); margin-bottom: .5rem; }
+.gt-flow-card > :last-child { margin-bottom: 0; }
+.gt-flow-card { border: 1px solid var(--gt-flow-border, var(--bs-border-color, #dee2e6)); border-radius: var(--gt-flow-radius, var(--bs-border-radius, .375rem)); padding: 1rem; background: var(--gt-flow-node, var(--bs-body-bg, #fff)); }
+.gt-flow-actions { border-left: 4px solid var(--gt-flow-current, var(--bs-primary, #0d6efd)); }
+.gt-flow-diagram-wrapper { overflow-x: auto; }
+/* A wide diagram scrolls instead of shrinking until it cannot be read. */
+.gt-flow-diagram-wrapper svg.gt-flow-diagram { min-width: calc(var(--gt-flow-width, 0px) * .62); }
+.gt-flow-timeline { list-style: none; margin: 0; padding: 0 0 0 1.1rem; border-left: 2px solid var(--gt-flow-border, var(--bs-border-color, #dee2e6)); }
+.gt-flow-timeline > li { position: relative; padding-bottom: 1rem; }
+.gt-flow-timeline > li::before { content: ""; position: absolute; left: calc(-1.1rem - 6px); top: .35rem; width: 10px; height: 10px; border-radius: 50%; background: var(--gt-flow-done, var(--bs-success, #198754)); }
+.gt-flow-timeline > li.gt-flow-note::before { background: var(--gt-flow-muted, var(--bs-secondary, #6c757d)); }
+.gt-flow-timeline > li.gt-flow-failed::before { background: var(--gt-flow-error, var(--bs-danger, #dc3545)); }
+.gt-flow-empty { text-align: center; padding: 2rem 1rem; color: var(--gt-flow-muted, var(--bs-secondary, #6c757d)); }
+.gt-flow-empty .fa { display: block; font-size: 2rem; margin-bottom: .5rem; }
+.gt-flow-panel .x_title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+.gt-flow-panel .x_title h2 { float: none; width: auto; overflow: visible; white-space: normal; }
+.gt-flow-panel .x_title .clearfix { display: none; }

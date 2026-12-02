@@ -198,7 +198,8 @@ class EmailTemplateTableSerializer(DataTableSerializer):
         child=EmailTemplateSerializer(), required=True)
 
 
-class EmailTemplateCreateSerializer(serializers.ModelSerializer):
+class EmailTemplateCreateSerializer(InlineAttachmentSerializerMixin,
+                                    serializers.ModelSerializer):
     """Serializer for creating/updating email templates."""
 
     class Meta:
@@ -243,7 +244,8 @@ class NewsLetterTemplateTableSerializer(DataTableSerializer):
         child=NewsLetterTemplateSerializer(), required=True)
 
 
-class NewsLetterTemplateCreateSerializer(serializers.ModelSerializer):
+class NewsLetterTemplateCreateSerializer(InlineAttachmentSerializerMixin,
+                                         serializers.ModelSerializer):
     """Serializer for creating/updating newsletter templates."""
 
     class Meta:

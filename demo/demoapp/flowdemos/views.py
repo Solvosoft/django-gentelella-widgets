@@ -1,6 +1,7 @@
 """The flow demo pages: an index of the flows and, per flow, a page that
 creates objects and moves them with ``{% flow_status %}``."""
 
+from collections import Counter
 from datetime import timedelta
 
 from django.contrib import messages
@@ -21,7 +22,7 @@ from . import forms
 
 class Demo:
     def __init__(self, slug, flow, form, owner, description, features, title,
-                 filter=None, board=''):
+                 filter=None, board='', icon='fa fa-share-alt'):
         self.slug = slug
         self.flow_name = flow
         self.form = form
@@ -36,6 +37,7 @@ class Demo:
         self.filter = filter or {}
         #: The path of a design page with its kanban board (flow_kanban).
         self.board = board
+        self.icon = icon
 
     @property
     def flow(self):
@@ -49,31 +51,36 @@ DEMOS = [
            'decide it. Ordering asks for the supplier and a quote.'),
          [_('Automatic gateway'), _('Quorum (2 tasks)'), _('Human tasks'),
           _('Reminder on expiry'), _('Form with a file'), _('Hooks on enter')],
-         _('Purchase requests')),
+         _('Purchase requests'),
+         icon='fa fa-shopping-cart'),
     Demo('tickets', 'demoapp.TicketFlow', forms.SupportTicketForm, 'reporter',
          _('A new ticket is triaged into the Support queue at once. A member '
            'claims it or starts it; past its SLA (4 hours high, 2 days normal, '
            '5 days low) it is escalated. Resolved tickets close in bulk.'),
          [_('Automatic triage'), _('Claim / release'), _('SLA by priority'),
           _('Cancel from any state'), _('Bulk close'), _('ModelForm transition')],
-         _('Help desk'), board='tickets-board'),
+         _('Help desk'), board='tickets-board',
+         icon='fa fa-life-ring'),
     Demo('documents', 'demoapp.EditorialFlow', forms.EditorialDocumentForm, 'author',
          _('The author sends the text to review once it is long enough; an editor '
            'who is not the author publishes it or asks for changes, with notes '
            'saved on the document.'),
          [_('Reasons on disabled buttons'), _('Changes loop'), _('Hooks on exit'),
           _('Custom permission'), _('SetField with a callable')],
-         _('Editorial review')),
+         _('Editorial review'),
+         icon='fa fa-pencil-square-o'),
     Demo('leaves', 'demoapp.LeaveFlow', forms.LeaveRequestForm, 'employee',
          _('The employee picks who approves. Only that person decides; after two '
            'days without an answer, the request is approved by silence. An '
            'approved leave is added to the demo calendar once committed.'),
          [_('Approver from a field'), _('Tacit approval (deadline)'),
-          _('on_commit action'), _('Conditions with reasons')], _('Leave requests')),
+          _('on_commit action'), _('Conditions with reasons')], _('Leave requests'),
+         icon='fa fa-plane'),
     Demo('countries', 'demoapp.CountryApprovalFlow', None, None,
          _('The minimal example of the documentation: submit, approve or reject, '
            'reopen.'),
-         [_('Permissions'), _('Notify'), _('SetField')], _('Country approval')),
+         [_('Permissions'), _('Notify'), _('SetField')], _('Country approval'),
+         icon='fa fa-globe'),
     Demo('expenses', 'demoapp.ExpenseFlow', forms.ExpenseReportForm, 'requester',
          _('A switch by amount: under 1000 the manager approves; from 1000 the '
            'manager and finance decide in parallel, and both must approve. An '
@@ -81,7 +88,7 @@ DEMOS = [
            'to decide.'),
          [_('Switch'), _('Human tasks'), _('Parallel + join'), _('Wait for a signal'),
           _('Escalation'), _('Variables')], _('Expense approval'),
-         filter={'flow_name': 'demoapp.ExpenseFlow'}),
+         filter={'flow_name': 'demoapp.ExpenseFlow'}, icon='fa fa-money'),
     Demo('expenses-json', 'demoapp.expenses_json', forms.ExpenseReportForm,
          'requester',
          _('The same expense approval, written in JSON '
@@ -90,7 +97,7 @@ DEMOS = [
            'touch the expenses already under way.'),
          [_('FlowDefinition'), _('JSON'), _('Versions')],
          _('Expense approval (JSON)'),
-         filter={'flow_name': 'demoapp.expenses_json'}),
+         filter={'flow_name': 'demoapp.expenses_json'}, icon='fa fa-code'),
 ]
 
 
@@ -99,6 +106,13 @@ def demo_or_404(slug):
         if demo.slug == slug:
             return demo
     raise Http404()
+
+
+def state_counts(flow, objects):
+    """``[(badge, total)]`` of the states of ``objects``, in the flow's order."""
+    totals = Counter(obj.flow_state for obj in objects)
+    return [(flow.state_badge(state), totals[state]) for state in flow.activities
+            if totals[state]]
 
 
 @login_required
@@ -129,6 +143,7 @@ def flow_demo_list(request, slug):
         '-pk')[:50]
     return render(request, 'gentelella/flowdemos/list.html', {
         'demo': demo, 'flow': flow, 'form': form, 'objects': objects,
+        'counts': state_counts(flow, objects),
         'can_pay': request.user.has_perm('demoapp.change_expensereport')
         and 'flow_name' in demo.filter})
 

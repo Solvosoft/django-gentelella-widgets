@@ -81,6 +81,7 @@ from djgentelella.flows import signals
 from djgentelella.flows.actions import ActionContext, run_actions
 from djgentelella.flows.activities import FlowError, State, Subflow
 from djgentelella.flows.conditions import evaluate
+from djgentelella.flows.appearance import diagram_options
 from djgentelella.flows.diagram import MOVES, render_svg
 from djgentelella.flows.exceptions import (
     TaskNotAllowed,
@@ -597,6 +598,8 @@ class Flow:
     reassign_perms = ['gtflows.change_flowinstance']
     #: Who may suspend, resume, terminate and retry instances.
     control_perms = ['gtflows.change_flowinstance']
+    #: How its diagram is drawn (:mod:`djgentelella.flows.appearance`).
+    diagram_options = {}
 
     def __init__(self, **attributes):
         for key, value in attributes.items():
@@ -605,6 +608,7 @@ class Flow:
             raise ImproperlyConfigured('%s has no model' % type(self).__name__)
         if self.name is None:
             self.name = '%s.%s' % (self.model._meta.app_label, type(self).__name__)
+        diagram_options(self.diagram_options, self.name)  # fails when declared
         self.activities = {}
         for item in self.states:
             activity = item if not isinstance(item, (tuple, list)) else State(*item)
@@ -668,6 +672,13 @@ class Flow:
 
     def state_label(self, state):
         return self.state_labels.get(state, state)
+
+    def state_badge(self, state):
+        """How ``state`` is shown: ``{'label', 'icon', 'css_class', 'final'}``."""
+        activity = self.activities.get(state)
+        return {'label': self.state_label(state), 'final': self.is_final(state),
+                'icon': getattr(activity, 'icon', ''),
+                'css_class': getattr(activity, 'css_class', '')}
 
     def deadline_for(self, state):
         activity = self.activities.get(state)
@@ -1339,7 +1350,12 @@ class Flow:
                     for state in self.activities
                     if self.deadline_for(state) and self.deadline_for(state).transition}
         nodes = [{'id': key, 'label': str(activity.label), 'type': activity.type,
-                  'initial': key == self.initial, 'final': self.is_final(key)}
+                  'initial': key == self.initial, 'final': self.is_final(key),
+                  # Only when declared: the graph of a flow without them is
+                  # the one it always was.
+                  **({'icon': activity.icon} if activity.icon else {}),
+                  **({'css_class': activity.css_class}
+                     if activity.css_class else {})}
                  for key, activity in self.activities.items()]
         edges = []
         for transition in self.transitions:
@@ -1449,7 +1465,8 @@ class Flow:
         run), so they are not read nor checked again.
         """
         if obj is None:
-            return render_svg(self.as_graph(), title=str(self))
+            return render_svg(self.as_graph(), title=str(self), name=self.name,
+                              options=self.diagram_options)
         if instance is _NOT_READ:
             flow, instance = self._bound(obj)
         else:
@@ -1460,7 +1477,8 @@ class Flow:
             available = flow.available_transitions(obj, user)
         available = [transition for transition in available if not transition.auto]
         return render_svg(
-            flow.as_graph(), runtime=flow.runtime(instance),
+            flow.as_graph(), name=flow.name, options=flow.diagram_options,
+            runtime=flow.runtime(instance),
             available=[transition.name for transition in available],
             available_labels=[str(transition.label) for transition in available],
             title=str(flow))
@@ -1620,13 +1638,14 @@ def flow_for_instance(instance):
     return flow
 
 
-def get_flows():
+def get_flows(site=None):
     """``{name: Flow}``: the newest version of every flow declared in Python
-    and of every active FlowDefinition."""
+    and of every active FlowDefinition -- with ``site``, as that Site sees
+    them: its own definitions too."""
     found = {name: versions[max(versions)] for name, versions in _registry.items()}
     for name in FlowDefinition.objects.filter(is_active=True).values_list(
             'name', flat=True).distinct():
-        flow = get_flow(name)
+        flow = get_flow(name, site=site)
         if flow is not None:
             found[name] = flow
     return found

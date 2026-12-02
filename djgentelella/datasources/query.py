@@ -203,8 +203,13 @@ def _as_datetime(value):
         parsed = parse_datetime(str(value))
         if parsed is None:
             parsed = datetime.datetime.combine(_as_date(value), datetime.time.min)
-    if timezone.is_naive(parsed) and timezone.get_current_timezone() is not None:
+    if settings.USE_TZ and timezone.is_naive(parsed):
         parsed = timezone.make_aware(parsed)
+    elif not settings.USE_TZ and timezone.is_aware(parsed):
+        parsed = timezone.make_naive(parsed)
+    if timezone.is_aware(parsed):
+        # The database compares it in UTC; OverflowError past the last year.
+        parsed.astimezone(datetime.timezone.utc)
     return parsed
 
 
@@ -222,6 +227,10 @@ def _date_only(value):
 #: 16383 after it, a ``float`` column overflows long before, and nobody
 #: filters by a number this long.
 MAX_DECIMAL_EXPONENT = 1000
+
+
+#: int() of a larger power of ten takes seconds, and no integer column holds it.
+MAX_INTEGER_EXPONENT = 40
 
 
 def check_decimal(column, number):
@@ -260,7 +269,8 @@ def coerce_value(column, value, target=None):
             if isinstance(value, bool):
                 raise ValueError(value)
             number = Decimal(str(value))
-            if number != number.to_integral_value():
+            if not number.is_finite() or abs(number.adjusted()) > MAX_INTEGER_EXPONENT \
+                    or number != number.to_integral_value():
                 raise ValueError(value)
             return int(number)
         if kind == 'decimal':
@@ -411,7 +421,14 @@ def filter_q(source, request, flt, colmap=None, model=None):
         if high is not None:
             if column.kind == 'datetime' and _date_only(value[1]):
                 # "To 2026-01-31" on a datetime means the whole of that day.
-                q &= Q(**{name + '__lt': high + datetime.timedelta(days=1)})
+                try:
+                    after = high + datetime.timedelta(days=1)
+                    if timezone.is_aware(after):
+                        after.astimezone(datetime.timezone.utc)
+                    q &= Q(**{name + '__lt': after})
+                except OverflowError:
+                    # The last day there is: no row is after it.
+                    pass
             else:
                 q &= Q(**{name + '__lte': high})
     else:
@@ -683,9 +700,22 @@ def aggregate(source, request, params, *, order_by_value=None, limit=None):
     for index, spec in enumerate(specs):
         key, expr = aggregate_expr(colmap, spec)
         aggs.append(('_gt_a%d' % index, key, expr))
+    # A many-to-many column joins its rows, which would multiply those of the
+    # other aggregates.
+    joined = {alias for (alias, _k, _e), spec in zip(aggs, specs)
+              if spec.get('column') in colmap
+              and colmap[spec['column']].kind == 'm2m'}
     if not params['group_by']:
-        values = queryset.order_by().aggregate(**{a: e for a, _k, e in aggs})
+        rows = queryset.order_by()
+        together = {a: e for a, _k, e in aggs if a not in joined}
+        values = rows.aggregate(**together) if together else {}
+        for alias, _k, expr in aggs:
+            if alias in joined:
+                values.update(rows.aggregate(**{alias: expr}))
         return [{key: values[alias] for alias, key, _e in aggs}]
+    if joined and len(aggs) > 1:
+        raise ValidationError(_('An aggregate over a column with several values '
+                                'per row goes alone in a group by.'))
     groups = [group_expr(colmap, item, i)
               for i, item in enumerate(params['group_by'])]
     annotations = {alias: expr for alias, _n, expr, _c, _p in groups if expr}

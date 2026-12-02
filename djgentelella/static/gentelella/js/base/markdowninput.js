@@ -18,7 +18,9 @@ function gt_markdown_wrap(textarea, before, after, placeholder) {
 }
 
 function gt_markdown_prefix(textarea, prefix) {
-    var start = textarea.value.lastIndexOf('\n', textarea.selectionStart - 1) + 1;
+    // lastIndexOf(x, -1) looks at position 0, so a caret at 0 is told apart.
+    var caret = textarea.selectionStart;
+    var start = caret ? textarea.value.lastIndexOf('\n', caret - 1) + 1 : 0;
     var end = textarea.selectionEnd;
     var lines = textarea.value.substring(start, end).split('\n');
     var block = lines.map(function (line, index) {
@@ -97,6 +99,8 @@ function gt_markdown_input(instance) {
                 preview.textContent = error.message;
             });
         };
+        // The browser cannot show its message on a hidden field.
+        textarea.addEventListener('invalid', showWrite);
         writeTab.addEventListener('click', showWrite);
         previewTab.addEventListener('click', showPreview);
         if (toolbar) {

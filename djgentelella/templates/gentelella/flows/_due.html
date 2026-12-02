@@ -1,0 +1,1 @@
+{% load i18n %}{# `due`, `overdue` #}{% if due %}<span class="badge {% if overdue %}bg-danger{% else %}bg-secondary{% endif %}" title="{% if overdue %}{% trans 'Overdue' %}{% else %}{% trans 'Due' %}{% endif %}"><i class="fa fa-clock-o" aria-hidden="true"></i> {{ due }}</span>{% endif %}

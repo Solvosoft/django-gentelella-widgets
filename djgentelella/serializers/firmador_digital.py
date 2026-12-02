@@ -80,7 +80,10 @@ class InstanceSerializer(serializers.Serializer):
     def validate(self, attrs):
         value = attrs.get('value')
         if 'token' in value:
-            attrs['value'] = self.get_file_from_token(value['token'])
+            data = self.get_file_from_token(value['token'])
+            if data is None:
+                self.fail('not_available')
+            attrs['value'] = data
             return attrs
         if not same_object(value, attrs.get('cc'), attrs.get('pk')):
             self.fail('not_available')

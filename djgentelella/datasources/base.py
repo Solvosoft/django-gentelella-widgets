@@ -122,7 +122,10 @@ def query_timeout(seconds=None, using=DEFAULT_DB_ALIAS):
                 with transaction.atomic(using=using):
                     yield
             except OperationalError as error:
-                if 'statement timeout' in str(error):
+                # 57014, query_canceled: the message is in the server's language.
+                cause = error.__cause__
+                if '57014' in (getattr(cause, 'sqlstate', None),
+                               getattr(cause, 'pgcode', None)):
                     raise _timed_out() from error
                 raise
             with connection.cursor() as cursor:

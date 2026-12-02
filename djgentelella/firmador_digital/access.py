@@ -83,7 +83,8 @@ def decode_document_value(value):
         return reference
     try:
         data = json.loads(base64.b64decode(value.encode()).decode())
-    except (AttributeError, binascii.Error, UnicodeError, ValueError):
+    except (AttributeError, binascii.Error, UnicodeError, ValueError,
+            RecursionError):
         return None
     if not isinstance(data, dict) or 'token' not in data:
         if isinstance(data, dict) and 'field_name' in data:

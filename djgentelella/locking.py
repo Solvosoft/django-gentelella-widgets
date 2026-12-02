@@ -19,6 +19,7 @@ behaves exactly as before.
 See ``docs/source/locking.rst``.
 """
 
+import datetime
 import json
 
 from django import forms
@@ -95,6 +96,15 @@ def _value(model_field, obj):
     value = model_field.value_from_object(obj)
     if isinstance(value, FieldFile):
         return value.name or ''
+    return _utc(value)
+
+
+def _utc(value):
+    """An aware datetime in UTC, as the database returns it: the one a form
+    or a serializer just wrote is in the current time zone, and the same
+    instant must give the same version. Any other value is returned as is."""
+    if isinstance(value, datetime.datetime) and timezone.is_aware(value):
+        return value.astimezone(datetime.timezone.utc)
     return value
 
 
@@ -116,7 +126,7 @@ def object_version(obj):
         if value is None:
             return ''
         if hasattr(value, 'isoformat'):
-            return value.isoformat()
+            return _utc(value).isoformat()
         return str(value)
     values = {model_field.attname: _value(model_field, obj)
               for model_field in version_fields(model)}

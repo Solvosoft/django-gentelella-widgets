@@ -1,6 +1,6 @@
 from django.core.exceptions import FieldDoesNotExist
 from django.db import models
-from django.forms.models import modelform_factory
+from django.forms.models import ModelForm, modelform_factory
 
 
 class FormFilter:
@@ -73,6 +73,15 @@ class FormFilter:
                 self.form_instance.cleaned_data.pop(name, None)
 
 
+class FilterModelForm(ModelForm):
+    """The form of the filters named by field: it looks for rows, so it does
+    not validate one -- the value of a unique field that exists is what is
+    searched, not an error."""
+
+    def _post_clean(self):
+        pass
+
+
 def get_filters(model, list_filter, request, hidden=()):
     """The filters of ``list_filter`` (model field names or ``FormFilter``
     classes) for ``request``, without those over a ``hidden`` column: a
@@ -96,7 +105,7 @@ def get_filters(model, list_filter, request, hidden=()):
             forms.append(filter_form)
 
     if fields:
-        form = modelform_factory(model, fields=fields)
+        form = modelform_factory(model, form=FilterModelForm, fields=fields)
         forms.insert(0, FormFilter(request, form=form))
 
     return forms

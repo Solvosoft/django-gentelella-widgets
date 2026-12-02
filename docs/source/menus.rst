@@ -480,10 +480,13 @@ conditions, registered widgets, the global parent and at most
 ``MAX_MENU_DEPTH`` (10) levels -- and returns ``(None, errors)`` without
 writing anything when something is wrong (``errors`` are ``(path, message)``
 tuples). Otherwise it writes the whole menu in one transaction: an item whose
-``key`` names an item of that scope is updated in place (it keeps its pk), any
-other is created, and with ``replace`` (the default) the items of the scope
-the data does not name are deleted. The global items are never touched by the
-import of a Site.
+``key`` names an item of that scope is updated in place (it keeps its pk) and,
+with ``replace`` (the default), so is one without a key that has the title, URL
+and category of another without it; any other is created. With ``replace`` the
+items of the scope the data does not name are deleted, and an item of another
+scope that hung from one of them becomes a root. The global items are never
+touched by the import of a Site. Children are drawn by id, so importing keyed
+children in another order does not reorder them.
 
 ``validate_tree(data, site)`` takes a ``Site`` that is not saved yet, to check
 a menu -- its ``global_parent`` included -- before creating the Site it is for;

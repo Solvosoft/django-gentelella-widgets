@@ -25,6 +25,7 @@ keyed by the active language, keeps one resolution per language.
 import copy
 import fnmatch
 
+from django.apps import apps
 from django.utils.translation import gettext as _
 
 from djgentelella import translations as core
@@ -127,15 +128,21 @@ def translatable_texts(document, components=None):
 def validate_translations(document, components=None):
     """The errors of ``document["translations"]``: known languages
     (:func:`djgentelella.translations.languages`), keys of texts the document
-    has and may translate, plain strings."""
+    has and may translate, plain strings; and those of
+    ``meta.menu.translations`` (``{language: title}``)."""
+    menu = (document.get('meta') or {}).get('menu') if isinstance(document, dict) \
+        else None
+    errors = core.validate_texts(
+        menu.get('translations') if isinstance(menu, dict) else None,
+        '$.meta.menu.translations', apps.get_model(
+            'djgentelella', 'MenuItem')._meta.get_field('title').max_length)
     value = document.get('translations') if isinstance(document, dict) else None
     if value is None:
-        return []
+        return errors
     path = '$.translations'
     if not isinstance(value, dict):
-        return [Error(path, _('an object {language: {key: text}}'))]
+        return errors + [Error(path, _('an object {language: {key: text}}'))]
     known = {text.key for text in translatable_texts(document, components)}
-    errors = []
     for code, texts in value.items():
         where = '%s.%s' % (path, code)
         errors.extend(core.validate_language(code, where))

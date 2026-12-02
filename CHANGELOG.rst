@@ -73,6 +73,26 @@ See ``docs/source/menus.rst``, ``flows.rst``, ``designs.rst`` and
 See ``designs.rst``, ``datasources.rst``, ``global_search.rst``, ``lov.rst``
 and ``translations.rst``.
 
+**The look of a flow can be changed** (``djgentelella.flows.appearance``). The
+flow pages, the badges and the diagram are redrawn, and a project changes
+them at four levels: ``--gt-flow-*`` CSS variables (for every flow, or for one
+with ``[data-flow="app.Flow"]``), ``icon`` and ``css_class`` on any activity
+(also in a JSON flow), templates with named blocks and
+``gentelella/flows/<flow name>/`` for one flow, and ``Flow.diagram_options``
+(direction, sizes, legend). Nothing has to be set. Each diagram has its own
+ids and its arrows follow the theme. ``Flow.state_badge(state)`` is how a state
+is shown. A template of a project that replaces ``gentelella/flows/*.html``
+keeps working: the context only gains names. See ``docs/source/flows.rst``
+("Appearance").
+
+**For the generated Apps.** ``designs.views.render_choose_parent(request, *,
+model, perms, url_for, title, site_field='', queryset=None,
+extra_context=None)`` is the page that chooses an object, without a design
+page; ``crud_classic`` takes ``column_labels`` and ``CRUDView`` has the
+attribute; and ``meta.menu.translations`` (``{language: title}``) of a design
+document is validated as ``MenuItem.translations`` (a document that has it is
+refused by an earlier version).
+
 **Translated document messages and tooling.** The errors of design documents
 (``engine.resolve``, the JSON Schema validator, ``format``) and of flow
 documents (``validate_callables``, ``validate_task_forms``,
@@ -790,7 +810,7 @@ global), its tags in the new ``pwa_head`` block of ``base.html`` behind
 (``GT_PWA_CACHE_VERSION``; pages and APIs are not cached) and an offline
 page, which unregisters itself when the setting is turned off; and web push
 (VAPID) of the notifications: ``PushSubscription`` per user and device (with
-its Site) and ``PushPreference`` (migration ``0026_push_subscriptions``),
+its Site) and ``PushPreference`` (migration ``0027_push_subscriptions``),
 every new ``Notification`` sent to its user's subscriptions after the commit
 through a pluggable backend (``GT_PUSH_BACKEND``; ``WebPushBackend`` with
 ``pywebpush``, the new ``[push]`` extra, or ``LocmemPushBackend``), expired
@@ -998,6 +1018,53 @@ before turning it on.
 
 Fixes
 """"""""
+
+**Review of the release.** Each of these has a test in
+``ReleaseReview080_Test``.
+
+* **Security.** An email carries an image its body names by pk only when it is
+  its own, a template's, or one its author may read
+  (``async_notification.attachments.can_read_attachment``); it used to attach
+  any ``AttachedFile``. The ``wizard`` component of a page about one object
+  refuses (404) an object of another Site when the model was exposed with a
+  ``site_field``. A hidden column with a relation path (``category__name``)
+  can no longer be filtered or ordered by, and a hidden ``end_field`` or
+  ``color_field`` is not sent. A push endpoint that ``urllib3`` reads as
+  another host (a backslash, a user) is refused.
+* **Lost data.** Importing a menu with ``replace`` keeps the items of other
+  Sites that hung from a deleted one (they become roots), and an item without
+  a key is matched by its title, URL and category, so an unchanged round trip
+  keeps every pk and the order. A ``ComboboxInput`` and a ``LOVPopupSelect``
+  keep their value in the edit modal of a CRUD; a ``LOVPopupSelect`` empties
+  when a parent drawn by select2 changes. The images of an email template
+  saved through the API or the admin are linked to it, so every reader sees
+  them and they are not deleted as orphans.
+* **Wrong results.** A card or an aggregate over a many-to-many column does not
+  multiply the others (in a group by it goes alone). ``list_filter`` by a
+  unique field filters. The cards of a Kanban ordered by a relation are paged
+  in one order. The ``ETag`` of an update is the one of the next read with a
+  time zone other than UTC. A wizard's condition sees a computed value in
+  every request, and a wizard only opened starts from the current version. A
+  row link to ``page:<path>`` prefers the page of its Site. ``{% flow_diagram
+  object %}`` finds a flow published in the request's Site.
+* **Errors instead of a 500.** A constraint over fields of several wizard steps,
+  or with the Site of ``site_field``; huge pages, offsets, numbers and dates;
+  a malformed push subscription, feedback URL, translations file, upload
+  value or document reference; an emptied ``MenuItem.translations``; a
+  malformed body in the Kanban. One unavailable source no longer breaks the
+  global search, nor a broker that is down the request that notified
+  (``on_commit(robust=True)``).
+* A translation screen shows its rows by pages, so a long list fits in
+  ``DATA_UPLOAD_MAX_NUMBER_FIELDS``; the blank option of a LOV does not stop
+  the save. A menu key may have capitals, as the model takes.
+  ``GT_PUSH_UNSUBSCRIBE_ON_LOGOUT`` forgets a renewed subscription. A design
+  page that failed to resolve is tried again. A query time limit is
+  recognised by its SQLSTATE, in any language of the server. The regions and
+  the date filters work with ``USE_TZ = False``.
+* ``accounts/password_change/`` answered ``TemplateDoesNotExist``: it draws
+  ``password_change_form.html`` (or a project's ``change-password.html``).
+* Stars, range and QR widgets redraw when a CRUD modal or a reset writes their
+  value.
 
 **Security: region components do not search through hidden columns.**
 ``cards``, ``calendar``, ``map``, ``tree``, ``timeline`` and ``metrics``

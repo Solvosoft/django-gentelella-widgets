@@ -168,6 +168,9 @@ def _plan(data, request=None, site=ALL_SITES):
     for name in sorted(set(data) - {'format', 'version', 'languages'} -
                        set(SECTIONS)):
         errors.append(Error('$.' + name, _('unknown field')))
+    for name in SECTIONS:
+        if not isinstance(data.get(name) or [], list):
+            errors.append(Error('$.' + name, _('a list')))
     if errors:
         return [], errors
     for index, entry in enumerate(data.get('pages') or []):

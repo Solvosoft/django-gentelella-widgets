@@ -8,6 +8,7 @@ import json
 import logging
 import mimetypes
 import os
+import re
 from functools import wraps
 
 from django.apps import apps
@@ -30,6 +31,9 @@ from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.response import Response
 
+from djgentelella.async_notification.attachments import (
+    _has_model_perm, can_read_attachment,
+)
 from djgentelella.async_notification.filterset import NewsletterFilterSet, \
     NewsletterTemplateFilterSet, EmailTemplateFilterSet, NewsLetterTaskFilterSet
 from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
@@ -185,20 +189,6 @@ def _remember_upload(request, upload_session, attached):
     request.session[UPLOADS_SESSION_KEY] = sessions
 
 
-def _model_perm(model, action):
-    return '%s.%s_%s' % (model._meta.app_label, action, model._meta.model_name)
-
-
-def _has_model_perm(user, obj, *actions):
-    """Whether ``user`` has one of ``actions`` on the model of ``obj``,
-    asked without and with the object (object permission backends)."""
-    for action in actions:
-        perm = _model_perm(type(obj), action)
-        if user.has_perm(perm) or user.has_perm(perm, obj):
-            return True
-    return False
-
-
 def can_attach_files(user, obj):
     """Whether ``user`` may link uploaded files to ``obj``: ``change`` on its
     model, or ``add`` when ``obj`` is one the user created."""
@@ -207,34 +197,6 @@ def can_attach_files(user, obj):
     owner_field = ATTACHABLE_MODELS.get(obj._meta.model_name)
     return bool(owner_field and _has_model_perm(user, obj, 'add')
                 and getattr(obj, owner_field + '_id', None) == user.pk)
-
-
-#: The models whose inline images every user of the module sees: a
-#: notification or newsletter rendered from a template shows its images.
-SHARED_IMAGE_MODELS = frozenset(('emailtemplate', 'newslettertemplate'))
-
-
-def can_read_attachment(user, attached):
-    """Whether ``user`` may download ``attached``.
-
-    An upload not linked yet (``object_id=0``) is its uploader's; one without
-    an uploader (created by code) needs ``change`` on its model. The inline
-    images of a template are part of the bodies every author and viewer of
-    the module sees. Any other file -- the attachment of a notification, an
-    image of its body -- needs ``view`` or ``change`` on its object.
-    """
-    if not attached.object_id:
-        if attached.uploaded_by_id is not None:
-            return attached.uploaded_by_id == user.pk
-        model = attached.content_type.model_class()
-        return model is not None and user.has_perm(_model_perm(model, 'change'))
-    if attached.is_inline and attached.content_type.model in SHARED_IMAGE_MODELS:
-        return True
-    model = attached.content_type.model_class()
-    if model is None:
-        return False
-    obj = model._base_manager.filter(pk=attached.object_id).first()
-    return obj is not None and _has_model_perm(user, obj, 'view', 'change')
 
 
 # =============================================================================
@@ -864,7 +826,7 @@ def reassociate_files_view(request):
     ct = ContentType.objects.get_for_model(model)
 
     obj = None
-    if object_id.isdigit() and int(object_id) > 0:
+    if re.fullmatch(r'[0-9]{1,18}', object_id) and int(object_id) > 0:
         obj = model._default_manager.filter(pk=int(object_id)).first()
     if obj is None or not can_attach_files(request.user, obj):
         return JsonResponse({'error': _('Object not found')}, status=404)

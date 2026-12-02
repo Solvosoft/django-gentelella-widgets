@@ -102,7 +102,8 @@ class ChunkedFileField(serializers.FileField):
         dev = None
         try:
             dev = json.loads(value)
-            if not ('url' in dev or 'token' in dev or 'actions' in dev):
+            if not isinstance(dev, dict) or not (
+                    'url' in dev or 'token' in dev or 'actions' in dev):
                 dev = None
         except Exception as e:
             pass

@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
 from djgentelella.flows.base import current_site, flow_for_instance, get_flow
+from djgentelella.flows.appearance import template_names
 from djgentelella.flows.diagram import render_svg
 from djgentelella.flows.exceptions import TaskNotAllowed, TransitionNotAllowed
 from djgentelella.flows.models import FlowInstance, Task
@@ -87,7 +88,7 @@ def flow_detail(request, flow, pk):
     flow, instance = flow._bound(obj)
     state = instance.state if instance else flow.initial
     buttons = flow.transition_buttons(obj, request.user, instance=instance)
-    return render(request, 'gentelella/flows/detail.html', {
+    return render(request, template_names(flow, 'detail.html'), {
         'flow': flow, 'object': obj, 'state': state, 'instance': instance,
         'state_label': flow.state_label(state),
         'overdue': bool(instance and instance.due_at
@@ -147,7 +148,7 @@ def flow_transition(request, flow, pk, transition):
             messages.success(request, _('%(object)s: %(transition)s done.') % {
                 'object': obj, 'transition': step.label})
         return HttpResponseRedirect(safe_next(request, detail))
-    return render(request, 'gentelella/flows/transition.html', {
+    return render(request, template_names(flow, 'transition.html'), {
         'flow': flow, 'object': obj, 'transition': step, 'form': form,
         'comment_form': comment, 'state_label': flow.state_label(flow.state(obj)),
         'target_label': flow.state_label(step.target), 'detail_url': detail,
@@ -170,7 +171,7 @@ def flow_assign(request, flow, action, pk):
         form = ReassignForm(request.POST if request.method == 'POST' else None,
                             prefix='flow_assign')
         if request.method != 'POST' or not form.is_valid():
-            return render(request, 'gentelella/flows/assign.html', {
+            return render(request, template_names(flow, 'assign.html'), {
                 'flow': flow, 'object': obj, 'form': form, 'detail_url': detail})
     elif request.method != 'POST':
         return HttpResponseRedirect(detail)
@@ -229,11 +230,12 @@ def flow_inbox(request, flow):
         queryset = queryset.filter(flow_due_at__lte=now)
     page = Paginator(queryset.order_by('-pk'), 25).get_page(request.GET.get('page'))
     rows = [{'object': obj, 'state': flow.state_label(obj.flow_state),
+             'badge': flow.state_badge(obj.flow_state),
              'due_at': obj.flow_due_at,
              'overdue': bool(obj.flow_due_at and obj.flow_due_at <= now),
              'url': detail_url(flow, obj)}
             for obj in page]
-    return render(request, 'gentelella/flows/inbox.html', {
+    return render(request, template_names(flow, 'inbox.html'), {
         'flow': flow, 'rows': rows, 'page': page, 'overdue': overdue,
         'bulk_transitions': flow.bulk_transitions(request.user),
     })
@@ -245,8 +247,9 @@ def flow_diagram(request, flow):
     graph = flow.as_graph()
     if request.GET.get('format') == 'json':
         return JsonResponse(graph)
-    return render(request, 'gentelella/flows/diagram.html', {
-        'flow': flow, 'diagram': render_svg(graph)})
+    return render(request, template_names(flow, 'diagram.html'), {
+        'flow': flow, 'diagram': render_svg(
+            graph, title=str(flow), name=flow.name, options=flow.diagram_options)})
 
 
 # -- instance control -------------------------------------------------------------

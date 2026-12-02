@@ -60,7 +60,9 @@ import json
 from decimal import Decimal
 
 from django.contrib import messages
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import (
+    NON_FIELD_ERRORS, ImproperlyConfigured, ValidationError,
+)
 from django.db import models, transaction
 from django.forms import ModelForm
 from django.forms.models import construct_instance
@@ -144,6 +146,15 @@ class WizardConflict(Exception):
     def __init__(self, message):
         super().__init__(message)
         self.message = message
+
+
+class WizardInvalid(Exception):
+    """The object the steps make breaks a constraint of its model. ``errors``
+    is ``[(field or None, message)]``."""
+
+    def __init__(self, errors):
+        super().__init__(errors)
+        self.errors = errors
 
 
 def pipelines():
@@ -466,6 +477,19 @@ class GTWizardView(TemplateResponseMixin, ContextMixin, View):
             self.state = state
         return self.state
 
+    def refresh_version(self):
+        """While nothing has been typed the page shows the object as it is
+        now, so that is the version the user starts from."""
+        state = self.load_state()
+        obj = self.get_object()
+        if obj is None or not self.optimistic_lock or state['data'] \
+                or state['files'] or state.get('draft') or state['valid']:
+            return
+        version = object_version(obj)
+        if state.get('version') != version:
+            state['version'] = version
+            self.save_state()
+
     def start_state(self):
         state = new_state()
         obj = self.get_object()
@@ -599,8 +623,23 @@ class GTWizardView(TemplateResponseMixin, ContextMixin, View):
             if step is not None and name in state['valid']:
                 form = self.bound_form(step)
                 if form.is_valid():
-                    self._cleaned[name] = form.cleaned_data
+                    self._cleaned[name] = {
+                        **form.cleaned_data, **self.stored_computed(name, form)}
         return self._cleaned[name]
+
+    def stored_computed(self, name, form):
+        """What the pipeline of the step ``name`` computed when it validated
+        (``state['computed']``) for the fields of ``form``, as Python values:
+        the conditions see in every request what they saw in that one."""
+        stored = self.load_state().get('computed') or {}
+        values = {}
+        for field, value in (stored.get(name) or {}).items():
+            if field in form.fields:
+                try:
+                    values[field] = form.fields[field].to_python(value)
+                except ValidationError:
+                    values[field] = value
+        return values
 
     def cleaned_value(self, step_name, field, default=None):
         """One value of :meth:`cleaned_data_for`."""
@@ -725,11 +764,36 @@ class GTWizardView(TemplateResponseMixin, ContextMixin, View):
             construct_instance(form, obj, form._meta.fields, form._meta.exclude)
         for name, value in values.items():
             setattr(obj, name, value)
+        self.check_unique(obj, model_forms, values)
         obj.save()
         for form in model_forms:
             form.instance = obj
             form._save_m2m()
         return obj
+
+    def check_unique(self, obj, model_forms, values):
+        """Raise :class:`WizardInvalid` if ``obj``, with the fields of every
+        step, breaks a uniqueness or another constraint of its model: each
+        step only checks the constraints whose fields are all in its form.
+        The fields no step has are left out, as a ``ModelForm`` does."""
+        given = set(values)
+        for form in model_forms:
+            given.update(form.fields)
+        exclude = {
+            field.name for field in obj._meta.concrete_fields
+            if field.name not in given
+            or hasattr(getattr(obj, field.attname), 'resolve_expression')}
+        errors = {}
+        for check in (obj.validate_unique, obj.validate_constraints):
+            try:
+                check(exclude=exclude)
+            except ValidationError as error:
+                error.update_error_dict(errors)
+        if errors:
+            raise WizardInvalid([
+                (None if name == NON_FIELD_ERRORS else name, message)
+                for name, found in errors.items()
+                for error in found for message in error.messages])
 
     # -- requests ---------------------------------------------------------------
 
@@ -738,6 +802,7 @@ class GTWizardView(TemplateResponseMixin, ContextMixin, View):
         if draft_id:
             return self.resume(draft_id)
         self.load_state()
+        self.refresh_version()
         return self.render_to_response(self.get_context_data())
 
     def resume(self, draft_id):
@@ -933,6 +998,8 @@ class GTWizardView(TemplateResponseMixin, ContextMixin, View):
             else:
                 with transaction.atomic():
                     save()
+        except WizardInvalid as invalid:
+            return self.refused(last, forms[last.name], invalid.errors)
         except WizardConflict as conflict:
             form = forms[last.name]
             form.add_error(None, conflict.message)
@@ -970,8 +1037,12 @@ class GTWizardView(TemplateResponseMixin, ContextMixin, View):
     def finish_refused(self, step, form, result):
         """The pipeline of the wizard refused to finish (a validation, or a
         process that rolled everything back): its errors on the last step."""
-        add_errors(form, result.errors)
-        self.pipeline_errors()[step.name] = list(result.errors)
+        return self.refused(step, form, result.errors)
+
+    def refused(self, step, form, errors):
+        """Back to ``step`` with ``errors`` (``[(field or None, message)]``)."""
+        add_errors(form, errors)
+        self.pipeline_errors()[step.name] = list(errors)
         return self.step_invalid(step, form)
 
     def check_version(self):

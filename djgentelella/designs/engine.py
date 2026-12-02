@@ -557,6 +557,9 @@ def resolve_page(page):
     if result[1]:
         logger.warning('Design page %s (%s) does not resolve: %s', page.pk,
                        page.path, '; '.join(str(error) for error in result[1]))
+    if result[1]:
+        # What it lacks -- a flow, a page it links to -- may be published later.
+        return result
     with _cache_lock:
         _cache[key] = result
         while len(_cache) > max(conf.cache_size(), 1):

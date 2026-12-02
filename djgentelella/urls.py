@@ -49,9 +49,7 @@ auth_urls = [
     path('accounts/logout/', auth.GentelellaLogoutView.as_view(), name='logout'),
     path(
         'accounts/password_change/',
-        auth_views.PasswordChangeView.as_view(
-            template_name='gentelella/registration/change-password.html',
-        ),
+        auth.PasswordChangeView.as_view(),
         name='password_change',
     ),
     path(

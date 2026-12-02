@@ -44,7 +44,10 @@ class FeedbackForm(GTForm, forms.ModelForm):
 
     def clean_url(self):
         value = (self.cleaned_data.get('url') or '').strip()
-        parts = urlsplit(value)
+        try:
+            parts = urlsplit(value)
+        except ValueError:
+            return ''
         if not value or parts.scheme or parts.netloc or not parts.path.startswith('/') \
                 or parts.path.startswith('//'):
             return ''

@@ -1,24 +1,27 @@
 {% extends 'gentelella/base.html' %}
 {% load i18n gtflows %}
 {% block title %}{{ flow }}{% endblock %}
+{% block extra_css %}{% include 'gentelella/flowdemos/_css.html' %}{% endblock %}
 {% block content %}
-<div class="x_panel">
+<div class="x_panel gt-flow-panel" data-flow="{{ flow.name }}">
   <div class="x_title">
-    <h2>{{ flow }}</h2>
-    <ul class="nav navbar-right panel_toolbox">
-      <li><a href="{% url 'flow_inbox' flow.name %}">{% trans 'Inbox' %}</a></li>
-      <li><a href="{% url 'task_inbox' %}?flow={{ flow.name|urlencode }}">{% trans 'Task inbox' %}</a></li>
-      <li><a href="{% url 'flow_diagram' flow.name %}">{% trans 'Diagram' %}</a></li>
-      <li><a href="{% url 'flow_demo_index' %}">{% trans 'All the demos' %}</a></li>
-    </ul>
+    <h2><i class="{{ demo.icon }} flowdemo-icon" aria-hidden="true"></i> {{ flow }}</h2>
+    <div class="gt-flow-buttons">
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'flow_inbox' flow.name %}">{% trans 'Inbox' %}</a>
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'task_inbox' %}?flow={{ flow.name|urlencode }}">{% trans 'Task inbox' %}</a>
+      {% if demo.board %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'gt-design-page' demo.board %}">{% trans 'Board' %}</a>{% endif %}
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'flow_diagram' flow.name %}">{% trans 'Diagram' %}</a>
+      <a class="btn btn-sm btn-link" href="{% url 'flow_demo_index' %}">{% trans 'All the demos' %}</a>
+    </div>
     <div class="clearfix"></div>
   </div>
   <div class="x_content">
     <p>{{ demo.description }}</p>
+    {% if counts %}<p class="gt-flow-buttons">{% for badge, total in counts %}<span>{% include 'gentelella/flows/_state.html' %} <small class="text-muted">{{ total }}</small></span>{% endfor %}</p>{% endif %}
     {% if form %}
     <details class="mb-3" {% if form.errors %}open{% endif %}>
       <summary class="btn btn-sm btn-success">{% trans 'New' %}</summary>
-      <form method="post" class="mt-3">
+      <form method="post" class="mt-3 gt-flow-card">
         {% csrf_token %}
         {{ form }}
         <button type="submit" class="btn btn-primary">{% trans 'Create' %}</button>
@@ -26,7 +29,8 @@
     </details>
     {% endif %}
     {% if objects %}
-    <table class="table table-striped">
+    <div class="table-responsive">
+    <table class="table table-hover align-middle">
       <thead><tr><th>{% trans 'Object' %}</th><th>{% trans 'State and transitions' %}</th></tr></thead>
       <tbody>
         {% for object in objects %}
@@ -38,8 +42,9 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
     {% else %}
-    <p class="text-muted">{% trans 'Nothing you can reach yet.' %}</p>
+    <div class="gt-flow-empty"><i class="fa fa-folder-open-o" aria-hidden="true"></i>{% trans 'Nothing you can reach yet.' %}{% if form %} {% trans 'Create the first one with New.' %}{% endif %}</div>
     {% endif %}
   </div>
 </div>

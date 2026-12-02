@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block title %}{% trans 'Task inbox' %}{% endblock %}
 {% block content %}
-<div class="x_panel">
+<div class="x_panel gt-flow-panel">
   <div class="x_title">
     <h2>{% trans 'Task inbox' %} <small>{% trans 'yours and your groups' %}</small></h2>
     <div class="clearfix"></div>
@@ -39,7 +39,8 @@
       <div class="col-auto"><button type="submit" class="btn btn-sm btn-primary">{% trans 'Filter' %}</button></div>
     </form>
     {% if tasks %}
-    <table class="table table-striped gt-task-inbox">
+    <div class="table-responsive">
+    <table class="table table-hover align-middle gt-task-inbox">
       <thead><tr><th>{% trans 'Priority' %}</th><th>{% trans 'Task' %}</th><th>{% trans 'Flow' %}</th><th>{% trans 'State' %}</th><th>{% trans 'Owner' %}</th><th>{% trans 'Due' %}</th><th></th></tr></thead>
       <tbody>
         {% for task in tasks %}
@@ -49,12 +50,13 @@
           <td>{% if task.instance %}{{ task.instance.flow }}{% else %}<span class="text-muted">-</span>{% endif %}</td>
           <td>{{ task.get_state_display }}</td>
           <td>{{ task.actual_owner|default:'' }}</td>
-          <td>{% if task.due %}<span class="badge {% if task.overdue %}bg-danger{% else %}bg-secondary{% endif %}">{{ task.due }}</span>{% endif %}</td>
-          <td><a class="btn btn-sm btn-primary" href="{% url 'task_detail' task.pk %}">{% trans 'Open' %}</a></td>
+          <td>{% include 'gentelella/flows/_due.html' with due=task.due overdue=task.overdue %}</td>
+          <td class="text-end"><a class="btn btn-sm btn-primary" href="{% url 'task_detail' task.pk %}">{% trans 'Open' %}</a></td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
+    </div>
     {% if page.has_other_pages %}
     <nav><ul class="pagination">
       {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{{ query }}&amp;page={{ page.previous_page_number }}">&laquo;</a></li>{% endif %}
@@ -63,7 +65,7 @@
     </ul></nav>
     {% endif %}
     {% else %}
-    <p class="text-muted">{% trans 'No task is waiting for you.' %}</p>
+    <div class="gt-flow-empty"><i class="fa fa-check-circle-o" aria-hidden="true"></i>{% trans 'No task is waiting for you.' %}</div>
     {% endif %}
   </div>
 </div>

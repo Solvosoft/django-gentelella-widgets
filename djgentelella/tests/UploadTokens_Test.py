@@ -146,7 +146,11 @@ class SignatureSerializerTests(TokenTestBase):
                          'value': b64({'token': upload.upload_id})},
         }
         serializer = InitialSignatureSerializer(data=content, context={'user': user})
-        self.assertTrue(serializer.is_valid(), serializer.errors)
+        if not serializer.is_valid():
+            # The same answer as a document that cannot be read.
+            self.assertEqual(serializer.errors['instance']['non_field_errors'][0].code,
+                             'not_available')
+            return None
         return serializer.validated_data['instance']['value']
 
     def test_only_the_document_of_the_signer(self):

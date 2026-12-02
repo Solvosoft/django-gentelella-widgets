@@ -133,10 +133,14 @@ class LockingVersionTests(TestCase):
                   for f in locking.version_fields(Person)}
         raw = json.dumps(values, cls=locking._Encoder)
         outputs = set()
+        # The package may not be installed (the CI runs it from the checkout):
+        # the other process finds it where this one did.
+        path = os.pathsep.join(entry or os.getcwd() for entry in sys.path)
         for seed in ('1', '2'):
             result = subprocess.run(
                 [sys.executable, '-c', script, raw], capture_output=True, text=True,
-                env={**os.environ, 'PYTHONHASHSEED': seed}, check=True)
+                check=True,
+                env={**os.environ, 'PYTHONHASHSEED': seed, 'PYTHONPATH': path})
             outputs.add(result.stdout.strip())
         self.assertEqual(outputs, {object_version(self.person)})
 

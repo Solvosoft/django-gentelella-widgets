@@ -125,6 +125,9 @@ class WizardBuild(DataBuild):
     success_message: str = ''
     #: The model of ``meta.parent`` when editing (the same as ``model``).
     parent_perms: list = field(default_factory=list)
+    #: The ``site_field`` its model was exposed with: the page is a 404 for an
+    #: object of another Site, and so is its endpoint.
+    parent_site_field: str = ''
 
     @property
     def action(self):
@@ -269,11 +272,13 @@ def design_wizard_view(build, request, page, parent=None):
 
 def site_allows(build, obj, request):
     """Whether ``obj`` may be edited from the request's Site."""
-    if not build.site_field or obj is None:
+    fields = {name for name in (build.site_field, build.parent_site_field) if name}
+    if not fields or obj is None:
         return True
-    return build.model._default_manager.filter(
-        site_q(get_current_site(request), field=build.site_field),
-        pk=obj.pk).exists()
+    queryset = build.model._default_manager.filter(pk=obj.pk)
+    for name in fields:
+        queryset = queryset.filter(site_q(get_current_site(request), field=name))
+    return queryset.exists()
 
 
 class WizardViewSet(viewsets.ViewSet):
@@ -490,6 +495,8 @@ class WizardComponent(RuntimeComponent):
         build.steps = steps
         build.perms = perms
         build.parent_perms = found.permissions('view') if build.mode == 'edit' else []
+        build.parent_site_field = (found.site_field or ''
+                                   if build.mode == 'edit' else '')
         build.site_field = site_field
         build.optimistic_lock = bool(props.get('optimistic_lock'))
         build.success_url = success_url

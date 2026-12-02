@@ -8,19 +8,27 @@ from djgentelella.async_notification.models import (
     EmailSuppression, EmailConsent,
 )
 from djgentelella.async_notification.sending import (
-    do_send_notification, do_send_newsletter
+    do_send_notification, do_send_newsletter, link_body_attachments
 )
 
 
+class LinkBodyAttachmentsMixin:
+    """Links the images the body embeds to the saved object, as the API."""
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        link_body_attachments(obj, user=request.user)
+
+
 @admin.register(EmailTemplate)
-class EmailTemplateAdmin(admin.ModelAdmin):
+class EmailTemplateAdmin(LinkBodyAttachmentsMixin, admin.ModelAdmin):
     list_display = ('code', 'subject', 'base_template', 'created_at')
     search_fields = ('code', 'subject')
     list_filter = ('created_at',)
 
 
 @admin.register(EmailNotification)
-class EmailNotificationAdmin(admin.ModelAdmin):
+class EmailNotificationAdmin(LinkBodyAttachmentsMixin, admin.ModelAdmin):
     list_display = ('subject', 'status', 'sent', 'enqueued',
                     'retry_count', 'created_at')
     search_fields = ('subject',)
@@ -49,7 +57,7 @@ class AttachedFileAdmin(admin.ModelAdmin):
 
 
 @admin.register(NewsLetterTemplate)
-class NewsLetterTemplateAdmin(admin.ModelAdmin):
+class NewsLetterTemplateAdmin(LinkBodyAttachmentsMixin, admin.ModelAdmin):
     list_display = ('title', 'slug', 'model_base', 'base_template',
                     'created_at')
     search_fields = ('title', 'slug')
@@ -64,7 +72,7 @@ class NewsLetterTaskInline(admin.TabularInline):
 
 
 @admin.register(NewsLetter)
-class NewsLetterAdmin(admin.ModelAdmin):
+class NewsLetterAdmin(LinkBodyAttachmentsMixin, admin.ModelAdmin):
     list_display = ('subject', 'template', 'created_by', 'created_at')
     search_fields = ('subject',)
     list_filter = ('created_at',)

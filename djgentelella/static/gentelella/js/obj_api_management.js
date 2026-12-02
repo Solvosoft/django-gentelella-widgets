@@ -171,9 +171,14 @@ function GTBaseFormModal(modal_id, datatable_element, form_config) {
         "fill_form": function (datainstance) {
             var keys = Object.keys(datainstance);
             var select2Items = [];
+            // After the select2 ones: filling a parent empties its children.
+            var popups = [];
             var instance = this;
             $.each(keys, function (i, e) {
-                if ($("#id_" + instance.prefix + e).data('select2-id') != undefined) {
+                var field = $("#id_" + instance.prefix + e);
+                if (field.data('widget') === 'LOVPopupSelect') {
+                    popups.push(e);
+                } else if (field.data('select2-id') != undefined) {
                     select2Items.push(e);
                 } else {
                     instance.updateInstanceForm(instance.prefix + e, datainstance[e]);
@@ -214,10 +219,15 @@ function GTBaseFormModal(modal_id, datatable_element, form_config) {
                         // A select2-styled field with static (non-relational)
                         // choices, e.g. a CharField: the value IS the option
                         // value, not a {id, text} relation pair.
-                        $('#id_' + instance.prefix + e).val(datainstance[e]);
+                        // A ComboboxInput (data-tags) also holds free values,
+                        // which have no option yet: .val() alone loses them.
+                        gt_select_value($('#id_' + instance.prefix + e), datainstance[e]);
                     }
                     $('#id_' + instance.prefix + e).trigger('change')
                 }
+            });
+            popups.forEach(function (e) {
+                $('#id_' + instance.prefix + e).triggerHandler('gt:value', [datainstance[e]]);
             });
         },
         "updateInstanceForm": function (name, value) {
@@ -278,6 +288,8 @@ function GTBaseFormModal(modal_id, datatable_element, form_config) {
                 }
                 if (!done) {
                     inputfield.val(value);
+                    // The widgets that draw their value (stars, range, QR).
+                    inputfield.triggerHandler('gt:value', [value]);
                 }
             });
         }

@@ -156,6 +156,9 @@ def lov_rows(lov, request=None, limit=1000):
 def save_lov(name, update):
     """Apply ``update`` (``{value: {language: label}}``) to LOV ``name``:
     ``[]``, or the errors and nothing written."""
+    # The blank option of a LOV is shown with the rest, but has no label to keep.
+    update = {value: texts for value, texts in update.items()
+              if value != '' or not isinstance(texts, dict) or any(texts.values())}
     errors = []
     try:
         lov.get_lov(name)

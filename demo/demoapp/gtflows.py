@@ -38,6 +38,7 @@ from djgentelella.flows import (
     Parallel,
     SetField,
     SetVariable,
+    State,
     Switch,
     Transition,
     TransitionBlocked,
@@ -103,6 +104,8 @@ def is_small(context):
 class PurchaseFlow(Flow):
     title = _('Purchase requests')
     model = PurchaseRequest
+    # How its diagram is drawn.
+    diagram_options = {'direction': 'vertical', 'legend': True}
     states = [
         ('draft', _('Draft')), ('check', _('Checking the amount')),
         # Every member of the committee gets a task; two approvals decide it,
@@ -156,10 +159,18 @@ def sla(context):
 class TicketFlow(Flow):
     title = _('Help desk')
     model = SupportTicket
-    states = [('new', _('New')), ('queued', _('In the queue')),
-              ('in_progress', _('In progress')), ('waiting', _('Waiting for the user')),
-              ('resolved', _('Resolved')), ('closed', _('Closed')),
-              ('cancelled', _('Cancelled'))]
+    # How each state looks: an icon and the classes of its badge and its node
+    # (css/flowdemos.css).
+    states = [State('new', _('New'), icon='fa fa-ticket'),
+              State('queued', _('In the queue'), icon='fa fa-inbox'),
+              State('in_progress', _('In progress'), icon='fa fa-wrench',
+                    css_class='ticket-working'),
+              State('waiting', _('Waiting for the user'), icon='fa fa-clock-o',
+                    css_class='ticket-waiting'),
+              State('resolved', _('Resolved'), icon='fa fa-check',
+                    css_class='ticket-done'),
+              State('closed', _('Closed'), icon='fa fa-lock'),
+              State('cancelled', _('Cancelled'), icon='fa fa-ban')]
     initial = 'new'
     final_states = ['closed', 'cancelled']
     on_enter = {'queued': [Assign(group=SUPPORT)]}

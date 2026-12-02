@@ -49,6 +49,9 @@ class CRUDMixin(object):
 
     column_conditions = None
     action_conditions = None
+    #: ``{field: header}`` of the list and the detail, instead of the name of
+    #: the field; lazy texts are fine.
+    column_labels = None
 
     def get_condition_object(self):
         """The object the column and action conditions are evaluated with:
@@ -187,6 +190,9 @@ class CRUDMixin(object):
         context['fields'] = utils.get_fields(self.model, include=include)
         for name in self.get_hidden_columns():
             context['fields'].pop(name, None)
+        for name, text in (self.column_labels or {}).items():
+            if text and name in context['fields']:
+                context['fields'][name][0] = text
         if hasattr(self, 'object') and self.object:
             for action in utils.INSTANCE_ACTIONS:
                 try:
@@ -410,6 +416,9 @@ class CRUDView(object):
     #: :mod:`djgentelella.authorization`: see :class:`CRUDMixin`.
     column_conditions = None
     action_conditions = None
+    #: ``{field: header}`` of the list and the detail, instead of the name of
+    #: the field; lazy texts are fine.
+    column_labels = None
     #: Optimistic locking of the update view (:mod:`djgentelella.locking`):
     #: its form carries the version it read, and saving an object somebody
     #: else changed in between is a form error instead of overwriting it.
@@ -465,6 +474,7 @@ class CRUDView(object):
             perms = self.perms['create']
             all_perms = self.perms
             column_conditions = self.column_conditions
+            column_labels = self.column_labels
             action_conditions = self.action_conditions
             form_class = self.add_form
             view_type = 'create'
@@ -510,6 +520,7 @@ class CRUDView(object):
             perms = self.perms['detail']
             all_perms = self.perms
             column_conditions = self.column_conditions
+            column_labels = self.column_labels
             action_conditions = self.action_conditions
             view_type = 'detail'
             display_fields = self.display_fields
@@ -540,6 +551,7 @@ class CRUDView(object):
             form_class = self.update_form
             all_perms = self.perms
             column_conditions = self.column_conditions
+            column_labels = self.column_labels
             action_conditions = self.action_conditions
             view_type = 'update'
             views_available = self.views_available[:]
@@ -605,6 +617,7 @@ class CRUDView(object):
             perms = self.perms['list']
             all_perms = self.perms
             column_conditions = self.column_conditions
+            column_labels = self.column_labels
             action_conditions = self.action_conditions
             list_fields = self.list_fields
             view_type = 'list'
@@ -684,6 +697,7 @@ class CRUDView(object):
             perms = self.perms['delete']
             all_perms = self.perms
             column_conditions = self.column_conditions
+            column_labels = self.column_labels
             action_conditions = self.action_conditions
             view_type = 'delete'
             views_available = self.views_available[:]

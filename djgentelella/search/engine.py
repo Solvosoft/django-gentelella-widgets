@@ -31,7 +31,7 @@ from django.db.models import (
 )
 from django.db.models.functions import Cast, Coalesce, Greatest
 
-from djgentelella.datasources.base import project_model_of
+from djgentelella.datasources.base import DataSourceUnavailable, project_model_of
 from djgentelella.datasources.query import fulltext_query
 
 from .base import (
@@ -84,7 +84,7 @@ class SearchGroup:
 def clean_text(text):
     """The text to search: stripped, blanks collapsed, cut to
     ``GT_SEARCH_MAX_LENGTH``."""
-    text = ' '.join(str(text or '').split())
+    text = ' '.join(str(text or '').replace('\0', ' ').split())
     return text[:int(search_setting('MAX_LENGTH'))].strip()
 
 
@@ -114,7 +114,13 @@ def search(request, query, sources=None, limit=None, offset=0):
     for name, source in searchable_sources(sources).items():
         if not source.has_permission(request):
             continue
-        group = search_source(source, request, text, limit=limit, offset=offset)
+        try:
+            group = search_source(source, request, text, limit=limit,
+                                  offset=offset)
+        except DataSourceUnavailable:
+            # The others still answer.
+            logger.warning('Search: source %s is unavailable', name, exc_info=True)
+            continue
         if group is not None and group.results:
             groups.append(group)
     groups.sort(key=lambda group: (-group.score, group.label))

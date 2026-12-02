@@ -105,6 +105,32 @@ def parent_object(request, resolved, parent_pk):
 CHOOSE_PARENT_LIMIT = 50
 
 
+def render_choose_parent(request, *, model, perms, url_for, title, site_field='',
+                         queryset=None, extra_context=None):
+    """The page that lists the first objects of ``model`` to choose one of,
+    for any view (generated code too): no design page is needed.
+
+    ``perms`` are the permissions it takes (403 without them) and
+    ``url_for(obj)`` the link of each object. The objects are those of
+    ``queryset`` (the default manager of ``model``), in any case limited,
+    with ``site_field``, to those of the request's Site and the global
+    ones."""
+    if not request.user.has_perms(perms):
+        raise PermissionDenied
+    if queryset is None:
+        queryset = model._default_manager.all()
+    if site_field:
+        queryset = queryset.filter(site_q(get_current_site(request), site_field))
+    objects = list(queryset.order_by('pk')[:CHOOSE_PARENT_LIMIT + 1])
+    context = dict(extra_context or {})
+    context.update({
+        'title': title, 'model_name': model._meta.verbose_name,
+        'objects': [(obj, url_for(obj)) for obj in objects[:CHOOSE_PARENT_LIMIT]],
+        'more': len(objects) > CHOOSE_PARENT_LIMIT})
+    context.setdefault('base_template', conf.base_template())
+    return render(request, 'gtdesigns/choose_parent.html', context)
+
+
 def choose_parent(request, page, resolved):
     """A page about one object (``meta.parent`` with ``"choose": true``)
     asked without its pk: no object chosen yet. It lists the first objects
@@ -116,23 +142,13 @@ def choose_parent(request, page, resolved):
     found = resolved.exposure(resolved.document['meta']['parent']['model'])
     if found is None:
         raise Http404(_('No page at this path.'))
-    if not request.user.has_perms(found.permissions('view')):
-        raise PermissionDenied
-    queryset = found.model._default_manager.all()
-    if found.site_field:
-        queryset = queryset.filter(site_q(get_current_site(request),
-                                          found.site_field))
-    objects = list(queryset.order_by('pk')[:CHOOSE_PARENT_LIMIT + 1])
     base = request.path.rstrip('/') + '/'
     extra_context = engine.page_context(request, page)
-    extra_context.update({
-        'page': page, 'resolved': resolved, 'title': resolved.title,
-        'model_name': found.model._meta.verbose_name,
-        'objects': [(obj, '%s%s/' % (base, obj.pk))
-                    for obj in objects[:CHOOSE_PARENT_LIMIT]],
-        'more': len(objects) > CHOOSE_PARENT_LIMIT})
-    extra_context.setdefault('base_template', conf.base_template())
-    return render(request, 'gtdesigns/choose_parent.html', extra_context)
+    extra_context.update({'page': page, 'resolved': resolved})
+    return render_choose_parent(
+        request, model=found.model, perms=found.permissions('view'),
+        site_field=found.site_field, title=resolved.title,
+        url_for=lambda obj: '%s%s/' % (base, obj.pk), extra_context=extra_context)
 
 
 def design_page(request, path):

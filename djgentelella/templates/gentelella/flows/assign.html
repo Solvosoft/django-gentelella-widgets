@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block title %}{% trans 'Reassign' %}: {{ object }}{% endblock %}
 {% block content %}
-<div class="x_panel">
+<div class="x_panel gt-flow-panel" data-flow="{{ flow.name }}">
   <div class="x_title">
     <h2>{% trans 'Reassign' %} <small>{{ object }}</small></h2>
     <div class="clearfix"></div>

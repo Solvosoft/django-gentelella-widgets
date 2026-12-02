@@ -54,7 +54,8 @@ from djgentelella.flows.utils import to_timedelta
 from djgentelella.sites import resolve_site, site_pk
 
 #: The keys of an activity that are not arguments of its class.
-COMMON = ('id', 'type', 'label', 'help_text', 'on_enter', 'on_exit')
+COMMON = ('id', 'type', 'label', 'help_text', 'on_enter', 'on_exit', 'icon',
+          'css_class')
 #: Which keys each type takes, besides the common ones.
 ARGUMENTS = {
     'state': ('deadline',),
@@ -107,7 +108,8 @@ def activity(spec):
         kwargs['form'] = BlockedTaskForm(kwargs['form'], 'form of %s' % spec['id'])
     return TYPES[kind](spec['id'], spec.get('label'), on_enter=actions(
         spec.get('on_enter')), on_exit=actions(spec.get('on_exit')),
-        help_text=spec.get('help_text', ''), **kwargs)
+        help_text=spec.get('help_text', ''), icon=spec.get('icon', ''),
+        css_class=spec.get('css_class', ''), **kwargs)
 
 
 def transition(spec):
@@ -167,7 +169,8 @@ def build_flow(document, definition=None):
         'version': definition.version if definition is not None
         else document.get('version', 1),
     }
-    for key in ('max_auto_steps', 'reassign_perms', 'control_perms'):
+    for key in ('max_auto_steps', 'reassign_perms', 'control_perms',
+                'diagram_options'):
         if key in document:
             attributes[key] = document[key]
     return Flow(**attributes)

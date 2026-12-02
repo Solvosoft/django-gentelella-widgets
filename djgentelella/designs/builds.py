@@ -277,6 +277,9 @@ class CrudBuild(DataBuild):
     #: objects of the request's Site and the global ones (another one is a
     #: 404), and a new object gets the Site.
     site_field: str = ''
+    #: ``{field: header}`` of the list and the detail (``props.column_labels``):
+    #: ``CRUDView.column_labels``.
+    column_labels: dict = field(default_factory=dict)
 
 
 @dataclass

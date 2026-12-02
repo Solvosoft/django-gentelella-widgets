@@ -27,6 +27,14 @@
       </div>
       <button type="submit" class="btn btn-primary gt-translations-save">{% trans 'Save' %}</button>
     </form>
+    {% if rows.has_other_pages %}
+    <p class="text-muted small mt-2">{% trans 'Save before changing page.' %}</p>
+    <nav class="gt-translations-pages"><ul class="pagination">
+      {% if rows.has_previous %}<li class="page-item"><a class="page-link" href="{% querystring page=rows.previous_page_number %}">&laquo;</a></li>{% endif %}
+      <li class="page-item active"><span class="page-link">{{ rows.number }} / {{ rows.paginator.num_pages }}</span></li>
+      {% if rows.has_next %}<li class="page-item"><a class="page-link" href="{% querystring page=rows.next_page_number %}">&raquo;</a></li>{% endif %}
+    </ul></nav>
+    {% endif %}
     {% else %}
     <p class="text-muted">{% trans 'Nothing to translate.' %}</p>
     {% endif %}

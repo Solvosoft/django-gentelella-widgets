@@ -188,6 +188,22 @@ var gt_form_modals = {}
 var gt_detail_modals = {}
 var gt_crud_objs = {};
 
+/* Select `value` in a select, adding its option when it takes free values
+   (ComboboxInput) and has none for it: $.val() would select nothing. */
+function gt_select_value(select, value) {
+    var tags = select.data('widget') === 'ComboboxInput' || select.data('tags') === true
+        || select.attr('data-tags') === 'true';
+    if (tags && value !== null && value !== undefined && value !== '') {
+        (Array.isArray(value) ? value : [value]).forEach(function (item) {
+            var known = select.find('option').filter(function () {
+                return this.value === String(item);
+            });
+            if (!known.length) select.append(new Option(item, item, false, false));
+        });
+    }
+    select.val(value);
+}
+
 function updateInstanceValuesForm(form, name, value) {
     var item = form.find(
         'input[name="' + name + '"], ' +
@@ -276,8 +292,15 @@ function updateInstanceValuesForm(form, name, value) {
         }
         // New code for testing  (*** end ***)
 
-        if (!done) {
+        if (!done && inputfield.data().widget === "LOVPopupSelect") {
+            inputfield.triggerHandler('gt:value', [value]);
+        } else if (!done && inputfield.data().widget === "ComboboxInput") {
+            gt_select_value(inputfield, value);
+            inputfield.trigger('change');
+        } else if (!done) {
             inputfield.val(value);
+            // The widgets that draw their value (stars, range, QR).
+            inputfield.triggerHandler('gt:value', [value]);
         }
     });
 }

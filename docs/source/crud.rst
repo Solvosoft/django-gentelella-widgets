@@ -97,6 +97,9 @@ update neither shows nor writes it; create still takes it. A page
 (``create``, ``detail``, ``update``, ``delete``) whose condition does not
 hold loses its links (``crud_perms``) and answers 403.
 
+``column_labels`` (``{field: text}``, lazy texts too) are the headers of the list
+and the detail instead of the names of the fields.
+
 The views decide them through three hooks of ``CRUDMixin``, so a ``mixin`` of
 your own can change how:
 

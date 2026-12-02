@@ -33,6 +33,7 @@ import copy
 
 from django.apps import apps
 from django.core.exceptions import PermissionDenied
+from django.db.models import F
 from django.template.loader import render_to_string
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import escape, json_script
@@ -62,6 +63,7 @@ from djgentelella.designs.models import Page, normalize_path
 from djgentelella.designs.notifications import NOTIFY_SCHEMA, resolve_notify
 from djgentelella.forms import widgetmap
 from djgentelella.permission_management import all_permission
+from djgentelella.sites import site_q
 
 __all__ = ['ChartComponent', 'CrudClassicComponent', 'DATA_COMPONENTS',
            'FLOW_PREFIX', 'FacetsComponent', 'InlineObjectManagementComponent',
@@ -263,18 +265,23 @@ PAGE_PREFIX = 'page:'
 FLOW_PREFIX = 'flow:'
 
 
-def design_page_for(name):
+def design_page_for(name, site=None):
     """The path of a design page a row link names, or None.
 
     ``page:<path>`` names it by path; a bare name is the ``meta.url_name``
-    of a published page.
+    of a published page. The page of ``site`` comes first, then the global
+    one.
     """
     if name.startswith(PAGE_PREFIX):
         path = normalize_path(name[len(PAGE_PREFIX):])
-        page = Page.objects.filter(path=path).first()
+        pages = Page.objects.filter(path=path)
     else:
-        page = Page.objects.filter(document__meta__url_name=name).first()
-    return page
+        pages = Page.objects.filter(document__meta__url_name=name)
+    order = F('site').asc(nulls_first=True)
+    if site is None:
+        return pages.order_by(order).first()
+    return (pages.filter(site_q(site)).order_by(F('site').asc(nulls_last=True)).first()
+            or pages.order_by(order).first())
 
 
 #: The path a document is being published at (:func:`publishing_path`).
@@ -468,7 +475,7 @@ def resolve_row_link(rctx, link, model, path):
                        condition=condition)
     if not name.startswith(PAGE_PREFIX) and reverse_with_placeholder(name):
         return RowLink(link['title'], icon, url_name=name, condition=condition)
-    page = design_page_for(name)
+    page = design_page_for(name, getattr(rctx, 'site', None))
     if page is None and links_to_itself(rctx.design, name):
         # The page being published, not saved yet (a master-detail page
         # whose rows link to itself): its own meta.parent decides.
@@ -1408,6 +1415,7 @@ class CrudClassicComponent(RuntimeComponent):
             'action_conditions': conditions_schema(
                 'Pages allowed only when',
                 [view for view in CRUD_VIEWS if view != 'list']),
+            'column_labels': source_tables.COLUMN_LABELS_SCHEMA,
             'paginate_by': {'type': 'integer', 'minimum': 1, 'maximum': 200},
             'optimistic_lock': {
                 'type': 'boolean', 'default': False,
@@ -1478,6 +1486,8 @@ class CrudClassicComponent(RuntimeComponent):
         column_conditions = check_conditions(
             rctx, path + '.props.column_conditions', props.get('column_conditions'),
             detail_fields, _('column'))
+        column_labels = source_tables.resolve_column_labels(
+            rctx, path, props, detail_fields)
         action_conditions = check_conditions(
             rctx, path + '.props.action_conditions', props.get('action_conditions'),
             [view for view in CRUD_VIEWS if view != 'list'], _('page'))
@@ -1495,6 +1505,7 @@ class CrudClassicComponent(RuntimeComponent):
         build.list_fields = list(list_fields)
         build.search_fields = list(search)
         build.detail_fields = detail_fields
+        build.column_labels = column_labels
         build.views = list(props.get('views') or CRUD_VIEWS)
         build.perms = perms
         build.columns = columns_of(found)
@@ -1512,8 +1523,10 @@ class CrudClassicComponent(RuntimeComponent):
             return mark_safe('')
         context = {'b': build, 'preview': rctx.preview}
         if rctx.preview:
-            context['columns'] = [label(build.model._meta.get_field(name).verbose_name)
-                                  for name in build.list_fields]
+            context['columns'] = [
+                source_tables.column_title(
+                    build, name, label(build.model._meta.get_field(name).verbose_name))
+                for name in build.list_fields]
             context['rows'] = sample_rows(build.model, build.list_fields)
             return render_to_string('gtdesigns/components/crud_classic.html', context)
         if 'list' not in build.views or not can(rctx, build.perms['list']):

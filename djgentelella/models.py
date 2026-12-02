@@ -241,6 +241,9 @@ class MenuItem(TreeNode):
         # A blank key is no key: '' would collide with every other blank one.
         if not self.key:
             self.key = None
+        # An emptied JSON field cleans to None; the column takes no NULL.
+        if self.translations is None:
+            self.translations = {}
         super().save(*args, **kwargs)
 
     def translated_title(self, language=None):
@@ -782,7 +785,8 @@ class Feedback(models.Model):
 def push_endpoint_hash(endpoint):
     """The sha256 (hex) of a push ``endpoint``: what makes it unique and what
     it is looked up by (:attr:`PushSubscription.endpoint_hash`)."""
-    return hashlib.sha256(str(endpoint or '').encode('utf-8')).hexdigest()
+    return hashlib.sha256(
+        str(endpoint or '').encode('utf-8', 'surrogatepass')).hexdigest()
 
 
 class PushSubscription(models.Model):

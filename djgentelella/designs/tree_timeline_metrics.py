@@ -126,7 +126,7 @@ def clean_icon(value):
     return value if ICON.match(value) else ''
 
 
-def int_param(query_params, name, default=0, maximum=None):
+def int_param(query_params, name, default=0, maximum=1000000):
     text = query_params.get(name)
     if text in (None, ''):
         return default
@@ -240,7 +240,9 @@ def tree_cycles(pairs):
 
 def sort_key(text):
     """Numbers by value, then texts: the order a cycle is told by."""
-    return (0, int(text), '') if text.lstrip('-').isdigit() else (1, 0, text)
+    if re.fullmatch(r'-?[0-9]{1,30}', text):
+        return (0, int(text), '')
+    return (1, 0, text)
 
 
 def tree_level(build, source, request, queryset, parent=None, offset=0,
@@ -552,10 +554,11 @@ def timeline_page(build, source, request, queryset, cursor=None, start=None,
         if build.description_field and build.description_field not in hidden:
             item['description'] = display(build, build.description_field,
                                           row.get(build.description_field))
-        if build.end_field and row.get(build.end_field) is not None:
+        if build.end_field and build.end_field not in hidden \
+                and row.get(build.end_field) is not None:
             item['end'] = iso(build, build.end_field, row[build.end_field])[0]
             item['until'] = display(build, build.end_field, row[build.end_field])
-        color = row_color(build, row, colors)
+        color = row_color(build, row, colors, hidden)
         if color:
             item['color'] = color
         items.append(item)
@@ -826,7 +829,8 @@ def labelled(build, metric, card):
 def metric_values(build, source, request, queryset, now=None, colmap=None):
     """``[card]`` of the metrics whose condition holds, every one computed in
     a single aggregate query over ``queryset`` (the rows of the source after
-    the filters of the page). A sum or a count of no rows is 0; an average,
+    the filters of the page), plus one per card over a many-to-many column. A
+    sum or a count of no rows is 0; an average,
     a minimum or a maximum of none is ``None``; the change in percent is
     ``None`` when the previous period is empty or zero. A card without a
     period (``"period": "all"``) counts every row and compares nothing."""
@@ -864,7 +868,17 @@ def metric_values(build, source, request, queryset, now=None, colmap=None):
                 aggregates['m%d' % index] = make(name, q if q else None)
     except DjangoValidationError as error:
         raise api_error(error)
-    values = queryset.order_by().aggregate(**aggregates)
+    # A many-to-many column joins its rows, which would multiply those of the
+    # other cards: each one of those has a query of its own.
+    alone = {index for index, metric in enumerate(metrics)
+             if metric['column'] and colmap[metric['column']].kind == 'm2m'}
+    rows = queryset.order_by()
+    together = {alias: expr for alias, expr in aggregates.items()
+                if int(alias[1:]) not in alone}
+    values = rows.aggregate(**together) if together else {}
+    for alias, expr in aggregates.items():
+        if int(alias[1:]) in alone:
+            values.update(rows.aggregate(**{alias: expr}))
     cards = []
     for index, metric in enumerate(metrics):
         value = plain_number(values.get('m%d' % index))

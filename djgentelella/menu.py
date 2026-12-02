@@ -41,12 +41,12 @@ from collections.abc import Mapping
 from django.apps import apps
 from django.contrib.sites.requests import RequestSite
 from django.conf import settings
+from django.core.validators import slug_re
 from django.db import router, transaction
 from django.db.models import Prefetch, Q
 from django.template.context import BaseContext
 from django.urls import NoReverseMatch, reverse
 from django.utils.module_loading import import_string
-from django.utils.text import slugify
 from django.utils.translation import gettext as _
 
 from djgentelella.authorization import evaluate_condition, validate_condition
@@ -584,7 +584,7 @@ def _check_node(node, path, depth, site, errors, keys):
                                 _('longer than %d characters') % longest))
     key = node.get('key')
     if isinstance(key, str) and key:
-        if slugify(key) != key:
+        if not slug_re.match(key):
             errors.append(Error(path + '.key', _('a key is a slug: letters, '
                                                  'digits, - and _')))
         elif key in keys:
@@ -650,9 +650,12 @@ def import_tree(data, site=None, *, replace=True):
     :func:`validate_tree` finds problems.
 
     An item whose ``key`` already names an item of that scope updates it in
-    place (it keeps its pk); any other is created. With ``replace`` the items
+    place (it keeps its pk) and so does, with ``replace``, one without a key
+    that has the title, URL and category of another without it; any other is
+    created. With ``replace`` the items
     of the scope the data does not name are deleted, so the scope ends up
-    with exactly that menu; without it they stay. The whole import is one
+    with exactly that menu (an item of another scope that hung from one of
+    them becomes a root); without it they stay. The whole import is one
     transaction.
     """
     errors = validate_tree(data, site)
@@ -663,12 +666,22 @@ def import_tree(data, site=None, *, replace=True):
     with transaction.atomic(using=router.db_for_write(model)):
         existing = {item.key: item for item in
                     model.objects.filter(_scope(site), key__isnull=False)}
+        # The items without a key are matched by what they are, in id order.
+        keyless = defaultdict(list)
+        for item in model.objects.filter(_scope(site), key__isnull=True).order_by(
+                'pk'):
+            keyless[(item.title, item.url_name, item.category)].append(item)
         written = []
 
         def write(node, parent):
             if 'global_parent' in node:
                 parent = _global_parent(node['global_parent'])
-            item = existing.get(node.get('key')) if node.get('key') else None
+            if node.get('key'):
+                item = existing.get(node['key'])
+            else:
+                same = keyless.get((node['title'], node['url_name'],
+                                    node.get('category', 'main')))
+                item = same.pop(0) if same and replace else None
             if item is None:
                 item = model(site=site)
             for name, (_types, default, _longest) in _FIELD_SPECS.items():
@@ -685,5 +698,10 @@ def import_tree(data, site=None, *, replace=True):
 
         roots = [write(node, None) for node in data]
         if replace:
-            model.objects.filter(_scope(site)).exclude(pk__in=written).delete()
+            unnamed = model.objects.filter(_scope(site)).exclude(pk__in=written)
+            # The items of other scopes that hang from them stay, as roots:
+            # the parent's deletion would take them along.
+            model.objects.filter(parent__in=list(unnamed)).exclude(
+                _scope(site)).update(parent=None)
+            unnamed.delete()
     return roots, []

@@ -1,0 +1,21 @@
+/* The flow demos: what a project changes of the look of its flows. */
+.flowdemo-icon { color: var(--gt-flow-current, var(--bs-primary, #0d6efd)); margin-right: .35rem; }
+.flowdemo-card { box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+.flowdemo-features .badge { font-weight: 500; }
+
+/* One flow: its own colours, with the --gt-flow-* variables. */
+[data-flow="demoapp.EditorialFlow"] {
+  --gt-flow-current: #6f42c1;
+  --gt-flow-current-bg: #ede4fb;
+  --gt-flow-current-text: #3d1f78;
+  --gt-flow-available: #6f42c1;
+  --gt-flow-radius: 1rem;
+}
+
+/* The classes of some states of the help desk, in badges and in the diagram. */
+.badge.gt-flow-state.ticket-working { background-color: #fff3cd; color: #664d03; }
+.badge.gt-flow-state.ticket-waiting { background-color: #f1e3ff; color: #4b2078; }
+.badge.gt-flow-state.ticket-done { background-color: #d1e7dd; color: #0a3622; }
+.gt-flow-node.ticket-working rect { fill: #fff3cd; stroke: #997404; }
+.gt-flow-node.ticket-waiting rect { fill: #f1e3ff; stroke: #7d3cc0; }
+.gt-flow-node.ticket-done rect { fill: #d1e7dd; stroke: #198754; }

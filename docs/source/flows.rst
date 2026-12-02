@@ -697,6 +697,58 @@ go from one state to the other for that object and user (``Flow.check``) and
 runs the chosen one with ``Flow.run``, its form in a modal: the same rules,
 the same log, as the flow's own pages.
 
+Appearance
+----------
+
+Every level is optional.
+
+**Colours.** The pages, the badges, the Kanban board and the diagram use CSS
+variables, with Bootstrap's behind them (so they follow the Site's theme). Set
+them in a stylesheet of the project, for every flow or for one:
+
+.. code-block:: css
+
+    :root { --gt-flow-current: #6f42c1; --gt-flow-current-bg: #ede4fb; }
+    [data-flow="news.ArticleReviewFlow"] { --gt-flow-radius: 1rem; }
+
+========================================================= =========================
+Variable                                                  What it colours
+========================================================= =========================
+``--gt-flow-current``, ``-bg``, ``-text``                 the current state
+``--gt-flow-done``, ``--gt-flow-done-bg``                 states done, the way taken
+``--gt-flow-error``, ``--gt-flow-error-bg``               failures and deadlines
+``--gt-flow-available``                                   what the user may run
+``--gt-flow-final-bg``, ``--gt-flow-final-text``          final states
+``--gt-flow-task``, ``--gt-flow-wait``                    human tasks; waits
+``--gt-flow-node``, ``--gt-flow-line``                    boxes; lines and arrows
+``--gt-flow-gateway-bg``, ``--gt-flow-column``            gateways; Kanban columns
+``--gt-flow-text``, ``-muted``, ``-background``           texts; behind a label
+``--gt-flow-border``, ``-radius``, ``-gap``, ``-font``    cards, spacing, diagram font
+========================================================= =========================
+
+**A state.** Every activity takes ``icon`` and ``css_class``, class names shown
+in its badge and its node of the diagram (``.gt-flow-node.mine rect``). A JSON
+flow takes them too; anything but class names is an error::
+
+    State('waiting', _('Waiting'), icon='fa fa-clock-o', css_class='mine')
+
+**Templates.** ``detail.html``, ``inbox.html``, ``transition.html``,
+``assign.html``, ``diagram.html`` and ``status.html`` (``{% flow_status %}``) are
+looked for in ``gentelella/flows/<flow name>/`` and then in
+``gentelella/flows/``. The detail has the blocks ``flow_header``,
+``flow_actions``, ``flow_assignment``, ``flow_tokens``, ``flow_diagram``,
+``flow_tasks``, ``flow_variables``, ``flow_history`` and ``flow_footer``; a
+template of one flow extends ``gentelella/flows/detail.html`` and changes only
+some. A flow called ``tasks`` has no folder of its own.
+
+**The diagram.** ``diagram_options`` of the flow, with ``direction``
+(``'horizontal'``, ``'vertical'``), ``node_width``, ``node_height``,
+``column_gap``, ``row_gap``, ``margin`` and ``legend``; an unknown option fails
+when the flow is declared::
+
+    diagram_options = {'direction': 'vertical', 'legend': True}
+
+
 Diagram
 -------
 

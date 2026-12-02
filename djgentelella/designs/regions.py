@@ -56,6 +56,7 @@ from dataclasses import dataclass, field
 from urllib.parse import quote
 
 from django.core.exceptions import FieldDoesNotExist
+from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import models
 from django.db.models import Case, FloatField, Q, Value, When
@@ -293,7 +294,8 @@ def request_params(build, request, hidden=()):
         params['search'] = search
     names = [flt.get('column') for flt in params['filters']]
     names += [str(item).lstrip('-') for item in params['ordering']]
-    if any(str(name).split('__')[0] in hidden for name in names if name):
+    if len(without_hidden([str(name) for name in names if name], hidden)) \
+            < len([name for name in names if name]):
         raise ValidationError({'detail': _('unknown column')})
     return {'search': params['search'], 'filters': params['filters'],
             'ordering': params['ordering']
@@ -934,8 +936,16 @@ def parse_moment(text):
             moment = datetime.datetime.combine(day, datetime.time())
     except ValueError:
         return None
-    if timezone.is_naive(moment):
+    if settings.USE_TZ and timezone.is_naive(moment):
         moment = timezone.make_aware(moment)
+    elif not settings.USE_TZ and timezone.is_aware(moment):
+        moment = timezone.make_naive(moment)
+    try:
+        # The database compares it in UTC: past the last year it cannot.
+        if timezone.is_aware(moment):
+            moment.astimezone(datetime.timezone.utc)
+    except OverflowError:
+        return None
     return moment
 
 
@@ -955,7 +965,8 @@ def visible_range(query_params):
 def bound(build, name, moment):
     """``moment`` as column ``name`` compares: a date for a date column."""
     if build.kinds.get(name) == 'date':
-        return timezone.localtime(moment).date()
+        return (timezone.localtime(moment) if timezone.is_aware(moment)
+                else moment).date()
     return moment
 
 
@@ -996,13 +1007,14 @@ def resolve_colors(build, props, rctx, path, columns):
     build.color_rules = [dict(rule) for rule in rules]
 
 
-def row_color(build, row, rule_colors=None):
+def row_color(build, row, rule_colors=None, hidden=()):
     """The colour of ``row``: the one of its colour rule (``rule_colors``,
     ``{pk: colour}`` of :func:`rule_colors`), else the ``colors`` map of the
     value of ``color_field`` -- or, without a map, the value itself --; only
-    a valid CSS colour (:data:`COLOR`), or ``None``."""
+    a valid CSS colour (:data:`COLOR`), or ``None``. A ``hidden`` column
+    gives none."""
     color = (rule_colors or {}).get(row['pk'])
-    if color is None and build.color_field:
+    if color is None and build.color_field and build.color_field not in hidden:
         value = row.get(build.color_field)
         color = build.colors.get(str(value), value if not build.colors else None)
     if color and COLOR.match(str(color)):
@@ -1062,10 +1074,11 @@ def events_in_range(build, source, request, queryset, start, end, hidden=(),
                  'allDay': all_day,
                  'extendedProps': {'subtitle': texts['subtitle'],
                                    'fields': texts['fields']}}
-        if build.end_field and row.get(build.end_field) is not None:
+        if build.end_field and build.end_field not in hidden \
+                and row.get(build.end_field) is not None:
             event['end'] = iso(build, build.end_field, row[build.end_field],
                                end=True)[0]
-        color = row_color(build, row, colors)
+        color = row_color(build, row, colors, hidden)
         if color:
             event['color'] = color
         row_link = row_links(links, row['pk'])

@@ -24,6 +24,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured
 from django.utils import timezone
 
+from djgentelella.flows.appearance import clean_classes
 from djgentelella.flows.actions import render, run_actions, users
 from djgentelella.flows.conditions import evaluate
 from djgentelella.flows.models import Task
@@ -41,13 +42,18 @@ class Activity:
     #: Moves on by itself; never the target of a person's transition.
     automatic = True
 
-    def __init__(self, id, label=None, on_enter=None, on_exit=None, help_text=''):
+    def __init__(self, id, label=None, on_enter=None, on_exit=None, help_text='',
+                 icon='', css_class=''):
         self.id = id
         self.label = label or id.replace('_', ' ').capitalize()
         #: Actions run whenever a token enters / leaves the activity.
         self.on_enter = list(on_enter or [])
         self.on_exit = list(on_exit or [])
         self.help_text = help_text
+        #: How it is drawn: an icon (``'fa fa-clock-o'``) and the classes of
+        #: its badge and of its node in the diagram.
+        self.icon = clean_classes(icon, id)
+        self.css_class = clean_classes(css_class, id)
 
     def __repr__(self):
         return '<%s %s>' % (type(self).__name__, self.id)

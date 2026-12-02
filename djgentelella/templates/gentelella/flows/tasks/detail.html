@@ -2,13 +2,13 @@
 {% load i18n gtflows %}
 {% block title %}{{ task.title }}{% endblock %}
 {% block content %}
-<div class="x_panel">
+<div class="x_panel gt-flow-panel">
   <div class="x_title">
     <h2>{{ task.title }} <small>{{ task.get_state_display }}</small></h2>
     <div class="clearfix"></div>
   </div>
   <div class="x_content">
-    <dl class="row">
+    <dl class="row gt-flow-card gt-flow-section mx-0">
       {% if object %}<dt class="col-sm-3">{% trans 'About' %}</dt><dd class="col-sm-9">{% if flow %}<a href="{% url 'flow_detail' flow.name object.pk %}">{{ object }}</a> <small class="text-muted">{{ flow }}</small>{% else %}{{ object }}{% endif %}</dd>{% endif %}
       {% if task.description %}<dt class="col-sm-3">{% trans 'Description' %}</dt><dd class="col-sm-9">{{ task.description|linebreaksbr }}</dd>{% endif %}
       <dt class="col-sm-3">{% trans 'Priority' %}</dt><dd class="col-sm-9">{{ task.priority }} &middot; {{ task.get_priority_display }}</dd>
@@ -19,7 +19,7 @@
       {% if task.outcome %}<dt class="col-sm-3">{% trans 'Outcome' %}</dt><dd class="col-sm-9">{{ task.outcome|outcome_label }}</dd>{% endif %}
     </dl>
 
-    <div class="gt-task-actions mb-3">
+    <div class="gt-task-actions gt-flow-buttons mb-3">
       {% if 'claim' in allowed %}
       <form method="post" action="{% url 'task_action' task.pk 'claim' %}" class="d-inline">{% csrf_token %}<button class="btn btn-primary" name="task-claim">{% trans 'Claim' %}</button></form>
       {% endif %}
@@ -29,7 +29,7 @@
     </div>
 
     {% if forms.complete %}
-    <form method="post" action="{% url 'task_action' task.pk 'complete' %}" class="mb-3 gt-task-complete">
+    <form method="post" action="{% url 'task_action' task.pk 'complete' %}" class="mb-3 gt-task-complete gt-flow-card gt-flow-actions">
       {% csrf_token %}
       {% if task_form %}<div class="gt-task-form mb-2">{{ task_form }}</div>{% endif %}
       {{ forms.complete }}
@@ -70,7 +70,8 @@
     {% endif %}
 
     <h5>{% trans 'History' %}</h5>
-    <table class="table table-sm">
+    <div class="table-responsive">
+    <table class="table table-sm align-middle">
       <thead><tr><th>{% trans 'When' %}</th><th>{% trans 'Who' %}</th><th>{% trans 'What' %}</th><th>{% trans 'Comment' %}</th></tr></thead>
       <tbody>
         {% for entry in history %}
@@ -78,6 +79,7 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
     <a href="{% url 'task_inbox' %}">{% trans 'Back to the task inbox' %}</a>
   </div>
 </div>

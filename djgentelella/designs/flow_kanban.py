@@ -143,7 +143,13 @@ def card_ordering(build):
     return ordering
 
 
+#: The last card a column pages to.
+MAX_OFFSET = 1000000
+
+
 def order_expressions(ordering):
+    """The ordering as expressions over the columns of the row: what the window
+    of the first page and the next pages sort by (a relation by its id)."""
     return [F(name[1:]).desc() if name.startswith('-') else F(name).asc()
             for name in ordering]
 
@@ -220,7 +226,7 @@ def first_cards(queryset, build):
     numbered = queryset.annotate(gtkanban_row=Window(
         RowNumber(), partition_by=[F('flow_state')], order_by=ordering))
     return numbered.filter(gtkanban_row__lte=build.page_size).order_by(
-        *card_ordering(build))
+        *ordering)
 
 
 def board(flow, build, request):
@@ -238,6 +244,7 @@ def board(flow, build, request):
         total = counts.get(state, 0)
         columns.append({
             'state': state, 'label': flow.state_label(state), 'total': total,
+            'badge': flow.state_badge(state),
             'cards': by_state[state], 'has_more': total > len(by_state[state]),
             'over': build.limit is not None and total > build.limit,
         })
@@ -519,12 +526,13 @@ class FlowKanbanViewSet(viewsets.ViewSet):
         if state not in self.build.states:
             raise Http404()
         try:
-            offset = max(int(request.query_params.get('offset', 0)), 0)
+            offset = min(max(int(request.query_params.get('offset', 0)), 0),
+                         MAX_OFFSET)
         except ValueError:
             offset = 0
         size = self.build.page_size
         objects = list(self.queryset().filter(flow_state=state).order_by(
-            *card_ordering(self.build))[offset:offset + size + 1])
+            *order_expressions(card_ordering(self.build)))[offset:offset + size + 1])
         moves = moves_for(self.flow, self.build, request.user)
         cards = [card(self.flow, self.build, obj, moves) for obj in objects[:size]]
         return Response({'state': state, 'count': len(cards),
@@ -601,6 +609,8 @@ class FlowKanbanViewSet(viewsets.ViewSet):
         )
         from djgentelella.flows.models import FlowInstance  # noqa: PLC0415
         obj = self.get_object(pk)
+        if not hasattr(request.data, 'get'):
+            return Response({'detail': _('the body must be an object')}, status=400)
         step = self.transition_or_404(request.data.get('transition'))
         ok, reason = self.flow.check(step, obj, request.user)
         if not ok:

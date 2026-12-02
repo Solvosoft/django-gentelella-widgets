@@ -1,0 +1,8 @@
+{% extends 'gentelella/flows/detail.html' %}
+{# The page of one flow: only the blocks it changes. #}
+{% load i18n %}
+{% block flow_header %}
+{{ block.super }}
+<p class="text-muted"><i class="fa fa-plane" aria-hidden="true"></i> {% blocktrans with start=object.start end=object.end approver=object.approver %}From {{ start }} to {{ end }}; {{ approver }} decides.{% endblocktrans %}</p>
+{% endblock flow_header %}
+{% block flow_variables %}{% endblock flow_variables %}

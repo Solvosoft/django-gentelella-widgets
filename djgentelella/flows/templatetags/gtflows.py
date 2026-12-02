@@ -5,6 +5,7 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 
+from djgentelella.flows.appearance import template_names
 from djgentelella.flows.base import current_site, get_flow, get_flows
 from djgentelella.flows.models import FlowInstance, Task
 
@@ -15,7 +16,7 @@ def _flow(context, flow_name):
     return get_flow(flow_name, site=current_site(context.get('request')))
 
 
-@register.inclusion_tag('gentelella/flows/status.html', takes_context=True)
+@register.simple_tag(takes_context=True)
 def flow_status(context, obj, flow_name):
     """The state of ``obj`` in a flow and the transitions the user may run
     (or could, disabled with the reason, when only the condition fails).
@@ -24,7 +25,7 @@ def flow_status(context, obj, flow_name):
     """
     flow = _flow(context, flow_name)
     if flow is None:
-        return {'flow': None}
+        return ''
     request = context.get('request')
     user = getattr(request, 'user', None)
     flow, instance = flow._bound(obj)
@@ -33,14 +34,19 @@ def flow_status(context, obj, flow_name):
         detail_url = reverse('flow_detail', args=[flow.name, obj.pk])
     except NoReverseMatch:  # the project did not include djgentelella's URLs
         detail_url = ''
-    return {
+    data = {
         'flow': flow, 'object': obj, 'state_label': flow.state_label(state),
+        'badge': flow.state_badge(state),
         'instance': instance, 'final': flow.is_final(state),
         'transitions': ((flow.transition_buttons(obj, user) if user else [])
                         if detail_url else []),
         'detail_url': detail_url,
         'next': request.get_full_path() if request else '',
     }
+    template_of_flow = context.template.engine.select_template(
+        template_names(flow, 'status.html'))
+    data['csrf_token'] = context.get('csrf_token')
+    return template_of_flow.render(context.new(data))
 
 
 @register.simple_tag(takes_context=True)
@@ -55,6 +61,26 @@ def flow_states(context, objects, flow_name):
         return {}
     return {pk: flow.state_label(state)
             for pk, state in flow.states_for(objects).items()}
+
+
+@register.filter
+def state_badge(flow, state):
+    """``{{ flow|state_badge:state }}``: :meth:`Flow.state_badge`."""
+    return flow.state_badge(state)
+
+
+@register.filter
+def state_name(flow, state):
+    """``{{ flow|state_name:'review' }}``: the label of a state."""
+    return flow.state_label(state)
+
+
+@register.filter
+def transition_name(flow, name):
+    """``{{ flow|transition_name:'approve' }}``: the label of a transition, or
+    the name itself when the flow has none."""
+    found = flow.get_transition(name)
+    return found.label if found is not None else name
 
 
 @register.filter
@@ -75,7 +101,7 @@ def flow_of_object(obj, site=None):
         '-updated_at', '-pk').values_list('flow', flat=True).first()
     if name is not None:
         return get_flow(name, site=site)
-    found = [flow for flow in get_flows().values() if flow.model is type(obj)]
+    found = [flow for flow in get_flows(site).values() if flow.model is type(obj)]
     if len(found) == 1:
         return get_flow(found[0].name, site=site) or found[0]
     return None

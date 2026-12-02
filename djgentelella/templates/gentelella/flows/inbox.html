@@ -2,7 +2,8 @@
 {% load i18n %}
 {% block title %}{{ flow }}{% endblock %}
 {% block content %}
-<div class="x_panel">
+<div class="x_panel gt-flow-panel" data-flow="{{ flow.name }}">
+  {% block flow_header %}
   <div class="x_title">
     <h2>{{ flow }} <small>{% trans 'waiting for you' %}</small></h2>
     <ul class="nav navbar-right panel_toolbox">
@@ -11,25 +12,29 @@
     </ul>
     <div class="clearfix"></div>
   </div>
+  {% endblock flow_header %}
   <div class="x_content">
+    {% block flow_content %}
     {% if rows %}
     <form method="post" action="{% url 'flow_bulk' flow.name %}">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <table class="table table-striped">
+      <div class="table-responsive">
+      <table class="table table-hover align-middle">
         <thead><tr>{% if bulk_transitions %}<th></th>{% endif %}<th>{% trans 'Object' %}</th><th>{% trans 'State' %}</th><th>{% trans 'Due' %}</th><th></th></tr></thead>
         <tbody>
           {% for row in rows %}
           <tr>
             {% if bulk_transitions %}<td><input type="checkbox" class="form-check-input" name="objects" value="{{ row.object.pk }}" aria-label="{{ row.object }}"></td>{% endif %}
             <td>{{ row.object }}</td>
-            <td><span class="badge bg-info">{{ row.state }}</span></td>
-            <td>{% if row.due_at %}<span class="badge {% if row.overdue %}bg-danger{% else %}bg-secondary{% endif %}">{{ row.due_at }}</span>{% endif %}</td>
-            <td><a class="btn btn-sm btn-primary" href="{{ row.url }}">{% trans 'Open' %}</a></td>
+            <td>{% include 'gentelella/flows/_state.html' with badge=row.badge %}</td>
+            <td>{% include 'gentelella/flows/_due.html' with due=row.due_at overdue=row.overdue %}</td>
+            <td class="text-end"><a class="btn btn-sm btn-primary" href="{{ row.url }}">{% trans 'Open' %}</a></td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
+      </div>
       {% if bulk_transitions %}
       <div class="row g-2 align-items-center mb-3">
         <div class="col-auto">
@@ -50,8 +55,9 @@
     </ul></nav>
     {% endif %}
     {% else %}
-    <p class="text-muted">{% trans 'Nothing is waiting for you.' %}</p>
+    <div class="gt-flow-empty"><i class="fa fa-inbox" aria-hidden="true"></i>{% trans 'Nothing is waiting for you.' %}</div>
     {% endif %}
+    {% endblock flow_content %}
   </div>
 </div>
 {% endblock %}

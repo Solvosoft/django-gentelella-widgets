@@ -21,6 +21,7 @@ from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.html import strip_tags
 
+from djgentelella.async_notification.attachments import can_read_attachment
 from djgentelella.async_notification.backends import get_backend
 from djgentelella.async_notification.interfaces import get_basemodel_info
 from djgentelella.async_notification.models import (
@@ -133,16 +134,41 @@ def extract_inline_pks(html):
     return [match.group(2) for match in INLINE_IMG_RE.finditer(html)]
 
 
-def attach_inline_images(msg, pks):
+def may_embed(attached, instance=None):
+    """Whether the email of ``instance`` (a notification or newsletter) may
+    carry ``attached``, an image its body names by pk.
+
+    The files linked to ``instance`` and the pending ones without an uploader
+    (created by code) go. Any other must be an inline image that the author of
+    ``instance`` may read (:func:`can_read_attachment`): naming a pk in a body
+    does not give access to somebody else's file. Without an author (code) it
+    must be linked to an object.
+    """
+    if instance is not None and attached.object_id == instance.pk and \
+            attached.content_type == ContentType.objects.get_for_model(instance):
+        return True
+    if not attached.is_inline:
+        return False
+    if not attached.object_id and attached.uploaded_by_id is None:
+        return True
+    author = getattr(instance, 'user', None) or getattr(instance, 'created_by', None)
+    if author is None:
+        return bool(attached.object_id)
+    return can_read_attachment(author, attached)
+
+
+def attach_inline_images(msg, pks, instance=None):
     """Attach the given AttachedFiles inline with a matching Content-ID.
 
     Args:
         msg: The EmailMessage being built.
         pks: Iterable of AttachedFile primary keys referenced in the body.
+        instance: The notification or newsletter the body belongs to, which
+            decides what it may carry (:func:`may_embed`).
     """
     for pk in pks:
         att = AttachedFile.objects.filter(pk=pk).first()
-        if att is None or not att.file:
+        if att is None or not att.file or not may_embed(att, instance):
             continue
         try:
             data = att.file.read()
@@ -167,9 +193,8 @@ def link_body_attachments(instance, user=None):
     """Link the AttachedFiles that ``instance.message`` embeds to it.
 
     Uploaded images and videos start unattached (``object_id=0``); linking
-    them to the saved object keeps them from being cleaned up as orphans.
-    Sending does not depend on this — it attaches by the pks found in the
-    body.
+    them to the saved object keeps them from being cleaned up as orphans and
+    lets its readers see them.
 
     Only the pending uploads of ``user``, and those without an uploader
     (created by code, or before ``uploaded_by`` existed), move: a body that
@@ -178,10 +203,12 @@ def link_body_attachments(instance, user=None):
     uploader move.
     """
     message = getattr(instance, 'message', '')
-    pks = extract_inline_pks(message) + extract_video_pks(message)
-    if not pks:
+    images, videos = extract_inline_pks(message), extract_video_pks(message)
+    if not images and not videos:
         return
-    files = AttachedFile.objects.filter(pk__in=pks, object_id=0)
+    files = AttachedFile.objects.filter(
+        Q(pk__in=images, is_inline=True) | Q(pk__in=videos, is_inline=False),
+        object_id=0)
     if user is not None and user.is_authenticated:
         files = files.filter(Q(uploaded_by=user) | Q(uploaded_by__isnull=True))
     else:
@@ -246,7 +273,7 @@ def _promotional_extras(email, list_id=None):
 
 
 def _make_message(subject, html_body, to, connection, bcc=None, cc=None,
-                  headers=None):
+                  headers=None, instance=None):
     """Build a multipart/alternative message (plain text + HTML).
 
     Inline ``cid:`` images referenced in ``html_body`` are attached with a
@@ -259,7 +286,7 @@ def _make_message(subject, html_body, to, connection, bcc=None, cc=None,
         subject, text_body, to=to, bcc=bcc or [], cc=cc or [],
         connection=connection, headers=headers or None)
     msg.attach_alternative(final_html, 'text/html')
-    attach_inline_images(msg, inline_pks)
+    attach_inline_images(msg, inline_pks, instance)
     return msg
 
 
@@ -302,7 +329,8 @@ def build_email_message(notification, batch, connection=None,
         html_body = wrap_in_base_template(html_body, notification.base_template)
 
     msg = _make_message(notification.subject, html_body, batch, connection,
-                        bcc=bcc_list, cc=cc_list, headers=headers)
+                        bcc=bcc_list, cc=cc_list, headers=headers,
+                        instance=notification)
 
     # Explicit non-inline attachments linked to this notification.
     for att in _get_attachments(notification):
@@ -577,7 +605,7 @@ def do_send_newsletter(newsletter_task_pk):
                     newsletter.subject, html_body, [email], connection,
                     bcc=bcc_list if first_message else [],
                     cc=cc_list if first_message else [],
-                    headers=headers)
+                    headers=headers, instance=newsletter)
 
                 if newsletter.attached_file:
                     try:

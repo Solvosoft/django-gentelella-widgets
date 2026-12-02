@@ -2,13 +2,13 @@
 {% load i18n %}
 {% block title %}{{ transition.label }}: {{ object }}{% endblock %}
 {% block content %}
-<div class="x_panel">
+<div class="x_panel gt-flow-panel" data-flow="{{ flow.name }}">
   <div class="x_title">
     <h2>{{ transition.label }} <small>{{ object }}</small></h2>
     <div class="clearfix"></div>
   </div>
   <div class="x_content">
-    <p>{{ state_label }} &rarr; <strong>{{ target_label }}</strong></p>
+    <p class="gt-flow-status"><span class="badge gt-flow-state gt-flow-state-final">{{ state_label }}</span> <i class="fa fa-long-arrow-right" aria-hidden="true"></i><span class="visually-hidden">&rarr;</span> <span class="badge gt-flow-state">{{ target_label }}</span></p>
     {% if transition.help_text %}<p class="text-muted">{{ transition.help_text }}</p>{% endif %}
     <form method="post" enctype="multipart/form-data">
       {% csrf_token %}

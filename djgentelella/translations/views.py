@@ -13,9 +13,11 @@ the import.
 
 import json
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -63,6 +65,24 @@ def _any_section(request):
 
 def _language_columns():
     return core.languages()
+
+
+#: Rows of a translation screen, at most.
+MAX_ROWS = 200
+
+
+def _rows_per_page():
+    """As many rows as fit in one post: each is a field plus one by language,
+    and Django takes DATA_UPLOAD_MAX_NUMBER_FIELDS."""
+    limit = settings.DATA_UPLOAD_MAX_NUMBER_FIELDS
+    if limit is None:
+        return MAX_ROWS
+    return max(1, min(MAX_ROWS, (limit - 10) // (1 + len(_language_columns()))))
+
+
+def _paged(request, rows):
+    """The page of ``rows`` the request asks for (``?page=``)."""
+    return Paginator(rows, _rows_per_page()).get_page(request.GET.get('page'))
 
 
 def _rows_from_post(request, count):
@@ -189,7 +209,7 @@ def translate_page(request, pk):
             for text in store.page_texts(page)]
     return render(request, 'gentelella/translations/form.html', {
         'title': _('Translations of page %s') % page.title, 'object': page,
-        'kind': 'page', 'rows': rows, 'languages': _language_columns(),
+        'kind': 'page', 'rows': _paged(request, rows), 'languages': _language_columns(),
         'back_url': _back_url(request)})
 
 
@@ -219,7 +239,8 @@ def translate_menu(request):
              'path': item.key or '', 'cells': _cells(item.translations)}
             for key, item in items.items()]
     return render(request, 'gentelella/translations/form.html', {
-        'title': _('Translations of the menu'), 'kind': 'menu', 'rows': rows,
+        'title': _('Translations of the menu'), 'kind': 'menu',
+        'rows': _paged(request, rows),
         'languages': _language_columns(), 'back_url': _back_url(request)})
 
 
@@ -250,7 +271,7 @@ def translate_lov(request, name):
             for value, label, found in store.lov_rows(lov, request)]
     return render(request, 'gentelella/translations/form.html', {
         'title': _('Translations of the list %s') % name, 'kind': 'lov',
-        'rows': rows, 'languages': _language_columns(),
+        'rows': _paged(request, rows), 'languages': _language_columns(),
         'back_url': _back_url(request)})
 
 

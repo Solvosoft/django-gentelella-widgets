@@ -1,0 +1,14 @@
+{% load i18n gtflows %}
+{% if history %}
+<ul class="gt-flow-timeline">
+  {% for entry in history %}
+  <li class="{% if entry.data.error %}gt-flow-failed{% elif entry.source == entry.target %}gt-flow-note{% endif %}">
+    <div>{% if entry.source != entry.target %}<strong>{{ flow|transition_name:entry.transition }}</strong>: {{ flow|state_name:entry.source }} &rarr; {{ flow|state_name:entry.target }}{% if entry.kind != 'transition' %} <span class="badge bg-light text-dark">{{ entry.get_kind_display }}</span>{% endif %}{% else %}<span class="badge bg-light text-dark">{{ entry.get_kind_display }}</span> {{ flow|transition_name:entry.transition }}{% if entry.data.error %} <span class="text-danger">{{ entry.data.error }}</span>{% endif %}{% endif %}</div>
+    {% if entry.comment %}<div>{{ entry.comment }}</div>{% endif %}
+    <small class="text-muted">{{ entry.user|default:_('System') }} &middot; {{ entry.created_at }}</small>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">{% trans 'Nothing has happened yet.' %}</p>
+{% endif %}

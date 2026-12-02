@@ -46,6 +46,11 @@ def navbar_enabled(request):
     return bool(search_setting('NAVBAR'))
 
 
+#: Beyond these no search is read, and the database could not take the number.
+MAX_PAGE = 10000
+MAX_OFFSET = 1000000
+
+
 def _int(value, default, low=None, high=None):
     try:
         value = int(value)
@@ -114,7 +119,7 @@ def search_page(request):
     if source is not None:
         names = requested_sources(request, [source])
         size = int(search_setting('PAGE_SIZE'))
-        page = _int(request.GET.get('page'), 1, low=1)
+        page = _int(request.GET.get('page'), 1, low=1, high=MAX_PAGE)
         groups = search(request, text, sources=names, limit=size,
                         offset=(page - 1) * size) if names else []
         found = searchable_sources(names or [])
@@ -144,7 +149,7 @@ def search_api(request):
     names = [n for n in names.split(',') if n] if names else None
     limit = _int(request.GET.get('limit'), None, low=1,
                  high=int(search_setting('MAX_LIMIT')))
-    offset = _int(request.GET.get('offset'), 0, low=0)
+    offset = _int(request.GET.get('offset'), 0, low=0, high=MAX_OFFSET)
     groups = search(request, text, sources=requested_sources(request, names),
                     limit=limit, offset=offset)
     data = []

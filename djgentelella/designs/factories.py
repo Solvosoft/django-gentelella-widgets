@@ -22,6 +22,7 @@ Every viewset authenticates with the session and checks
 queryset is empty.
 """
 
+import copy
 import dataclasses
 import json
 import re
@@ -209,6 +210,21 @@ def site_rows(queryset, build, request):
     if not site_field:
         return queryset
     return queryset.filter(site_q(request_site(request), field=site_field))
+
+
+def site_errors(obj, site_field, given):
+    """The messages of the constraints of ``obj`` that include ``site_field``
+    and it breaks: a form without the Site skips them. The fields not in
+    ``given`` count with the value ``obj`` has only on an update."""
+    exclude = {field.name for field in obj._meta.concrete_fields
+               if field.name not in given} if obj._state.adding else set()
+    messages = []
+    for check in (obj.validate_unique, obj.validate_constraints):
+        try:
+            check(exclude=exclude)
+        except DjangoValidationError as error:
+            messages.extend(error.messages)
+    return messages
 
 
 def site_rows_by_field(queryset, site_field, request):
@@ -711,16 +727,36 @@ class ManagementMixin:
             raise ValidationError(pipeline.serializer_errors(result))
         self.gtdesign_redirect = result.url
 
+    def check_site_constraints(self, serializer):
+        """400 when the row, with its Site -- not a field of the form --, breaks
+        a constraint of the model that includes the Site."""
+        site_field = self.gtdesign_build.site_field
+        if not site_field:
+            return
+        obj = copy.copy(serializer.instance) if serializer.instance is not None \
+            else self.gtdesign_build.model()
+        given = {site_field}
+        many = {field.name for field in obj._meta.many_to_many}
+        for name, value in serializer.validated_data.items():
+            if name not in many:
+                setattr(obj, name, value)
+                given.add(name)
+        errors = site_errors(obj, site_field, given)
+        if errors:
+            raise ValidationError({'non_field_errors': errors})
+
     def perform_create(self, serializer):
         site_field = self.gtdesign_build.site_field
         if site_field:
             # Not a field of the form: the row belongs to the request's Site.
             serializer.validated_data[site_field] = request_site(self.request)
+            self.check_site_constraints(serializer)
         self.gtdesign_run_pipeline(
             serializer, lambda: super(ManagementMixin, self).perform_create(serializer))
         self._notify('create', serializer.instance)
 
     def perform_update(self, serializer):
+        self.check_site_constraints(serializer)
         self.gtdesign_run_pipeline(
             serializer, lambda: super(ManagementMixin, self).perform_update(serializer))
         self._notify('update', serializer.instance)
@@ -1165,7 +1201,8 @@ class DesignCRUDMixin(CRUDMixin):
             getattr(self, 'display_fields', None) or []
         hidden = self.get_hidden_columns()
         context['gtdesign_columns'] = [
-            (name, capfirst(str(self.model._meta.get_field(name).verbose_name)))
+            (name, (self.column_labels or {}).get(name) or capfirst(str(
+                self.model._meta.get_field(name).verbose_name)))
             for name in names if name not in hidden]
         if getattr(self.request, 'gtdesign_embed', False):
             context['template_father'] = 'gtdesigns/crud/fragment.html'
@@ -1203,6 +1240,14 @@ class DesignCRUDMixin(CRUDMixin):
         build = self.gtdesign_build
         if build.site_field and self.view_type == 'create':
             setattr(form.instance, build.site_field, request_site(self.request))
+        if build.site_field:
+            errors = site_errors(form.instance, build.site_field,
+                                 set(form.fields) | {build.site_field})
+            if errors:
+                if self.view_type == 'create':
+                    self.object = None
+                form.add_error(None, errors)
+                return self.form_invalid(form)
         if not build.pipeline:
             return super().form_valid(form)
         hidden = self.get_hidden_columns() if self.view_type == 'update' else ()
@@ -1245,6 +1290,7 @@ class DesignCRUDView(CRUDView):
             self.add_form = self.update_form = build.form.form_class
         self.column_conditions = dict(build.column_conditions or {})
         self.action_conditions = dict(build.action_conditions or {})
+        self.column_labels = dict(build.column_labels or {})
         self.optimistic_lock = build.optimistic_lock
         self.optimistic_lock_required = build.optimistic_lock_required
         self.mixin = type('BoundDesignCRUDMixin', (DesignCRUDMixin,),
