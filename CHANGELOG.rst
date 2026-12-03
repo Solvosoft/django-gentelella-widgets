@@ -17,6 +17,9 @@ New features
   ``parent_perms`` (a list or by action), ``parent_site_field`` and
   ``has_parent_permission()``; overriding ``get_parent_queryset()`` skips none.
   ``BaseInlineObjectManagement`` has it.
+* ``BaseObjectManagement.row_actions``: what may be done on each row, sent in
+  the list as ``actions`` and checked again when it runs. A ``list`` serializer
+  of one row is wrapped in the DataTables envelope.
 * ``facets_viewset_for(build, target, parent='parent_pk')`` counts the rows of
   an inline table, and ``facets_page_context(..., parent=)``.
 * ``stat_page_context(build, request)`` draws a stat without a page.
@@ -45,6 +48,8 @@ Bugs fixed
   ``auth.change_user`` (``change_group``) or ``can_manage_permissions``.
 * ``BaseViewSetWithLogs`` passes ``get_log_related_objects()`` to the trash,
   and the deletion and its log entry are one transaction.
+* With ``REGISTER_DEFAULT_USER_API = False`` the pages of who manages
+  permissions failed with ``NoReverseMatch``.
 * ``inspect_notification --fields`` failed with a ``NameError``.
 * A slow answer no longer replaces a later one in the cards and in the search
   of an address; the image crop forgets the last image when the picker is

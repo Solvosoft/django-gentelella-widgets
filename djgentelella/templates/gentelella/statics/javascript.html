@@ -112,10 +112,12 @@
 {% if perms.djgentelella.can_manage_permissions %}
 	{% get_urlname_action as urlnameactions %}
 	{% if urlnameactions %}
+		{# Not registered with REGISTER_DEFAULT_USER_API = False. #}
+		{% url 'userbase-list' as select_user_url %}{% url 'groupbase-list' as select_group_url %}
 		<script>
 			var permission_context = {
-				'select_user_url': "{% url 'userbase-list' %}",
-				'select_group_url': "{% url 'groupbase-list' %}",
+				'select_user_url': "{{ select_user_url }}",
+				'select_group_url': "{{ select_group_url }}",
 				'user_placeholder': "{% trans 'Select an User' %}",
 				'group_placeholder': "{% trans 'Select a Group' %}",
 				'get_permissions': "{% url 'permission_view_list' pk=0 %}",

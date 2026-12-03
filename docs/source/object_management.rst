@@ -381,6 +381,35 @@ Any other view gets the same from ``djgentelella.parents.ParentObjectMixin``.
 ``get_save_kwargs(serializer, action)`` is what a create or an update saves
 besides the data sent; a subclass adds to ``super().get_save_kwargs(...)``.
 
+Actions per row
+~~~~~~~~~~~~~~~
+
+.. code:: python
+
+    class OrderManagement(AuthAllPermBaseObjectManagement):
+        row_actions = {
+            'update': lambda request, obj: obj.status == 'draft',
+            'detail': True,
+            'approve': {'condition': {'auth': 'shop.can_approve'},
+                        'perms': ['shop.approve_order']},
+        }
+
+A rule is ``True``, a condition of :doc:`authorization`, a ``callable(request,
+obj)`` (the URL kwargs are in ``request.parser_context['kwargs']``) or a dict with
+``condition`` and ``perms``. Without ``perms`` the ones of the viewset for that
+action count (``detail`` is ``retrieve``), and without any only the condition does.
+The list adds ``actions: {name: bool}`` to each row that has none, and
+``get_object()`` answers 403 when the rule does not hold -- ``partial_update`` and
+``get_values_for_update`` use the one of ``update``. A callable that raises says
+no, and is logged.
+
+* A ``list()`` of your own calls ``add_row_actions(rows, objects)``; an ``@action``
+  that does not read its row with ``get_object()``, ``check_row_action(name, obj)``.
+* A row whose serializer gives its own ``actions`` is left as it is: keep both
+  rules the same.
+* The row is not locked: an action that depends on a state locks it and checks
+  again inside its transaction.
+
 A complete example lives in ``demo/demoapp/object_management/`` and
 ``demo/demoapp/templates/object_management_inline.html``.
 

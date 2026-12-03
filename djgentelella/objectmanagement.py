@@ -1,17 +1,23 @@
+import logging
+
 from django.core.exceptions import ImproperlyConfigured
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.exceptions import MethodNotAllowed
+from rest_framework.exceptions import MethodNotAllowed, PermissionDenied
 from rest_framework import viewsets
 from rest_framework.authentication import TokenAuthentication, SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.response import Response
 
+from djgentelella.authorization import evaluate_condition
 from djgentelella.parents import ParentObjectMixin
 from djgentelella.parsers import SafeParsersMixin
 from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.permission_management import AllPermissionByAction, \
     AnyPermissionByAction
+from djgentelella.serializers import DataTableSerializer
+
+logger = logging.getLogger(__name__)
 
 
 class BaseObjectManagement(SafeParsersMixin, viewsets.ModelViewSet):
@@ -53,7 +59,96 @@ class BaseObjectManagement(SafeParsersMixin, viewsets.ModelViewSet):
         response = {'data': data, 'recordsTotal': base_queryset.count(),
                     'recordsFiltered': queryset.count(),
                     'draw': self.request.GET.get('draw', 1)}
-        return Response(self.get_serializer(response).data)
+        if self._list_is_envelope():
+            result = self.get_serializer(response).data
+        else:
+            response['data'] = self.get_serializer(data, many=True).data
+            result = DataTableSerializer(response).data
+        self.add_row_actions(result['data'], data)
+        return Response(result)
+
+    def _list_is_envelope(self):
+        """Whether the serializer of ``list`` is the envelope of the rows, and
+        not the one of a row."""
+        found = self.get_serializer_class()
+        return not isinstance(found, type) or issubclass(
+            found, DataTableSerializer) or 'data' in getattr(
+                found, '_declared_fields', {})
+
+    # -- actions per row ------------------------------------------------------------
+
+    #: ``{name: rule}``: what may be done on each row. A rule is ``True``, a
+    #: condition of :mod:`djgentelella.authorization`, a ``callable(request,
+    #: obj)``, or ``{'condition': rule, 'perms': [...]}``.
+    row_actions = {}
+
+    #: Actions refused by the rule of another one.
+    ROW_ACTION_ALIASES = {
+        'partial_update': ('update',),
+        'get_values_for_update': ('update',),
+        'retrieve': ('detail',),
+    }
+
+    def _row_action_perms(self, name, rule):
+        if isinstance(rule, dict) and 'perms' in rule:
+            return list(rule['perms'])
+        perms = getattr(self, 'perms', None)
+        if not isinstance(perms, dict):
+            return []
+        found = perms.get(name)
+        if found is None and name == 'detail':
+            found = perms.get('retrieve')
+        return list(found or [])
+
+    def row_action_allowed(self, name, obj):
+        """Whether the rule of ``row_actions[name]`` -- its permissions and its
+        condition -- holds for ``obj``. A callable that raises says no (and is
+        logged)."""
+        rule = self.row_actions[name]
+        perms = self._row_action_perms(name, rule)
+        if perms and not self.request.user.has_perms(perms):
+            return False
+        if isinstance(rule, dict) and ('perms' in rule or 'condition' in rule):
+            rule = rule.get('condition', True)
+        if isinstance(rule, bool):
+            return rule
+        try:
+            if callable(rule):
+                return bool(rule(self.request, obj))
+            return bool(evaluate_condition(rule, self.request, obj))
+        except Exception:
+            logger.exception('The row action %s of %s failed', name,
+                             type(self).__name__)
+            return False
+
+    def get_row_actions(self, obj):
+        """``{name: bool}`` of every one of :attr:`row_actions` for ``obj``."""
+        return {name: self.row_action_allowed(name, obj) for name in self.row_actions}
+
+    def add_row_actions(self, rows, objects):
+        """Set ``actions`` on each of ``rows`` (the data of ``objects``, in the
+        same order): what :meth:`list` does, for a ``list()`` of your own. A row
+        that has ``actions`` already is left as it is."""
+        if not self.row_actions:
+            return
+        for row, obj in zip(rows, objects or ()):
+            if isinstance(row, dict) and 'actions' not in row:
+                row['actions'] = self.get_row_actions(obj)
+
+    def check_row_action(self, name, obj):
+        """403 when ``row_actions`` refuses ``name`` (or the action it is an
+        alias of) on ``obj``. :meth:`get_object` calls it with the running
+        action; an ``@action`` that reads its row some other way has to."""
+        names = (name,) + self.ROW_ACTION_ALIASES.get(name, ())
+        if any(item in self.row_actions and not self.row_action_allowed(item, obj)
+               for item in names):
+            raise PermissionDenied()
+
+    def get_object(self):
+        obj = super().get_object()
+        if self.row_actions:
+            self.check_row_action(getattr(self, 'action', None), obj)
+        return obj
 
     def get_save_kwargs(self, serializer, action):
         """What ``serializer.save()`` gets besides the data sent, in a create

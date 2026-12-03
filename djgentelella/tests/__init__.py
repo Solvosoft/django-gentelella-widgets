@@ -99,3 +99,4 @@ from .FlowsAppearance_Test import *
 from .ReleaseReview080_Test import *
 from .PublicNames_Test import *
 from .SmallApis_Test import *
+from .RowActions_Test import *
