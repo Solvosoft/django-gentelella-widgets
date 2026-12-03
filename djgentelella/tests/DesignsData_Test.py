@@ -15,13 +15,12 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
-from demoapp.models import Product, ProductCategory, ProductTag
+from demoapp.models import Country, Person, Product, ProductCategory, ProductTag
 from djgentelella.async_notification.models import EmailNotification, EmailTemplate
 from djgentelella.designs import engine, exposure, factories, publishing, registry
 from djgentelella.designs.builds import ObjectManagementBuild
 from djgentelella.models import Notification
 from djgentelella.tests.Designs_Test import DesignState, design, node
-from demoapp.models import Country, Person
 
 DEMO_DESIGNS = (Path(__file__).resolve().parents[2] / 'demo' / 'demoapp'
                 / 'gtdesign')

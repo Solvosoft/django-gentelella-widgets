@@ -13,6 +13,7 @@ from django.test import tag
 from django.utils import timezone
 
 from demoapp.models import Calendar, Event
+
 from .base import By, SeleniumTestCase
 
 #: The widget names its container after the form field, not after the widget.

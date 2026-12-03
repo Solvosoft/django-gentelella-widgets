@@ -21,7 +21,9 @@ from demoapp.models import Product, ProductCategory
 from djgentelella import checks as gt_checks
 from djgentelella.async_notification.attachments import _has_model_perm
 from djgentelella.authorization import (
-    ConditionRequest, authorization, evaluate_condition,
+    ConditionRequest,
+    authorization,
+    evaluate_condition,
 )
 from djgentelella.datasources.base import ModelDataSource
 from djgentelella.designs import engine
@@ -34,8 +36,15 @@ from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
 from djgentelella.parents import find_parent
 from djgentelella.permission_management import AllPermissionByAction
 from djgentelella.scoped import (
-    ScopeMiddleware, current_scope, has_object_perm, has_object_perms, object_scope,
-    prefetch_scopes, request_scope, scope_groups, using_scope,
+    ScopeMiddleware,
+    current_scope,
+    has_object_perm,
+    has_object_perms,
+    object_scope,
+    prefetch_scopes,
+    request_scope,
+    scope_groups,
+    using_scope,
 )
 from djgentelella.sites import site_request
 from djgentelella.tests.Designs_Test import design

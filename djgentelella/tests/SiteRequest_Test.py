@@ -1,5 +1,6 @@
 """djgentelella.sites.site_request: a request of another Site."""
 from importlib.util import find_spec
+
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.sites.models import Site

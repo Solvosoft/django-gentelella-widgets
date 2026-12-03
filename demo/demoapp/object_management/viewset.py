@@ -1,16 +1,19 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
-from rest_framework.filters import SearchFilter, OrderingFilter
-from djgentelella.pagination import GTLimitOffsetPagination
+from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from djgentelella.objectmanagement import BaseObjectManagement, \
-    BaseInlineObjectManagement
 from djgentelella.objectexport import ExportMixin
-from . import serializer
+from djgentelella.objectmanagement import (
+    BaseInlineObjectManagement,
+    BaseObjectManagement,
+)
+from djgentelella.pagination import GTLimitOffsetPagination
+
 from ..models import ObjectManagerDemoModel, ObjectManagerDemoNote
+from . import serializer
 
 
 class ObjectManagerDemoModelManagement(ExportMixin, BaseObjectManagement):

@@ -1,7 +1,8 @@
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, UpdateView, ListView
+from django.views.generic import CreateView, ListView, UpdateView
 
 from demoapp import models
+
 from . import forms
 
 

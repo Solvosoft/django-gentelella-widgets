@@ -280,14 +280,22 @@ quote-style = "single"
 # B006/B017/B904/B905/BLE001: mutable defaults, assertRaises(Exception), raise
 # without from, zip without strict and blind excepts. A blind except that is meant
 # says why: `# noqa: BLE001 -- <reason>`.
+# I001: order of the imports.
 # ERA001/T201: commented-out code and print.
 select = ["PLC0415", "Q", "F401", "F811", "F841", "B006", "B017", "B904", "B905",
-          "BLE001", "ERA001", "T201"]
+          "BLE001", "ERA001", "T201", "I001"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/**" = ["T201"]
 # The commented attributes are the template of the subclasses.
 "djgentelella/objectmanagement.py" = ["ERA001"]
+# Star imports: the order decides which of two equal names stays.
+"djgentelella/tests/__init__.py" = ["I001"]
+"demo/demoapp/tests/unittest/__init__.py" = ["I001"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["djgentelella", "demoapp", "demo"]
+combine-as-imports = true
 
 [tool.ruff.lint.flake8-quotes]
 inline-quotes = "single"

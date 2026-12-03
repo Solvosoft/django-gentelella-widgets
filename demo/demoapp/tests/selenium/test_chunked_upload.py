@@ -19,6 +19,7 @@ from django.test import tag
 
 from demoapp.models import ChunkedUploadItem
 from djgentelella.models import ChunkedUpload
+
 from .base import By, SeleniumTestCase
 
 WIDGET = '#id_fileexample'

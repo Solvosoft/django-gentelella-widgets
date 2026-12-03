@@ -13,7 +13,10 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from djgentelella.utils import (
-    escape_setting, get_settings_display, html_settings, set_settings,
+    escape_setting,
+    get_settings_display,
+    html_settings,
+    set_settings,
     setting_allows_html,
 )
 

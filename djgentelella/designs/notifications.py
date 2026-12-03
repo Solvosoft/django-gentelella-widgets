@@ -251,7 +251,9 @@ def render(text, context, autoescape=True):
 
 def send_email(action, recipients, context, user):
     # Optional app: the design only validates when it is installed.
-    from djgentelella.async_notification.models import EmailTemplate  # noqa: PLC0415 -- optional app
+    from djgentelella.async_notification.models import (  # noqa: PLC0415 -- optional app
+        EmailTemplate,
+    )
     from djgentelella.async_notification.sending import (  # noqa: PLC0415 -- optional app
         send_email_from_template,
     )

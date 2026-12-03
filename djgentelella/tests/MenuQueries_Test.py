@@ -16,14 +16,19 @@ from django.urls import reverse
 
 from djgentelella.forms.decorators import decore_form_instance
 from djgentelella.menu import (
-    item_visible, menu_tree, register_menu_widget, visible_items,
+    item_visible,
+    menu_tree,
+    register_menu_widget,
+    visible_items,
 )
 from djgentelella.models import MenuItem, PermissionsCategoryManagement
 from djgentelella.permission_management.forms import PermCategoryManagementForm
 from djgentelella.templatetags.gentelellamenu import PLACEHOLDER_URL_NAMES
 from djgentelella.utils import set_settings
 from djgentelella.views.select2autocomplete import (
-    BaseSelect2View, model_serializer_class)
+    BaseSelect2View,
+    model_serializer_class,
+)
 
 ALL_MENUS = ('{% load gentelellamenu %}{% top_menu %}{% sidebar_menu %}'
              '{% footer_sidebar_menu %}')

@@ -1,18 +1,29 @@
-from django.urls import path, include
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from djgentelella.async_notification.views import (
-    EmailNotificationManagement, EmailTemplateManagement,
-    NewsLetterTemplateManagement, NewsLetterManagement,
+    EmailNotificationManagement,
+    EmailTemplateManagement,
+    NewsLetterManagement,
     NewsLetterTaskManagement,
-    email_notification_view, email_template_view,
-    newsletter_view, newsletter_template_view, newsletter_task_view,
-    email_autocomplete_view, model_fields_view,
-    upload_image_view, upload_video_view,
-    preview_file_view, preview_video_view, reassociate_files_view,
+    NewsLetterTemplateManagement,
+    email_autocomplete_view,
+    email_notification_view,
+    email_template_view,
+    model_fields_view,
+    newsletter_filter_form_view,
+    newsletter_recipients_preview_view,
+    newsletter_task_view,
+    newsletter_template_view,
+    newsletter_view,
+    preview_file_view,
     preview_template_view,
-    newsletter_filter_form_view, newsletter_recipients_preview_view,
-    unsubscribe_view, suppression_webhook,
+    preview_video_view,
+    reassociate_files_view,
+    suppression_webhook,
+    unsubscribe_view,
+    upload_image_view,
+    upload_video_view,
 )
 
 app_name = 'async_notification'

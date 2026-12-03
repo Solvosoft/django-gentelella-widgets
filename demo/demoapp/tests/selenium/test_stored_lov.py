@@ -8,6 +8,7 @@ from djgentelella.designs import engine, factories, publishing
 from djgentelella.models import ListOfValues
 from djgentelella.tests.Designs_Test import design
 from djgentelella.tests.DesignsData_Test import table
+
 from .base import SeleniumTestCase
 
 UPDATE = '#products_update_modal'

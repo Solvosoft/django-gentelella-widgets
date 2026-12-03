@@ -1,7 +1,7 @@
 import json
 
-from .core import TextInput, js_widget_name, update_kwargs
 from ..serializers.calendar import EventSerializer
+from .core import TextInput, js_widget_name, update_kwargs
 
 
 class CalendarInput(TextInput):

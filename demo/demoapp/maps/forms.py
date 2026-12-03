@@ -1,10 +1,9 @@
 from django import forms
 
+from demoapp.models import Place
 from djgentelella.forms.forms import GTForm
 from djgentelella.widgets import core as genwidgets
 from djgentelella.widgets.maps import MapPointInput
-
-from demoapp.models import Place
 
 
 class PlaceForm(GTForm, forms.ModelForm):

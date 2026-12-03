@@ -6,24 +6,28 @@ Follows the DataTable wrapper pattern used throughout djgentelella.
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
-from django_filters import FilterSet, DateTimeFromToRangeFilter, CharFilter
+from django_filters import CharFilter, DateTimeFromToRangeFilter, FilterSet
 from rest_framework import serializers
 
-from djgentelella.fields.drfdatetime import DateTimeRangeTextWidget
-from djgentelella.fields.files import GTBase64FileField
-from djgentelella.serializers import DataTableSerializer, GTDateTimeField
-from djgentelella.serializers.selects import (
-    GTS2SerializerBase, ChoicesGTS2Serializer,
-)
-
 from djgentelella.async_notification.models import (
-    EmailNotification, EmailTemplate,
-    NewsLetterTemplate, NewsLetter, NewsLetterTask,
+    EmailNotification,
+    EmailTemplate,
+    NewsLetter,
+    NewsLetterTask,
+    NewsLetterTemplate,
     validate_recipient_list,
 )
 from djgentelella.async_notification.sending import link_body_attachments
 from djgentelella.async_notification.settings import (
-    ASYNC_NOTIFICATION_BASE_TEMPLATES, ASYNC_NEWS_BASE_MODELS,
+    ASYNC_NEWS_BASE_MODELS,
+    ASYNC_NOTIFICATION_BASE_TEMPLATES,
+)
+from djgentelella.fields.drfdatetime import DateTimeRangeTextWidget
+from djgentelella.fields.files import GTBase64FileField
+from djgentelella.serializers import DataTableSerializer, GTDateTimeField
+from djgentelella.serializers.selects import (
+    ChoicesGTS2Serializer,
+    GTS2SerializerBase,
 )
 
 

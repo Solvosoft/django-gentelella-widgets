@@ -39,8 +39,8 @@ from djgentelella.designs import engine, publishing
 from djgentelella.designs.registry import register
 from djgentelella.flows import Flow, Transition, publish_definition
 from djgentelella.models import GentelellaSettings, MenuItem
-from djgentelella.tests.Designs_Test import DesignState, design, node
 from djgentelella.tests.designs_fixtures.components import EchoComponent
+from djgentelella.tests.Designs_Test import DesignState, design, node
 from djgentelella.utils import set_settings
 
 HOSTS = ['testserver', 'a.test', 'b.test']

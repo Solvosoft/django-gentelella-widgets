@@ -23,7 +23,10 @@ from djgentelella.sites import get_current_site
 from djgentelella.utils import _get_site_settings
 
 from .base import (
-    NAVBAR_SETTING, default_source_names, search_setting, searchable_sources,
+    NAVBAR_SETTING,
+    default_source_names,
+    search_setting,
+    searchable_sources,
 )
 from .engine import clean_text, search
 

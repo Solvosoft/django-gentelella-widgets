@@ -15,8 +15,13 @@ from django.contrib.auth.models import Group, Permission
 from django.utils import timezone
 
 from demoapp.gtflows import EDITORS, FINANCE, PURCHASE_COMMITTEE, SUPPORT
-from demoapp.models import EditorialDocument, ExpenseReport, LeaveRequest, \
-    PurchaseRequest, SupportTicket
+from demoapp.models import (
+    EditorialDocument,
+    ExpenseReport,
+    LeaveRequest,
+    PurchaseRequest,
+    SupportTicket,
+)
 from djgentelella.flows import get_flow, publish_definition
 from djgentelella.flows.models import FlowDefinition, Task
 

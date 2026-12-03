@@ -24,8 +24,8 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ImproperlyConfigured
 from django.utils import timezone
 
-from djgentelella.flows.appearance import clean_classes
 from djgentelella.flows.actions import render, run_actions, users
+from djgentelella.flows.appearance import clean_classes
 from djgentelella.flows.conditions import evaluate
 from djgentelella.flows.models import Task
 from djgentelella.flows.taskforms import BlockedTaskForm, get_task_form

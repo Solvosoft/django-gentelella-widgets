@@ -1,7 +1,10 @@
 from django.test import SimpleTestCase
 
 from djgentelella.async_notification.registry import (
-    register_context, get_context_config, get_all_contexts, clear_registry
+    clear_registry,
+    get_all_contexts,
+    get_context_config,
+    register_context,
 )
 
 

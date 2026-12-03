@@ -1,11 +1,10 @@
 from django.utils import formats
 from django.utils.translation import gettext_lazy as _
-from django_filters import DateFromToRangeFilter, DateTimeFromToRangeFilter
-from django_filters import FilterSet
+from django_filters import DateFromToRangeFilter, DateTimeFromToRangeFilter, FilterSet
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
-from demoapp.models import Person, Country
+from demoapp.models import Country, Person
 from djgentelella.fields.drfdatetime import DateRangeTextWidget, DateTimeRangeTextWidget
 from djgentelella.serializers import GTDateField, GTDateTimeField
 

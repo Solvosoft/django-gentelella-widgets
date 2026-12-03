@@ -18,7 +18,9 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 
 from demoapp.models import Country
 from djgentelella.async_notification.models import (
-    EmailNotification, NewsLetter, NewsLetterTask,
+    EmailNotification,
+    NewsLetter,
+    NewsLetterTask,
 )
 from djgentelella.objectmanagement import BaseInlineObjectManagement
 from djgentelella.serializers.calendar import EventSerializer

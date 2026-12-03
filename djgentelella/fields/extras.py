@@ -11,7 +11,9 @@ from django.utils.choices import flatten_choices
 from django.utils.translation import gettext_lazy as _
 
 from djgentelella.widgets.extras import (
-    QuantityUnitInput, RangePairInput, StarRatingInput,
+    QuantityUnitInput,
+    RangePairInput,
+    StarRatingInput,
 )
 
 logger = logging.getLogger(__name__)

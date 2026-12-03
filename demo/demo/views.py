@@ -5,18 +5,21 @@ from pathlib import Path
 from django import forms
 from django.contrib.auth.decorators import login_required
 from django.contrib.staticfiles import finders
-from django.http import Http404, HttpResponseNotModified, FileResponse
-from django.http import HttpResponse, JsonResponse
+from django.http import (
+    FileResponse,
+    Http404,
+    HttpResponse,
+    HttpResponseNotModified,
+    JsonResponse,
+)
 from django.shortcuts import render
 from django.utils.http import http_date
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.csrf import csrf_exempt
-from django.views.static import directory_index
-from django.views.static import was_modified_since
+from django.views.static import directory_index, was_modified_since
 
 from djgentelella.forms.forms import GTForm
-from djgentelella.widgets import core as genwidgets
-from djgentelella.widgets import numberknobinput as knobwidget
+from djgentelella.widgets import core as genwidgets, numberknobinput as knobwidget
 from djgentelella.widgets.files import FileChunkedUpload
 
 

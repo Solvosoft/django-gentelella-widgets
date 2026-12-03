@@ -1,23 +1,23 @@
 from django.contrib import admin
 
 from .models import (
-    WithCatalog,
-    Catalog,
-    OneCatalog,
-    Country,
-    Person,
-    Foo,
-    Community,
-    Employee,
-    ChunkedUploadItem,
-    Event,
     Calendar,
-    DigitalSignature,
-    SelectImage,
-    Img,
+    Catalog,
+    ChunkedUploadItem,
+    Community,
+    Country,
     Customer,
-    Meetup,
     Department,
+    DigitalSignature,
+    Employee,
+    Event,
+    Foo,
+    Img,
+    Meetup,
+    OneCatalog,
+    Person,
+    SelectImage,
+    WithCatalog,
 )
 
 

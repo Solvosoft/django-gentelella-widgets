@@ -16,7 +16,10 @@ from djgentelella.locking import object_version
 from djgentelella.tests.CrudClassicLock_Test import crud
 from djgentelella.tests.Designs_Test import design
 from djgentelella.tests.DesignsData_Test import (
-    ALL_PRODUCT_PERMS, DataDesignTestCase, product_form, table,
+    ALL_PRODUCT_PERMS,
+    DataDesignTestCase,
+    product_form,
+    table,
 )
 from djgentelella.tests.InteractiveGrid_Test import grid_node
 

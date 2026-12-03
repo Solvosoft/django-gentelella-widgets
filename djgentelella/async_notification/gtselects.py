@@ -1,9 +1,6 @@
+from djgentelella.async_notification.models import NewsLetter, NewsLetterTemplate
 from djgentelella.groute import register_lookups
 from djgentelella.views.select2autocomplete import BaseSelect2View
-
-from djgentelella.async_notification.models import (
-    NewsLetterTemplate, NewsLetter
-)
 
 
 @register_lookups(prefix='newslettertemplate',

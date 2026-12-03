@@ -4,10 +4,12 @@ import uuid
 
 from django.conf import settings
 from django.contrib.auth.models import Permission
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.core.cache import DEFAULT_CACHE_ALIAS, cache, caches
+from django.core.cache.backends.db import DatabaseCache
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.core.cache.backends.db import DatabaseCache
 from django.db import DatabaseError, models, router, transaction
 from django.db.models import Value
 from django.db.models.functions import Coalesce
@@ -17,16 +19,15 @@ from django.utils.translation import gettext_lazy as _
 from tree_queries.models import TreeNode
 from tree_queries.query import TreeQuerySet
 
-from djgentelella.chunked_upload.models import AbstractChunkedUpload
-from django.contrib.contenttypes.models import ContentType
-from django.contrib.contenttypes.fields import GenericForeignKey
-from .models_manager import ObjectManager, AllObjectsManager, DeletedObjectsManager
-from djgentelella.settings import USER_MODEL_BASE
-from djgentelella.menu import is_menu_widget
-from djgentelella.sites import site_pk
 from djgentelella import translations
+from djgentelella.chunked_upload.models import AbstractChunkedUpload
+from djgentelella.menu import is_menu_widget
+from djgentelella.settings import USER_MODEL_BASE
+from djgentelella.sites import site_pk
 from djgentelella.theme import values as theme_values
 from djgentelella.wizard.conf import expired_before
+
+from .models_manager import AllObjectsManager, DeletedObjectsManager, ObjectManager
 
 logger = logging.getLogger(__name__)
 

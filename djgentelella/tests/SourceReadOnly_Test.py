@@ -13,9 +13,9 @@ from unittest import mock
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
+from django.db import connection
 from django.db.models import QuerySet
 from django.http import StreamingHttpResponse
-from django.db import connection
 from django.test import RequestFactory, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -23,12 +23,17 @@ from django.utils import translation
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from demoapp import models as demo
-from djgentelella.datasources import base as ds_base
-from djgentelella.datasources import export as ds_export
-from djgentelella.datasources import query
+from djgentelella.datasources import base as ds_base, export as ds_export, query
 from djgentelella.datasources.base import (
-    Column, DataSource, DataSourceUnavailable, FunctionDataSource, ModelDataSource,
-    api_error, project_model_of, register_datasource, takes_params,
+    Column,
+    DataSource,
+    DataSourceUnavailable,
+    FunctionDataSource,
+    ModelDataSource,
+    api_error,
+    project_model_of,
+    register_datasource,
+    takes_params,
     unregister_datasource,
 )
 from djgentelella.designs import engine, publishing, registry
@@ -36,8 +41,8 @@ from djgentelella.designs.builds import ObjectManagementBuild
 from djgentelella.designs.exposure import expose
 from djgentelella.designs.forms import default_form
 from djgentelella.designs.regions import calendar_locale
-from djgentelella.tests.DesignsPages_Test import grant
 from djgentelella.tests.Designs_Test import DesignState, design, node
+from djgentelella.tests.DesignsPages_Test import grant
 
 FAST_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
 REMOTE = 'tests.w23.remote'

@@ -8,6 +8,7 @@ from rest_framework.exceptions import ValidationError
 
 from demoapp.models import A, Community, Country, ObjectManagerDemoModel
 from demoapp.object_management.viewset import ObjectManagerDemoModelManagement
+
 from .base import By, SeleniumTestCase
 from .test_object_management import make_demo_object
 

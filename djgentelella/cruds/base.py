@@ -14,24 +14,29 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.db import router, transaction
 from django.db.models.query_utils import Q
-from django.http.response import HttpResponseRedirect, HttpResponseForbidden
+from django.http.response import HttpResponseForbidden, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.template.loader import render_to_string
 from django.urls import re_path
-from django.urls.base import reverse_lazy, reverse
+from django.urls.base import reverse, reverse_lazy
 from django.urls.exceptions import NoReverseMatch
 from django.utils.translation import gettext_lazy as _
 from django.views import View
-from django.views.generic import (ListView, CreateView, DeleteView,
-                                  UpdateView, DetailView)
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    ListView,
+    UpdateView,
+)
 
 from djgentelella.authorization import evaluate_condition
 from djgentelella.designs.conditions import without_hidden
 from djgentelella.locking import lock_form_class
 
+from ..forms.decorators import decore_form_instance
 from . import utils
 from .filter import get_filters
-from ..forms.decorators import decore_form_instance
 
 
 class CRUDMixin(object):

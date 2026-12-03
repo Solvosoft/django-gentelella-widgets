@@ -9,6 +9,7 @@ from django.test import tag
 from demoapp.models import Product, ProductCategory
 from djgentelella.designs import engine, factories, publishing
 from djgentelella.designs.grid import GridMixin
+
 from .base import SeleniumTestCase
 from .test_interactive_grid import DEMO_DESIGNS, TABLE
 

@@ -7,11 +7,18 @@ from django.test import SimpleTestCase, TestCase
 from demoapp.models import ObjectManagerDemoModel, Place, UUIDThing
 from djgentelella.fields.tree import GentelellaTreeNodeChoiceField
 from djgentelella.forms.forms import GTForm
-from djgentelella.forms.widgetmap import FIELD_KINDS, WIDGETS, WIDGETS_BY_KIND, \
-    default_widget, field_kind, gt_formfield_callback, usable_widgets, widget_class
+from djgentelella.forms.widgetmap import (
+    FIELD_KINDS,
+    WIDGETS,
+    WIDGETS_BY_KIND,
+    default_widget,
+    field_kind,
+    gt_formfield_callback,
+    usable_widgets,
+    widget_class,
+)
 from djgentelella.models import MenuItem
-from djgentelella.widgets import core as genwidgets
-from djgentelella.widgets import maps, trees
+from djgentelella.widgets import core as genwidgets, maps, trees
 
 
 def model_field(model, name):

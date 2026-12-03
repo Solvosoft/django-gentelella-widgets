@@ -7,11 +7,15 @@ the range pair have one that validates on the server what the widget draws
 in the browser (:mod:`djgentelella.fields.extras`).
 """
 
-from django.forms import CheckboxInput as DJCheckboxInput, \
-    MultiWidget, NumberInput as DJNumberInput
+from django.forms import (
+    CheckboxInput as DJCheckboxInput,
+    MultiWidget,
+    NumberInput as DJNumberInput,
+)
 from django.utils.translation import gettext_lazy as _
 
 from djgentelella.assets import versioned_static
+
 from .core import NumberInput, Select, TextInput, js_widget_name, update_kwargs
 
 

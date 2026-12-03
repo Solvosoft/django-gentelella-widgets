@@ -8,8 +8,8 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import translation
 from django.utils.functional import Promise
 
-from demoapp.models import Country
 import djgentelella.flows as flows
+from demoapp.models import Country
 from djgentelella.designs.jsonschema import Error
 from djgentelella.flows import callables, registry, taskforms, variables
 from djgentelella.flows.base import Flow, Transition, register_flow

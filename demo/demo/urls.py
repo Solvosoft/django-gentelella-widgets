@@ -16,12 +16,13 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path, include, re_path
+from django.urls import include, path, re_path
 
 from demoapp.urls import urlpatterns as demourls
 from djgentelella.urls import urlpatterns as djgentelellaurls
+
 from .dashboad import show_top_counts
-from .views import home, logeado, add_view_select, serve_static
+from .views import add_view_select, home, logeado, serve_static
 
 urlpatterns = djgentelellaurls + [
     path('admin/', admin.site.urls),

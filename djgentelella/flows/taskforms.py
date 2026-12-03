@@ -34,7 +34,10 @@ from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
 
 from djgentelella.flows.callables import (
-    CallableNotAllowed, DocumentError, _refuse, is_allowed,
+    CallableNotAllowed,
+    DocumentError,
+    _refuse,
+    is_allowed,
 )
 
 _registry = {}

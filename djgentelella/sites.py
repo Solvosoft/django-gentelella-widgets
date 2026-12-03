@@ -23,6 +23,7 @@ which puts that Site in ``request.site`` (step 1).
 import re
 
 from django.apps import apps
+
 # requests.py imports nothing and works without sites installed.
 from django.contrib.sites.requests import RequestSite
 from django.core.exceptions import DisallowedHost
@@ -174,7 +175,9 @@ def site_request(site, user=None):
     if user is None:
         # auth.models needs the app registry; this module is imported before
         # it is ready (djgentelella.authorization imports it).
-        from django.contrib.auth.models import AnonymousUser  # noqa: PLC0415 -- app registry
+        from django.contrib.auth.models import (  # noqa: PLC0415 -- app registry
+            AnonymousUser,
+        )
 
         user = AnonymousUser()
     request = HttpRequest()

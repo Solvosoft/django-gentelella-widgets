@@ -34,13 +34,13 @@ the menu import and call any class of the project.
 import inspect
 import logging
 import threading
-from importlib import import_module
 from collections import defaultdict
 from collections.abc import Mapping
+from importlib import import_module
 
 from django.apps import apps
-from django.contrib.sites.requests import RequestSite
 from django.conf import settings
+from django.contrib.sites.requests import RequestSite
 from django.core.validators import slug_re
 from django.db import router, transaction
 from django.db.models import Prefetch, Q
@@ -49,12 +49,16 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
 
+from djgentelella import translations
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.autodiscover import autodiscover_once
-from djgentelella import translations
 from djgentelella.designs.jsonschema import Error
 from djgentelella.sites import (
-    get_current_site, lock_scope, resolve_site, site_pk, site_q,
+    get_current_site,
+    lock_scope,
+    resolve_site,
+    site_pk,
+    site_q,
 )
 
 __all__ = ['MAX_MENU_DEPTH', 'MENU_FIELDS', 'MENU_WIDGETS_MODULE', 'PAGE_PREFIX',

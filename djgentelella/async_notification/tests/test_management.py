@@ -4,11 +4,13 @@ from django.core import mail
 from django.core.management import call_command
 from django.utils import timezone
 
-from djgentelella.async_notification.tests import AsyncNotificationTestBase
 from djgentelella.async_notification.models import (
-    EmailNotification, NewsLetter, NewsLetterTask
+    EmailNotification,
+    NewsLetter,
+    NewsLetterTask,
 )
 from djgentelella.async_notification.sending import do_send_notification
+from djgentelella.async_notification.tests import AsyncNotificationTestBase
 
 
 class ProcessNotificationsCommandTest(AsyncNotificationTestBase):

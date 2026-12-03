@@ -23,17 +23,26 @@ from demoapp.models import Product
 from djgentelella.async_notification.models import EmailTemplate
 from djgentelella.authorization import authorization
 from djgentelella.datasources.base import (
-    Column, FunctionDataSource, ModelDataSource, register_datasource,
+    Column,
+    FunctionDataSource,
+    ModelDataSource,
+    register_datasource,
     unregister_datasource,
 )
 from djgentelella.designs import engine, exposure, factories, grid
 from djgentelella.flows.base import watch_deletes
 from djgentelella.locking import (
-    OptimisticLockMixin, add_version_to_rows, object_version,
+    OptimisticLockMixin,
+    add_version_to_rows,
+    object_version,
 )
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import (
-    ALL_PRODUCT_PERMS, DataDesignTestCase, load, product_form, table,
+    ALL_PRODUCT_PERMS,
+    DataDesignTestCase,
+    load,
+    product_form,
+    table,
 )
 from djgentelella.tests.DesignsHooks_Test import gtconfig
 from djgentelella.tests.Translations_Test import compile_catalogs

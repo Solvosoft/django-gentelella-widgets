@@ -2,8 +2,7 @@ from django import forms
 from django.urls import reverse_lazy
 
 from djgentelella.forms.forms import GTForm
-from djgentelella.widgets import core as genwidgets
-from djgentelella.widgets import tinymce as tinymce_widget
+from djgentelella.widgets import core as genwidgets, tinymce as tinymce_widget
 
 URL = reverse_lazy('voice-transcribe')
 

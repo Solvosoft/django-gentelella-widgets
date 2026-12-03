@@ -23,17 +23,28 @@ from django.views import View
 
 from demoapp.models import Department, NewHire, Product
 from djgentelella.datasources.base import (
-    ROW_KEY_MAX_LENGTH, Column, FunctionDataSource, ModelDataSource, restricted,
+    ROW_KEY_MAX_LENGTH,
+    Column,
+    FunctionDataSource,
+    ModelDataSource,
+    restricted,
 )
 from djgentelella.designs import engine, pipeline
 from djgentelella.designs.data_components import links_to_itself, master_detail_of
+from djgentelella.designs.factories import __all__ as public, site_rows_by_field
 from djgentelella.designs.models import Page
+from djgentelella.designs.openapi import openapi_parameters
+from djgentelella.designs.regions import CardsViewSet
 from djgentelella.feedback.conf import can_answer_feedback, is_feedback_reviewer
+from djgentelella.flows import Flow, Transition
 from djgentelella.forms import widgetmap
 from djgentelella.menu import get_menu_widget
 from djgentelella.menu_widgets.user import (
-    UserMenu, register_user_menu_entry, registered_user_menu_entries,
-    unregister_user_menu_entry, user_menu_entries,
+    UserMenu,
+    register_user_menu_entry,
+    registered_user_menu_entries,
+    unregister_user_menu_entry,
+    user_menu_entries,
 )
 from djgentelella.models import Feedback, MenuItem, SiteTheme
 from djgentelella.public import is_public_view, public_view
@@ -44,14 +55,9 @@ from djgentelella.tests.ThemeDiagramFeedback_Test import FAST_HASHERS, make_user
 from djgentelella.theme import values
 from djgentelella.theme.forms import SiteThemeForm
 from djgentelella.widgets.core import Textarea, WidgetAction
-from djgentelella.designs.openapi import openapi_parameters
-from djgentelella.designs.regions import CardsViewSet
-from djgentelella.flows import Flow, Transition
-from djgentelella.designs.factories import site_rows_by_field
-from djgentelella.designs.factories import __all__ as public
-
 
 # -- D20 1: reviewers of the feedback per Site -----------------------------------------
+
 
 def site_reviewers(request, user):
     """The reviewers of a.example: the users whose name starts with ``a-``."""

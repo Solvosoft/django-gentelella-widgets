@@ -57,27 +57,34 @@ from django.template.loader import render_to_string
 from django.urls import NoReverseMatch, reverse
 from django.utils.http import urlencode
 from django.utils.safestring import mark_safe
-from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext as _, gettext_lazy
 from rest_framework import viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.renderers import JSONRenderer
 
-from djgentelella.parsers import SafeParsersMixin
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.designs import pipeline
 from djgentelella.designs.builds import DataBuild
 from djgentelella.designs.components import Endpoint, RuntimeComponent
 from djgentelella.designs.data_components import (
-    PERMISSION_LIST, allowed_fields, can, check_permissions, columns_of,
-    data_build, endpoint_url, no_permission, plural, resolve_site_field,
+    PERMISSION_LIST,
+    allowed_fields,
+    can,
+    check_permissions,
+    columns_of,
+    data_build,
+    endpoint_url,
+    no_permission,
+    plural,
+    resolve_site_field,
 )
-from djgentelella.designs.factories import valid_pk
 from djgentelella.designs.exposure import limit_form_choices, site_field_of
+from djgentelella.designs.factories import valid_pk
 from djgentelella.designs.forms import RENDERS, build_form, is_form_field, no_field
 from djgentelella.designs.models import normalize_path
-from djgentelella.forms.dynamic_server import RULES_SCHEMA
 from djgentelella.forms import widgetmap
+from djgentelella.forms.dynamic_server import RULES_SCHEMA
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.permission_management import all_permission
 from djgentelella.scoped import global_row_denied, has_global_perm
 from djgentelella.sites import get_current_site, site_pk, site_q

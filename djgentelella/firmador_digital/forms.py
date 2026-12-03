@@ -10,10 +10,10 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 
 from djgentelella.firmador_digital.models import (
+    FONT_ALIGNMENT,
+    FORMATS_DATE,
     UserSignatureConfig,
     get_signature_default,
-    FORMATS_DATE,
-    FONT_ALIGNMENT,
 )
 from djgentelella.firmador_digital.signvalue_utils import ValueDSParser
 from djgentelella.forms.forms import GTForm

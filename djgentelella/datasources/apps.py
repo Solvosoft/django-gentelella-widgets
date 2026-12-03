@@ -10,5 +10,7 @@ class DataSourcesConfig(AppConfig):
     def ready(self):
         # Deferred on purpose: a gtdatasources.py names its models, and ready()
         # is the first moment the app registry can hand them over.
-        from djgentelella.datasources.base import autodiscover  # noqa: PLC0415 -- app registry
+        from djgentelella.datasources.base import (  # noqa: PLC0415 -- app registry
+            autodiscover,
+        )
         autodiscover()

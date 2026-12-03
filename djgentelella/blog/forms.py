@@ -4,6 +4,7 @@ from rest_framework.reverse import reverse_lazy
 from djgentelella.forms.forms import GTForm, UserBoundWidgetsMixin
 from djgentelella.widgets import core as genwidgets
 from djgentelella.widgets.tinymce import EditorTinymce
+
 from . import models
 
 

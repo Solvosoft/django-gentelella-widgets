@@ -40,8 +40,10 @@ from tree_queries.models import TreeNode
 
 from djgentelella.designs.jsonschema import Error, validate
 from djgentelella.fields.maps import GTPointField
-from djgentelella.fields.tree import GentelellaTreeNodeChoiceField, \
-    GentelellaTreeNodeMultipleChoiceField
+from djgentelella.fields.tree import (
+    GentelellaTreeNodeChoiceField,
+    GentelellaTreeNodeMultipleChoiceField,
+)
 from djgentelella.forms.querysets import permission_queryset
 
 #: ``(model field class, kind)``, matched in order with ``isinstance``, so a

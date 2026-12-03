@@ -12,7 +12,9 @@ from django.urls import reverse
 from demoapp.models import Country, SupportTicket
 from djgentelella.flows import Flow, State, Transition, get_flow
 from djgentelella.flows.appearance import (
-    DIAGRAM_DEFAULTS, diagram_options, template_names,
+    DIAGRAM_DEFAULTS,
+    diagram_options,
+    template_names,
 )
 from djgentelella.flows.definitions import build_flow
 from djgentelella.flows.diagram import render_svg

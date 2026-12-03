@@ -2,18 +2,19 @@ import base64
 import logging
 from io import BytesIO
 
-from PIL import Image
-from PIL.Image import Resampling
 from channels.generic.websocket import JsonWebsocketConsumer
 from django.contrib.staticfiles import finders
 from django.utils.translation import gettext_lazy as _
+from PIL import Image
+from PIL.Image import Resampling
 
 from djgentelella.firmador_digital.access import SIGN, VIEW
 from djgentelella.firmador_digital.utils import RemoteSignerClient
 from djgentelella.serializers.firmador_digital import (
-    WSRequest,
+    CompleteSignatureSerializer,
     InitialSignatureSerializer,
-    CompleteSignatureSerializer, ValidateDocumentSerializer,
+    ValidateDocumentSerializer,
+    WSRequest,
 )
 
 logger = logging.getLogger('djgentelella')

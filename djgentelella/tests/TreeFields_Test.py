@@ -5,8 +5,10 @@ from django.test import TestCase
 from django.utils.html import escape
 
 import djgentelella
-from djgentelella.fields.tree import GentelellaTreeNodeChoiceField, \
-    GentelellaTreeNodeMultipleChoiceField
+from djgentelella.fields.tree import (
+    GentelellaTreeNodeChoiceField,
+    GentelellaTreeNodeMultipleChoiceField,
+)
 from djgentelella.models import MenuItem
 from djgentelella.widgets import trees
 

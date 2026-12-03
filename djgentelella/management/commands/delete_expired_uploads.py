@@ -1,9 +1,9 @@
 from django.core.management.base import BaseCommand
 
-from djgentelella.chunked_upload.constants import UPLOADING, COMPLETE
+from djgentelella.chunked_upload.constants import COMPLETE, UPLOADING
 from djgentelella.chunked_upload.utils import (
-    get_expired_uploads,
     delete_expired_uploads,
+    get_expired_uploads,
 )
 
 

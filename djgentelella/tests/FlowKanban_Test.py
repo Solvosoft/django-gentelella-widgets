@@ -21,8 +21,8 @@ from djgentelella.flows.base import Flow, Transition, flow_for_instance, registe
 from djgentelella.flows.exceptions import TransitionBlocked
 from djgentelella.flows.models import FlowInstance, FlowTransitionLog
 from djgentelella.models import MenuItem
-from djgentelella.tests.DesignsPages_Test import DesignClient, grant
 from djgentelella.tests.Designs_Test import design, node
+from djgentelella.tests.DesignsPages_Test import DesignClient, grant
 
 #: Each test signs users in: a fast hasher keeps it from spending seconds
 #: per test hashing their passwords (PBKDF2).

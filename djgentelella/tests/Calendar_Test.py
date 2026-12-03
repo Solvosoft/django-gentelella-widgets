@@ -1,8 +1,8 @@
-from datetime import timedelta, datetime
+from datetime import datetime, timedelta
 
 from django import forms
 from django.forms import formset_factory
-from django.template import Template, Context
+from django.template import Context, Template
 from django.test import TestCase, override_settings
 from rest_framework import serializers
 

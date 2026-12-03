@@ -4,9 +4,7 @@ Synchronous backend — sends emails directly in the current process.
 
 from djgentelella.async_notification.backends.base import NotificationBackend
 from djgentelella.async_notification.models import NewsLetterTask
-from djgentelella.async_notification.sending import (
-    do_send_notification
-)
+from djgentelella.async_notification.sending import do_send_notification
 
 
 class SyncBackend(NotificationBackend):

@@ -1,5 +1,4 @@
-from djgentelella.menu import get_menu_widget as menu_widget_class
-from djgentelella.menu import item_url
+from djgentelella.menu import get_menu_widget as menu_widget_class, item_url
 
 
 def get_title(item):

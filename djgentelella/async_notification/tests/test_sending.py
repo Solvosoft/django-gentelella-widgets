@@ -1,23 +1,31 @@
 import base64
 from unittest.mock import patch
 
+from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.mail import EmailMessage
-from django.contrib.auth.models import Group
 from django.utils import timezone
 
-from djgentelella.async_notification.tests import AsyncNotificationTestBase
-from djgentelella.async_notification.models import (
-    AttachedFile, EmailNotification, EmailTemplate, NewsLetter, NewsLetterTask
-)
 from djgentelella.async_notification import settings as ansettings
+from djgentelella.async_notification.models import (
+    AttachedFile,
+    EmailNotification,
+    EmailTemplate,
+    NewsLetter,
+    NewsLetterTask,
+)
 from djgentelella.async_notification.sending import (
-    resolve_all_recipients, chunk_list, do_send_notification,
-    do_send_newsletter, build_email_message, rewrite_inline_images,
+    build_email_message,
+    chunk_list,
+    do_send_newsletter,
+    do_send_notification,
+    resolve_all_recipients,
+    rewrite_inline_images,
     send_email_from_template,
 )
+from djgentelella.async_notification.tests import AsyncNotificationTestBase
 
 # 1x1 transparent PNG
 PNG_BYTES = base64.b64decode(

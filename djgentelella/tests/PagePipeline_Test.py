@@ -8,8 +8,8 @@ import logging
 from decimal import Decimal
 from unittest import mock
 
-from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.contrib.sites.models import Site
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.test import RequestFactory, override_settings
 from django.urls import reverse
 
@@ -17,7 +17,11 @@ from demoapp.models import ShopItem, ShopOrder
 from djgentelella.authorization import authorization
 from djgentelella.designs import engine, factories, pipeline, publishing
 from djgentelella.designs.pipeline import (
-    PipelineContext, PipelineError, process, register_process, run_pipeline,
+    PipelineContext,
+    PipelineError,
+    process,
+    register_process,
+    run_pipeline,
     unregister_process,
 )
 from djgentelella.tests.Designs_Test import design, node

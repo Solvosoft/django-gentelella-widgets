@@ -21,8 +21,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.core import signing
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.utils.module_loading import import_string
-from djgentelella.jsonutils import loads as json_loads
 
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.scoped import has_object_perm
 
 logger = logging.getLogger('djgentelella')

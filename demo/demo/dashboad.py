@@ -1,7 +1,11 @@
 from django.shortcuts import render
 
-from djgentelella.elements import StatsCountList
-from djgentelella.elements import StatsElement, BoxStatsCountList, BoxTileElement
+from djgentelella.elements import (
+    BoxStatsCountList,
+    BoxTileElement,
+    StatsCountList,
+    StatsElement,
+)
 
 
 class MemberStats(StatsElement):

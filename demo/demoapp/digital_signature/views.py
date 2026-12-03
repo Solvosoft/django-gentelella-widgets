@@ -14,11 +14,12 @@ from django.forms import modelformset_factory
 from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
-from django.views.generic import CreateView, UpdateView, ListView
+from django.views.generic import CreateView, ListView, UpdateView
 
 from djgentelella.forms.forms import GTBaseModelFormSet
-from . import forms
+
 from .. import models
+from . import forms
 
 
 @method_decorator(login_required, name='dispatch')

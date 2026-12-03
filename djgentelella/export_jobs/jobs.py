@@ -11,14 +11,13 @@ from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files import File
-from django.http import Http404, HttpResponseRedirect, JsonResponse, QueryDict
 from django.db import transaction
 from django.db.models import Q
+from django.http import Http404, HttpResponseRedirect, JsonResponse, QueryDict
 from django.urls import Resolver404, get_script_prefix, resolve, reverse
 from django.utils import timezone, translation
 from django.utils.module_loading import import_string
-from django.utils.translation import gettext as _
-from django.utils.translation import gettext_noop
+from django.utils.translation import gettext as _, gettext_noop
 
 from djgentelella.datasources.base import get_datasource
 from djgentelella.datasources.computed import ComputedDataSource
@@ -103,7 +102,9 @@ def enqueue(pk):
         return
     try:
         # Optional dependency: the `celery` extra.
-        from djgentelella.export_jobs.tasks import run_export_job  # noqa: PLC0415 -- optional dependency
+        from djgentelella.export_jobs.tasks import (  # noqa: PLC0415 -- optional dependency
+            run_export_job,
+        )
         run_export_job.delay(pk)
     except Exception:
         # The queue is down: it stays waiting for the command.

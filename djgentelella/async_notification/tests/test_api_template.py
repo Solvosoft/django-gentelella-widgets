@@ -1,8 +1,8 @@
 from django.contrib.auth.models import Permission
 from django.urls import reverse
 
-from djgentelella.async_notification.tests import AsyncNotificationAPITestBase
 from djgentelella.async_notification.models import EmailTemplate
+from djgentelella.async_notification.tests import AsyncNotificationAPITestBase
 
 
 class EmailTemplateAPITest(AsyncNotificationAPITestBase):

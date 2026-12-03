@@ -1,10 +1,9 @@
 from django import forms
 
+from demoapp.models import PeopleGroup
 from djgentelella.forms.forms import GTForm
 from djgentelella.widgets import core as genwidgets
 from djgentelella.widgets.selectmultiple import FilteredSelectMultiple
-
-from demoapp.models import PeopleGroup
 
 
 class PeopleGroupFilteredForm(GTForm, forms.ModelForm):

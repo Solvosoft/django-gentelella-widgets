@@ -2,10 +2,11 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
-from djgentelella.async_notification.tests import AsyncNotificationTestBase
 from djgentelella.async_notification.models import (
-    AttachedFile, EmailNotification,
+    AttachedFile,
+    EmailNotification,
 )
+from djgentelella.async_notification.tests import AsyncNotificationTestBase
 
 
 class HTMLViewsTest(AsyncNotificationTestBase):

@@ -1,14 +1,15 @@
 from django.db.models import Q
 from django_filters import (
     CharFilter,
-    FilterSet,
     DateTimeFromToRangeFilter,
+    FilterSet,
 )
+
 from djgentelella.async_notification.models import (
-    NewsLetter,
-    NewsLetterTemplate,
     EmailTemplate,
+    NewsLetter,
     NewsLetterTask,
+    NewsLetterTemplate,
 )
 from djgentelella.fields.drfdatetime import DateTimeRangeTextWidget
 

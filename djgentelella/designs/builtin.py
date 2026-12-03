@@ -9,16 +9,14 @@ components with data (tables, charts, stats) are in their own modules.
 from dataclasses import dataclass, field
 
 from django.template import Context, Template, TemplateSyntaxError
-from django.utils.html import format_html
-from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
-from django.utils.safestring import mark_safe
-
 from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.safestring import mark_safe
+from django.utils.translation import gettext as _, gettext_lazy
 
 from djgentelella.designs import pipeline, refresh
-from djgentelella.designs.format import walk
 from djgentelella.designs.components import NodeBuild, RuntimeComponent
+from djgentelella.designs.format import walk
 from djgentelella.designs.sanitize import clean_html
 
 __all__ = ['BUILTIN_COMPONENTS', 'ColComponent', 'HeadingComponent', 'HtmlBuild',

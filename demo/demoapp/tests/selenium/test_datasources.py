@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, urlparse
 from django.test import tag
 
 from demoapp.models import Country, Person
+
 from .base import By, SeleniumTestCase
 
 TABLE = '#datasourcetable'

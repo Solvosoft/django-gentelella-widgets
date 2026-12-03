@@ -3,11 +3,11 @@ import time
 from datetime import timedelta
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.serializers.json import DjangoJSONEncoder
 from django.templatetags.static import static
 from django.utils.module_loading import import_string
 from django.utils.translation import gettext_lazy as _
-from django.contrib.auth import get_user_model
 
 NOTIFICATION_DEFAULT_SUBJECT = getattr(settings, 'NOTIFICATION_DEFAULT_SUBJECT',
                                        _('You have a new notification'))

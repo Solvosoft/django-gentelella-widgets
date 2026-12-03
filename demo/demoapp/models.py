@@ -1,18 +1,18 @@
 import uuid
 
+from django.contrib.auth import get_user_model
+from django.contrib.contenttypes.fields import GenericRelation
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from django.contrib.auth import get_user_model
-from django.contrib.contenttypes.fields import GenericRelation
 
+from djgentelella.alerts.models import AbstractAlertEvent, AbstractAlertRule
 from djgentelella.fields.catalog import (
     GTForeignKey,
     GTManyToManyField,
     GTOneToOneField,
 )
-from djgentelella.alerts.models import AbstractAlertEvent, AbstractAlertRule
 from djgentelella.fields.maps import GTPointField
 from djgentelella.models import DeletedWithTrash
 

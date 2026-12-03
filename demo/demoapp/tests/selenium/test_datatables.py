@@ -10,6 +10,7 @@ DataTables upgrade renames a class or drops an API.
 from django.test import tag
 
 from demoapp.models import Country, Person
+
 from .base import By, SeleniumTestCase
 
 TABLE = '#datatableelement'

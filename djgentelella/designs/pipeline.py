@@ -63,20 +63,24 @@ from dataclasses import dataclass, field
 
 from django import forms
 from django.apps import apps
-from django.core.exceptions import FieldDoesNotExist, ImproperlyConfigured
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import (
+    FieldDoesNotExist,
+    ImproperlyConfigured,
+    PermissionDenied,
+    ValidationError,
+)
 from django.db import router, transaction
 from django.http import HttpResponseRedirect
 from django.urls import NoReverseMatch, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
+from rest_framework.exceptions import ValidationError as APIValidationError
 
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.designs.jsonschema import validate
 from djgentelella.designs.models import Page, normalize_path
 from djgentelella.locking import VERSION_FIELD, version_field
 from djgentelella.sites import get_current_site
-from rest_framework.exceptions import ValidationError as APIValidationError
 
 __all__ = [
     'BEFORE_RENDER', 'BranchBuild', 'KINDS', 'ON_SUBMIT', 'PAGE_PIPELINE_SCHEMA',
@@ -826,7 +830,8 @@ def build_pipeline(stage, *, model=None, event=ON_SUBMIT, form_fields=None,
                                              for error in errors))
     # The components module imports this one.
     from djgentelella.designs.components import (  # noqa: PLC0415 -- circular
-        ResolveContext, default_context_class,
+        ResolveContext,
+        default_context_class,
     )
     context = context or default_context_class()
     if not isinstance(context, type) or not issubclass(context, ResolveContext):

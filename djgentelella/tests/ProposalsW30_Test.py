@@ -12,34 +12,44 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.sites.models import Site
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
+from django.http import HttpResponse, JsonResponse
 from django.test import RequestFactory, TestCase, override_settings
 from django.urls import include, path, reverse
-from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.generic import CreateView, View
 from rest_framework import serializers, viewsets
-from rest_framework.test import APIRequestFactory, force_authenticate
 from rest_framework.exceptions import ValidationError as APIValidationError
+from rest_framework.test import APIRequestFactory, force_authenticate
 
 from demoapp.models import Department, NewHire, PurchaseRequest, SupportTicket
 from demoapp.wizard.forms import JobForm, PersonalForm
 from djgentelella import geocoding, menu
 from djgentelella.authorization import authorization
 from djgentelella.datasources.base import ModelDataSource
-from djgentelella.designs import engine, factories, publishing, registry
+from djgentelella.designs import (
+    engine,
+    factories,
+    pipeline as pipelines,
+    publishing,
+    registry,
+)
+from djgentelella.designs.components import ResolveContext
 from djgentelella.designs.data_components import facets_page_context
 from djgentelella.designs.exposure import expose
-from djgentelella.designs import pipeline as pipelines
-from djgentelella.designs.components import ResolveContext
 from djgentelella.designs.pipeline import (
-    BranchBuild, PipelineBuild, PipelineFormMixin, PipelinePageMixin,
-    PipelineViewSetMixin, build_pipeline, process, step_build,
+    BranchBuild,
+    PipelineBuild,
+    PipelineFormMixin,
+    PipelinePageMixin,
+    PipelineViewSetMixin,
+    build_pipeline,
+    process,
+    step_build,
 )
 from djgentelella.designs.regions import region_page_context
 from djgentelella.models import MenuItem, WizardDraft
 from djgentelella.serializers import GTMarkdownHTMLField
-from djgentelella.tests.ChartFacets_Test import STATUS_DRAFT, chart
-from djgentelella.tests.ChartFacets_Test import page as chart_page
+from djgentelella.tests.ChartFacets_Test import STATUS_DRAFT, chart, page as chart_page
 from djgentelella.tests.Designs_Test import DesignState, design, node
 from djgentelella.tests.DesignsData_Test import ALL_PRODUCT_PERMS, DataDesignTestCase
 from djgentelella.tests.DesignsPages_Test import grant

@@ -40,31 +40,53 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.html import escape, json_script
 from django.utils.safestring import mark_safe
 from django.utils.text import capfirst
-from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
-from rest_framework.exceptions import APIException
-from rest_framework.exceptions import PermissionDenied as APIPermissionDenied
+from django.utils.translation import gettext as _, gettext_lazy
+from rest_framework.exceptions import (
+    APIException,
+    PermissionDenied as APIPermissionDenied,
+)
 
 from djgentelella.authorization import evaluate_condition, validate_condition
-from djgentelella.datasources.base import datasource_url as source_url
-from djgentelella.datasources.base import get_datasource
-from djgentelella.datasources.query import safe_read
+from djgentelella.datasources.base import datasource_url as source_url, get_datasource
 from djgentelella.datasources.export import FORMAT_ORDER, available_formats
+from djgentelella.datasources.query import safe_read
 from djgentelella.designs import (
-    computed, conditions, factories, format, pipeline, row_buttons, source_tables,
+    computed,
+    conditions,
+    factories,
+    format,
+    pipeline,
+    row_buttons,
+    source_tables,
 )
 from djgentelella.designs.builds import (
-    ACTION_PERMISSIONS, AGGREGATES, CHART_TYPES, CRUD_PERMISSIONS, CRUD_VIEWS,
-    PERIODS, TABLE_ACTIONS, ChartBuild, CrudBuild, FacetsBuild, ObjectManagementBuild,
-    RowLink, StatBuild,
+    ACTION_PERMISSIONS,
+    AGGREGATES,
+    CHART_TYPES,
+    CRUD_PERMISSIONS,
+    CRUD_VIEWS,
+    PERIODS,
+    TABLE_ACTIONS,
+    ChartBuild,
+    CrudBuild,
+    FacetsBuild,
+    ObjectManagementBuild,
+    RowLink,
+    StatBuild,
 )
 from djgentelella.designs.components import Endpoint, RuntimeComponent
 from djgentelella.designs.conditions import (
-    check_conditions, conditions_schema, denied, hidden_columns,
+    check_conditions,
+    conditions_schema,
+    denied,
+    hidden_columns,
 )
 from djgentelella.designs.forms import build_form, is_form_field, no_field
 from djgentelella.designs.introspection import (
-    NUMBER_KINDS, TEXT_KINDS, column_type, describe_field,
+    NUMBER_KINDS,
+    TEXT_KINDS,
+    column_type,
+    describe_field,
 )
 from djgentelella.designs.models import Page, normalize_path
 from djgentelella.designs.notifications import NOTIFY_SCHEMA, resolve_notify

@@ -6,8 +6,12 @@ from django.utils.timezone import now
 from rest_framework import status
 from rest_framework.test import APIClient
 
-from demoapp.models import Community, Country, ObjectManagerDemoModel, \
-    ObjectManagerDemoNote
+from demoapp.models import (
+    Community,
+    Country,
+    ObjectManagerDemoModel,
+    ObjectManagerDemoNote,
+)
 from djgentelella.objectmanagement import BaseInlineObjectManagement
 
 

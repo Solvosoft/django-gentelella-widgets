@@ -17,7 +17,9 @@ class ObjectQuerySet(models.QuerySet):
     def delete(self, user=None, related_objects=None):
         # Circular import: djgentelella.models imports this module.
         from djgentelella.models import (  # noqa: PLC0415 -- circular
-            Trash, TrashRelation, relation_targets,
+            Trash,
+            TrashRelation,
+            relation_targets,
         )
 
         content_type = ContentType.objects.get_for_model(self.model)

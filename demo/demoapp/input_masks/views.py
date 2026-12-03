@@ -2,6 +2,7 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView
 
 from demoapp.models import InputMask
+
 from .forms import InputMaskForms
 
 

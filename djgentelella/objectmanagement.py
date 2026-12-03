@@ -2,19 +2,21 @@ import logging
 
 from django.core.exceptions import ImproperlyConfigured
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.exceptions import MethodNotAllowed, PermissionDenied
 from rest_framework import viewsets
-from rest_framework.authentication import TokenAuthentication, SessionAuthentication
+from rest_framework.authentication import SessionAuthentication, TokenAuthentication
 from rest_framework.decorators import action
-from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.exceptions import MethodNotAllowed, PermissionDenied
+from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
 from djgentelella.authorization import evaluate_condition
+from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.parents import ParentObjectMixin
 from djgentelella.parsers import SafeParsersMixin
-from djgentelella.pagination import GTLimitOffsetPagination
-from djgentelella.permission_management import AllPermissionByAction, \
-    AnyPermissionByAction
+from djgentelella.permission_management import (
+    AllPermissionByAction,
+    AnyPermissionByAction,
+)
 from djgentelella.scoped import has_object_perms
 from djgentelella.serializers import DataTableSerializer
 

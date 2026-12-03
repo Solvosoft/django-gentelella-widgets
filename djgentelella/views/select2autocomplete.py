@@ -4,9 +4,7 @@ from collections import OrderedDict
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.http import QueryDict
-from rest_framework import generics
-from rest_framework import serializers
-from rest_framework import viewsets
+from rest_framework import generics, serializers, viewsets
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 

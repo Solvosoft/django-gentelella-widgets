@@ -22,14 +22,17 @@ from rest_framework.test import APIRequestFactory
 
 from demoapp.models import Community, Country, Meetup, PeopleGroup
 from djgentelella.async_notification.models import (
-    AttachedFile, EmailNotification,
+    AttachedFile,
+    EmailNotification,
 )
 from djgentelella.async_notification.sending import do_send_notification
 from djgentelella.cruds.base import CRUDMixin
 from djgentelella.cruds.filter import get_filters
 from djgentelella.datasources import query
 from djgentelella.datasources.base import (
-    DataSourceUnavailable, ModelDataSource, register_datasource,
+    DataSourceUnavailable,
+    ModelDataSource,
+    register_datasource,
     unregister_datasource,
 )
 from djgentelella.designs import engine, factories, regions, registry

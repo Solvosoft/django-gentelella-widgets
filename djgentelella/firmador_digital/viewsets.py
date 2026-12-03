@@ -5,7 +5,6 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from djgentelella.parsers import SafeParsersMixin
 from djgentelella.chunked_upload.utils import find_upload
 from djgentelella.firmador_digital.access import (
     VIEW,
@@ -15,6 +14,7 @@ from djgentelella.firmador_digital.access import (
 )
 from djgentelella.firmador_digital.consumers.pdf_render import PDFRenderer
 from djgentelella.firmador_digital.forms import RenderValueForm
+from djgentelella.parsers import SafeParsersMixin
 
 
 @method_decorator(login_required, name='dispatch')

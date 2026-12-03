@@ -7,8 +7,8 @@ the push service no longer knows (404/410) is deleted.
 
 ``send_push(user, payload)`` is public for anything else worth a push.
 """
-import binascii
 import base64
+import binascii
 import json
 import logging
 import re
@@ -24,7 +24,9 @@ from django.utils.translation import gettext as _
 
 from djgentelella.deadlocks import retry_on_deadlock
 from djgentelella.models import (
-    PushPreference, PushSubscription, push_endpoint_hash,
+    PushPreference,
+    PushSubscription,
+    push_endpoint_hash,
 )
 from djgentelella.pwa import conf
 from djgentelella.pwa.appsettings import AppSettings
@@ -150,7 +152,9 @@ def dispatch_notification(notification):
     """Send ``notification`` as push now, or queue it (:func:`queued`)."""
     if queued():
         # Defined only when Celery is installed.
-        from djgentelella.pwa.tasks import push_notification_task  # noqa: PLC0415 -- optional dependency
+        from djgentelella.pwa.tasks import (  # noqa: PLC0415 -- optional dependency
+            push_notification_task,
+        )
         push_notification_task.delay(notification.pk)
         return None
     return push_notification(notification)

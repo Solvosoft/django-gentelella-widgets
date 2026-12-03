@@ -9,7 +9,6 @@ from django.utils.safestring import mark_safe
 from djgentelella.models import GentelellaSettings, settings_cache_key
 from djgentelella.sites import site_pk
 
-
 #: What the global cache holds for a key that has no global row. The global
 #: scope keeps the bare key and a plain string value (see settings_cache_key).
 _MISSING = '\x00gt-setting-missing'

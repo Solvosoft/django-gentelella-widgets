@@ -15,13 +15,22 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 from demoapp.models import Product, ProductCategory
 from djgentelella.datasources import api, export
 from djgentelella.datasources.base import (
-    Column, FunctionDataSource, ModelDataSource, register_datasource, restricted,
+    Column,
+    FunctionDataSource,
+    ModelDataSource,
+    register_datasource,
+    restricted,
     unregister_datasource,
 )
 from djgentelella.datasources.breaks import break_groups, comparable
 from djgentelella.datasources.computed import ComputedDataSource, with_computed
 from djgentelella.datasources.query import (
-    aggregate, apply_params, check_break, facets, pivot, selected_columns,
+    aggregate,
+    apply_params,
+    check_break,
+    facets,
+    pivot,
+    selected_columns,
     serialize_rows,
     validate_params,
 )

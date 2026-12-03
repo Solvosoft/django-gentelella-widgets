@@ -1,11 +1,11 @@
-from datetime import date, timedelta, datetime
+from datetime import date, datetime, timedelta
 
 from django import forms
-from django.template import Template, Context
-from django.test import TestCase, RequestFactory
+from django.template import Context, Template
+from django.test import RequestFactory, TestCase
 
 from demoapp.calendar.forms import CalendarModelform
-from demoapp.models import Event, Calendar
+from demoapp.models import Calendar, Event
 from djgentelella.widgets.calendar import CalendarInput
 
 

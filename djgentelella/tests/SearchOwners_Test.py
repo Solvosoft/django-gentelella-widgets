@@ -9,10 +9,16 @@ from django.urls import reverse
 
 from demoapp import models as demo
 from djgentelella.datasources.base import (
-    ModelDataSource, register_datasource, unregister_datasource,
+    ModelDataSource,
+    register_datasource,
+    unregister_datasource,
 )
 from djgentelella.search import (
-    GlobalSearch, is_owned_by, searchable, searchable_sources, source_owners,
+    GlobalSearch,
+    is_owned_by,
+    searchable,
+    searchable_sources,
+    source_owners,
     source_tags,
 )
 from djgentelella.search.views import page_context

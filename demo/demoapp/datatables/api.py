@@ -1,13 +1,14 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
-from rest_framework.filters import SearchFilter, OrderingFilter
-from djgentelella.parsers import SafeParsersMixin
-from djgentelella.pagination import GTLimitOffsetPagination
+from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
+from djgentelella.pagination import GTLimitOffsetPagination
+from djgentelella.parsers import SafeParsersMixin
+
+from ..models import Person
 from . import serializer
 from .serializer import PersonFilterSet
-from ..models import Person
 
 
 class PersonViewSet(SafeParsersMixin, viewsets.ModelViewSet):

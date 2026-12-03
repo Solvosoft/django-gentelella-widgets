@@ -27,11 +27,16 @@ from django.test import override_settings, tag
 from django.utils import timezone
 
 from demoapp.models import (
-    A, Community, Country, ObjectManagerDemoModel, ObjectManagerDemoNote,
+    A,
+    Community,
+    Country,
+    ObjectManagerDemoModel,
+    ObjectManagerDemoNote,
 )
 from djgentelella.chunked_upload.constants import COMPLETE
 from djgentelella.models import ChunkedUpload
-from .base import By, EC, SeleniumTestCase
+
+from .base import EC, By, SeleniumTestCase
 
 
 def make_demo_object(name, country, community, letter=None):

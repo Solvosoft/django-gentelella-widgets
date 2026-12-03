@@ -34,17 +34,29 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from djgentelella.parsers import SafeParsersMixin
 from djgentelella.pagination import MAX_NUMBER
+from djgentelella.parsers import SafeParsersMixin
 
+from .base import DataSourceUnavailable, get_datasource, query_timeout
 from .breaks import break_columns, break_groups
 from .computed import with_computed
-from .base import DataSourceUnavailable, get_datasource, query_timeout
-from .export import ExportTooLarge, available_exporters, available_formats, \
-    exporter_meta, handle_export
+from .export import (
+    ExportTooLarge,
+    available_exporters,
+    available_formats,
+    exporter_meta,
+    handle_export,
+)
 from .query import (
-    aggregate, apply_params, facets, highlight_classes, parse_params, pivot,
-    selected_columns, serialize_rows, source_queryset,
+    aggregate,
+    apply_params,
+    facets,
+    highlight_classes,
+    parse_params,
+    pivot,
+    selected_columns,
+    serialize_rows,
+    source_queryset,
 )
 
 #: The largest page the rows endpoint serves.

@@ -16,8 +16,7 @@ from django.utils import timezone
 
 from demoapp.models import AlertEvent, AlertRule, Calibration, Equipment
 from djgentelella import alerts
-from djgentelella.alerts import channels as channels_module
-from djgentelella.alerts import registry
+from djgentelella.alerts import channels as channels_module, registry
 from djgentelella.models import Notification
 
 TODAY = date(2026, 11, 15)

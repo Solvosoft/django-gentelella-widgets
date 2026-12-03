@@ -13,6 +13,7 @@ button, which is the third path this module drives TinyMCE from.
 from django.test import tag
 
 from djgentelella.async_notification.models import EmailTemplate
+
 from .base import EC, By, SeleniumTestCase
 
 EDITOR = 'id_create-message'

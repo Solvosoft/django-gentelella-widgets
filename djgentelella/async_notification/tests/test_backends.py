@@ -2,15 +2,15 @@ from django.core import mail
 from django.test import override_settings
 from django.utils import timezone
 
-from djgentelella.async_notification.tests import AsyncNotificationTestBase
+from djgentelella.async_notification import backends
+from djgentelella.async_notification.backends import get_backend, reset_backend
+from djgentelella.async_notification.backends.sync import SyncBackend
 from djgentelella.async_notification.models import (
     EmailNotification,
     NewsLetter,
     NewsLetterTask,
 )
-from djgentelella.async_notification import backends
-from djgentelella.async_notification.backends import get_backend, reset_backend
-from djgentelella.async_notification.backends.sync import SyncBackend
+from djgentelella.async_notification.tests import AsyncNotificationTestBase
 
 
 class SyncBackendTest(AsyncNotificationTestBase):

@@ -1,7 +1,8 @@
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, ListView, UpdateView, DetailView
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from demoapp.models import WysiwygModel
+
 from .forms import EditorTinymce
 
 

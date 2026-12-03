@@ -19,12 +19,14 @@ from django.urls import reverse
 from django.utils import timezone, translation
 
 from demoapp import models as demo
-from djgentelella.datasources import base as ds_base
-from djgentelella.datasources import export as ds_export
-from djgentelella.datasources import query
+from djgentelella.datasources import base as ds_base, export as ds_export, query
 from djgentelella.datasources.base import (
-    Column, FunctionDataSource, ModelDataSource, get_datasource,
-    register_datasource, unregister_datasource,
+    Column,
+    FunctionDataSource,
+    ModelDataSource,
+    get_datasource,
+    register_datasource,
+    unregister_datasource,
 )
 
 #: Each test signs users in: a fast hasher keeps it from spending seconds

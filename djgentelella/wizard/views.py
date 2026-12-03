@@ -61,7 +61,9 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.core.exceptions import (
-    NON_FIELD_ERRORS, ImproperlyConfigured, ValidationError,
+    NON_FIELD_ERRORS,
+    ImproperlyConfigured,
+    ValidationError,
 )
 from django.db import models, transaction
 from django.forms import ModelForm
@@ -84,7 +86,11 @@ from djgentelella.widgets.core import upload_token
 from djgentelella.widgets.files import FileChunkedUpload
 from djgentelella.wizard import conf
 from djgentelella.wizard.storage import (
-    SessionState, find_draft, new_state, save_draft, user_drafts,
+    SessionState,
+    find_draft,
+    new_state,
+    save_draft,
+    user_drafts,
 )
 
 __all__ = ['ACTION_FIELD', 'ACTIONS', 'GTWizardView', 'STEP_FIELD', 'Step',

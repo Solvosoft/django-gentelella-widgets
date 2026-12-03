@@ -25,9 +25,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST
 
+from djgentelella import lov as lovs, translations as core
 from djgentelella.jsonutils import loads as json_loads
-from djgentelella import lov as lovs
-from djgentelella import translations as core
 from djgentelella.models import MenuItem
 from djgentelella.scoped import has_global_perm
 from djgentelella.sites import get_current_site, site_q

@@ -5,7 +5,7 @@ from django.test import tag
 
 from djgentelella.models import Feedback, Notification, SiteTheme
 
-from .base import By, EC, SeleniumTestCase
+from .base import EC, By, SeleniumTestCase
 
 
 def css_color(driver, selector):

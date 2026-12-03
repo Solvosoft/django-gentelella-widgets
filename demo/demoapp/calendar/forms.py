@@ -3,7 +3,8 @@ from django.urls import reverse_lazy
 
 from djgentelella.forms.forms import GTForm
 from djgentelella.widgets.calendar import CalendarInput
-from ..models import Event, Calendar
+
+from ..models import Calendar, Event
 
 
 class CalendarForm(GTForm, forms.Form):

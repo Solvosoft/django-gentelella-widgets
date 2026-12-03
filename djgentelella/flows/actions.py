@@ -26,8 +26,8 @@ Recipients (``to``, ``owners``) are ``'actor'`` (who runs the transition),
 async_notification identifier such as ``'editors@group.local'``.
 """
 
-import re
 import logging
+import re
 
 from django.conf import settings
 from django.contrib.auth import get_user_model

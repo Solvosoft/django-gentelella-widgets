@@ -17,9 +17,8 @@ from django.apps import apps
 from django.db import transaction
 from django.utils.translation import gettext as _
 
+from djgentelella import lov, translations as core
 from djgentelella.deadlocks import retry_on_deadlock
-from djgentelella import lov
-from djgentelella import translations as core
 from djgentelella.designs.jsonschema import Error
 from djgentelella.models import MENU_TITLE_LENGTH
 
@@ -72,7 +71,10 @@ def save_page(page, update):
     Only the document changes (and its hash): the publisher, and so the
     trust of the page (``engine.page_trust``), stays the same. A translation
     is plain text, it never needs that trust."""
-    from djgentelella.designs import format, translations  # noqa: PLC0415 -- optional app
+    from djgentelella.designs import (  # noqa: PLC0415 -- optional app
+        format,
+        translations,
+    )
     errors = []
     for code, texts in update.items():
         errors.extend(core.validate_language(code, '$.%s' % code))

@@ -18,89 +18,93 @@ from django.contrib.contenttypes.models import ContentType
 from django.core import signing
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
-from django.http import FileResponse, Http404, JsonResponse, HttpResponse
-from django.shortcuts import render, get_object_or_404
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils.crypto import constant_time_compare
 from django.utils.translation import gettext as _, ngettext
 from django.views.decorators.csrf import csrf_exempt
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.decorators import action
-from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
-from djgentelella.jsonutils import loads as json_loads
-from djgentelella.pagination import GTLimitOffsetPagination
+# The module, not the value: the secret is read at call time so a test (or a
+# runtime reconfiguration) that patches the attribute is still honoured.
+from djgentelella.async_notification import settings as ansettings
 from djgentelella.async_notification.attachments import (
-    _has_model_perm, can_read_attachment,
+    _has_model_perm,
+    can_read_attachment,
 )
-from djgentelella.async_notification.filterset import NewsletterFilterSet, \
-    NewsletterTemplateFilterSet, EmailTemplateFilterSet, NewsLetterTaskFilterSet
-from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
-
 from djgentelella.async_notification.backends import get_backend
+from djgentelella.async_notification.filterset import (
+    EmailTemplateFilterSet,
+    NewsletterFilterSet,
+    NewsLetterTaskFilterSet,
+    NewsletterTemplateFilterSet,
+)
 from djgentelella.async_notification.forms import (
     EmailNotificationForm,
     EmailTemplateForm,
-    NewsLetterTemplateForm,
     NewsLetterForm,
     NewsLetterTaskForm,
+    NewsLetterTemplateForm,
 )
 from djgentelella.async_notification.interfaces import get_basemodel_info
 from djgentelella.async_notification.introspection import get_fields_for_context
+from djgentelella.async_notification.models import (
+    AttachedFile,
+    EmailNotification,
+    EmailSuppression,
+    EmailTemplate,
+    NewsLetter,
+    NewsLetterTask,
+    NewsLetterTemplate,
+)
 from djgentelella.async_notification.preview import (
     build_dummy_context,
     render_preview,
 )
-from djgentelella.async_notification.models import (
-    EmailNotification,
-    EmailSuppression,
-    EmailTemplate,
-    AttachedFile,
-    NewsLetterTemplate,
-    NewsLetter,
-    NewsLetterTask,
-)
 from djgentelella.async_notification.resolvers import RecipientResolverRegistry
-# The module, not the value: the secret is read at call time so a test (or a
-# runtime reconfiguration) that patches the attribute is still honoured.
-from djgentelella.async_notification import settings as ansettings
-from djgentelella.async_notification.unsubscribe import read_token
 from djgentelella.async_notification.sending import (
-    do_send_notification,
-    do_send_newsletter,
     compute_newsletter_recipients,
+    do_send_newsletter,
+    do_send_notification,
     resolve_all_recipients,
 )
 from djgentelella.async_notification.serializers import (
-    EmailNotificationSerializer,
-    EmailNotificationTableSerializer,
     EmailNotificationCreateSerializer,
     EmailNotificationDetailSerializer,
     EmailNotificationFilterSet,
-    EmailTemplateSerializer,
-    EmailTemplateTableSerializer,
+    EmailNotificationSerializer,
+    EmailNotificationTableSerializer,
     EmailTemplateCreateSerializer,
     EmailTemplateDetailSerializer,
-    NewsLetterTemplateSerializer,
-    NewsLetterTemplateTableSerializer,
-    NewsLetterTemplateCreateSerializer,
-    NewsLetterTemplateDetailSerializer,
-    NewsLetterSerializer,
-    NewsLetterTableSerializer,
+    EmailTemplateSerializer,
+    EmailTemplateTableSerializer,
     NewsLetterCreateSerializer,
     NewsLetterDetailSerializer,
-    NewsLetterTaskSerializer,
-    NewsLetterTaskTableSerializer,
+    NewsLetterSerializer,
+    NewsLetterTableSerializer,
     NewsLetterTaskCreateSerializer,
     NewsLetterTaskDetailSerializer,
+    NewsLetterTaskSerializer,
+    NewsLetterTaskTableSerializer,
+    NewsLetterTemplateCreateSerializer,
+    NewsLetterTemplateDetailSerializer,
+    NewsLetterTemplateSerializer,
+    NewsLetterTemplateTableSerializer,
 )
 from djgentelella.async_notification.settings import (
-    ASYNC_NOTIFICATION_USER_LOOKUP_FIELDS,
-    ASYNC_NOTIFICATION_UPLOAD_MAX_SIZE,
     ASYNC_NOTIFICATION_IMAGE_CONTENT_TYPES,
+    ASYNC_NOTIFICATION_UPLOAD_MAX_SIZE,
+    ASYNC_NOTIFICATION_USER_LOOKUP_FIELDS,
     ASYNC_NOTIFICATION_VIDEO_CONTENT_TYPES,
 )
+from djgentelella.async_notification.unsubscribe import read_token
+from djgentelella.jsonutils import loads as json_loads
+from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
+from djgentelella.pagination import GTLimitOffsetPagination
 
 logger = logging.getLogger(__name__)
 User = get_user_model()

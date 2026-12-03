@@ -6,9 +6,9 @@ handler and the per-request exporter resolvers (datasources);
 object went away (flows); ``ConditionRequest`` as the way to evaluate on
 behalf of a user (authorization conditions).
 """
-from importlib.util import find_spec
 import json
 from decimal import Decimal
+from importlib.util import find_spec
 from unittest import mock
 
 from django import forms
@@ -25,28 +25,51 @@ from django.urls import reverse
 
 from demoapp.models import Country, ExpenseReport
 from djgentelella.authorization import (
-    ConditionRequest, authorization, check_authorization, evaluate_condition,
+    ConditionRequest,
+    authorization,
+    check_authorization,
+    evaluate_condition,
     set_flag,
 )
-from djgentelella.datasources import export as ds_export
-from djgentelella.datasources import query
+from djgentelella.datasources import export as ds_export, query
 from djgentelella.datasources.base import (
-    Column, ModelDataSource, register_datasource, unregister_datasource,
+    Column,
+    ModelDataSource,
+    register_datasource,
+    unregister_datasource,
 )
 from djgentelella.designs.jsonschema import Error
 from djgentelella.flows import (
-    ARGUMENTS, COMMON, ActionNotAllowed, Flow, State, Transition,
-    TransitionNotAllowed, action_blocked, build_flow, catalogue, get_flow,
-    publish_definition, register_condition, register_flow, register_task_form,
-    registered_actions, registered_conditions, registered_flows,
+    ARGUMENTS,
+    COMMON,
+    ActionNotAllowed,
+    Flow,
+    State,
+    Transition,
+    TransitionNotAllowed,
+    action_blocked,
+    base as flows_base,
+    build_flow,
+    catalogue,
+    definitions,
+    get_flow,
+    publish_definition,
+    register_condition,
+    register_flow,
+    register_task_form,
+    registered_actions,
+    registered_conditions,
+    registered_flows,
     registered_task_forms,
 )
-from djgentelella.flows import base as flows_base
-from djgentelella.flows import definitions
-from djgentelella.flows.exceptions import TaskNotAllowed
 from djgentelella.flows.actions import (
-    ActionContext, Notify, SetVariable, render, run_actions,
+    ActionContext,
+    Notify,
+    SetVariable,
+    render,
+    run_actions,
 )
+from djgentelella.flows.exceptions import TaskNotAllowed
 from djgentelella.flows.models import FlowInstance, Task, TaskHistory
 from djgentelella.flows.taskforms import get_task_form, unregister_task_form
 from djgentelella.flows.timers import process_due

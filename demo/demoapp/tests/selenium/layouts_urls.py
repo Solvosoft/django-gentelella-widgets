@@ -9,8 +9,8 @@ demo stays untouched.
 
 from django import forms
 from django.http import HttpResponse
-from django.urls import include, path
 from django.template import Context, Template
+from django.urls import include, path
 
 from demo.urls import urlpatterns as demo_urlpatterns
 from djgentelella.forms.forms import GTForm

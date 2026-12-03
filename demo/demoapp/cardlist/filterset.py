@@ -1,5 +1,9 @@
-from django_filters import DateFromToRangeFilter, DateTimeFromToRangeFilter, filterset
-from django_filters import FilterSet
+from django_filters import (
+    DateFromToRangeFilter,
+    DateTimeFromToRangeFilter,
+    FilterSet,
+    filterset,
+)
 
 from demoapp.models import Person
 from djgentelella.fields.drfdatetime import DateRangeTextWidget, DateTimeRangeTextWidget

@@ -1,7 +1,14 @@
 from random import randint
 
-from djgentelella.chartjs import VerticalBarChart, HorizontalBarChart, \
-    StackedBarChart, LineChart, PieChart, DoughnutChart, ScatterChart
+from djgentelella.chartjs import (
+    DoughnutChart,
+    HorizontalBarChart,
+    LineChart,
+    PieChart,
+    ScatterChart,
+    StackedBarChart,
+    VerticalBarChart,
+)
 from djgentelella.groute import register_lookups
 
 default_colors = ['229, 158, 64', '240, 180, 150', '0, 168, 150', '207, 130, 182',

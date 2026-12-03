@@ -160,7 +160,8 @@ def row_buttons_context(buttons, request, *, url, model):
     (``actions``), from :class:`RowButtonsMixin`."""
     # The components with data import this module.
     from djgentelella.designs.data_components import (  # noqa: PLC0415 -- circular
-        PK_PLACEHOLDERS, link_target,
+        PK_PLACEHOLDERS,
+        link_target,
     )
     user = getattr(request, 'user', None)
     if user is None or not user.is_authenticated:

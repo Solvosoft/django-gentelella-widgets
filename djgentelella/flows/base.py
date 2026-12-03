@@ -80,21 +80,21 @@ from django.utils.translation import gettext as _
 from djgentelella.flows import signals
 from djgentelella.flows.actions import ActionContext, run_actions
 from djgentelella.flows.activities import FlowError, State, Subflow
-from djgentelella.flows.conditions import evaluate
 from djgentelella.flows.appearance import diagram_options
+from djgentelella.flows.conditions import evaluate
 from djgentelella.flows.diagram import MOVES, render_svg
 from djgentelella.flows.exceptions import (
     TaskNotAllowed,
     TransitionBlocked,
     TransitionNotAllowed,
 )
-from djgentelella.flows.models import group_q
 from djgentelella.flows.models import (
     FlowDefinition,
     FlowInstance,
     FlowTransitionLog,
     Task,
     forget_object,
+    group_q,
 )
 from djgentelella.flows.utils import json_safe, to_datetime
 from djgentelella.scoped import object_scope, scope_group_pks

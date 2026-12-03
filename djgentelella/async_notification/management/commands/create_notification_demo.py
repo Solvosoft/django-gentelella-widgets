@@ -7,8 +7,11 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from djgentelella.async_notification.models import (
-    EmailTemplate, EmailNotification,
-    NewsLetterTemplate, NewsLetter, NewsLetterTask
+    EmailNotification,
+    EmailTemplate,
+    NewsLetter,
+    NewsLetterTask,
+    NewsLetterTemplate,
 )
 
 User = get_user_model()

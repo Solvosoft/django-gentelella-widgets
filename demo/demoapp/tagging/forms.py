@@ -2,7 +2,7 @@ from django import forms
 
 from demoapp.models import TaggingModel
 from djgentelella.forms.forms import GTForm
-from djgentelella.widgets.tagging import TaggingInput, EmailTaggingInput
+from djgentelella.widgets.tagging import EmailTaggingInput, TaggingInput
 
 
 class TaggingForm(GTForm, forms.ModelForm):

@@ -17,7 +17,7 @@ import binascii
 import io
 import json
 import os
-from base64 import b64encode, b64decode
+from base64 import b64decode, b64encode
 
 from Crypto.Cipher import AES
 from django.apps import apps

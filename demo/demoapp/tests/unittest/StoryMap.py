@@ -1,7 +1,7 @@
-from django.test import TestCase, RequestFactory
+from django.test import RequestFactory, TestCase
 from django.urls import reverse
 
-from djgentelella.views.storymap import BaseStoryMapMBView, BaseStoryMapGPView
+from djgentelella.views.storymap import BaseStoryMapGPView, BaseStoryMapMBView
 
 
 class MapBasedStoryMapWidgetTestCase(TestCase):

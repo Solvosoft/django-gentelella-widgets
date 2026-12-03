@@ -26,15 +26,21 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.http import HttpResponse, StreamingHttpResponse
 from django.template.loader import render_to_string
 from django.utils import formats, timezone
-from django.utils.text import slugify
 from django.utils.module_loading import import_string
+from django.utils.text import slugify
 from django.utils.translation import gettext as _, gettext_lazy
 
 from .breaks import break_columns, break_groups
 from .computed import with_computed
 from .query import (
-    aggregate_expr, apply_params, coerce_value, highlight_classes,
-    parse_params, selected_columns, serialize_rows, validate_params,
+    aggregate_expr,
+    apply_params,
+    coerce_value,
+    highlight_classes,
+    parse_params,
+    selected_columns,
+    serialize_rows,
+    validate_params,
 )
 
 logger = logging.getLogger(__name__)
@@ -631,9 +637,16 @@ def export_xlsx(source, request, params):
     try:
         # Optional dependency: the `export` extra.
         from openpyxl import Workbook  # noqa: PLC0415 -- optional dependency
-        from openpyxl.formatting.rule import FormulaRule  # noqa: PLC0415 -- optional dependency
-        from openpyxl.styles import Font, PatternFill  # noqa: PLC0415 -- optional dependency
-        from openpyxl.utils import get_column_letter  # noqa: PLC0415 -- optional dependency
+        from openpyxl.formatting.rule import (  # noqa: PLC0415 -- optional dependency
+            FormulaRule,
+        )
+        from openpyxl.styles import (  # noqa: PLC0415 -- optional dependency
+            Font,
+            PatternFill,
+        )
+        from openpyxl.utils import (  # noqa: PLC0415 -- optional dependency
+            get_column_letter,
+        )
     except ImportError as exc:
         raise ImproperlyConfigured(
             'The xlsx export needs openpyxl: pip install "djgentelella[export]"'
@@ -762,7 +775,9 @@ def export_ods(source, request, params):
     """One sheet: header, rows (with the rows of the groups of a ``break``) and the
     totals."""
     # Optional dependency: the `export` extra.
-    from odf.opendocument import OpenDocumentSpreadsheet  # noqa: PLC0415 -- optional dependency
+    from odf.opendocument import (  # noqa: PLC0415 -- optional dependency
+        OpenDocumentSpreadsheet,
+    )
     from odf.style import Style, TextProperties  # noqa: PLC0415 -- optional dependency
     from odf.table import Table, TableRow  # noqa: PLC0415 -- optional dependency
     params = parse_params(params)

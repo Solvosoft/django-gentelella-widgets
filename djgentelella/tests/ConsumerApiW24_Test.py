@@ -18,21 +18,35 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 from demoapp.models import Meetup, Product
 from djgentelella import testing
 from djgentelella.datasources.base import (
-    Column, DataSource, ModelDataSource, register_datasource, source_column_map,
+    Column,
+    DataSource,
+    ModelDataSource,
+    register_datasource,
+    source_column_map,
     unregister_datasource,
 )
 from djgentelella.designs import (
-    data_components, engine, grid, publishing, regions, source_tables,
+    data_components,
+    engine,
+    grid,
+    publishing,
+    regions,
+    source_tables,
 )
 from djgentelella.designs.components import ResolveContext
 from djgentelella.models import GentelellaSettings
 from djgentelella.sites import get_current_site
 from djgentelella.tests.Designs_Test import DesignState, design, node
-from djgentelella.tests.RegionComponents_Test import (
-    SOURCE, RegionBase, calendar, cards, facets, region_map,
-)
 from djgentelella.tests.DesignsData_Test import ALL_PRODUCT_PERMS, DataDesignTestCase
 from djgentelella.tests.InteractiveGrid_Test import COLUMNS, grid_node
+from djgentelella.tests.RegionComponents_Test import (
+    SOURCE,
+    RegionBase,
+    calendar,
+    cards,
+    facets,
+    region_map,
+)
 from djgentelella.utils import DEFAULT_SETTINGS, get_settings, load_default_settings
 
 __all__ = ['RegionBuildTests', 'SourceTableBuildTests', 'RegionPageContextTests',

@@ -10,6 +10,7 @@ from django.test import tag
 
 from demoapp.models import PDFDocument
 from djgentelella.management.commands.loaddevstatic import PDFJS_VERSION
+
 from .base import By, SeleniumTestCase
 
 # One page, 200x100pt, valid enough for pdf.js to lay out and paint.

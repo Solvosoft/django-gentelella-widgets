@@ -9,8 +9,8 @@ from django.test import RequestFactory, override_settings
 
 from djgentelella.designs import engine, views
 from djgentelella.designs.models import Page
-from djgentelella.tests.DesignsPages_Test import DesignClient, grant
 from djgentelella.tests.Designs_Test import design, node
+from djgentelella.tests.DesignsPages_Test import DesignClient, grant
 
 TRUSTED = {'GT_DESIGNS_ALLOW_TEMPLATES': True, 'GT_DESIGNS_ALLOW_JS': True}
 

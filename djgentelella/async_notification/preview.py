@@ -10,7 +10,7 @@ import decimal
 import uuid
 
 from django.apps import apps
-from django.template import Template, Context
+from django.template import Context, Template
 from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 

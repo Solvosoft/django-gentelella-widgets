@@ -2,9 +2,9 @@ from django.contrib import messages
 from django.forms import formset_factory, modelformset_factory
 from django.shortcuts import render
 
-from demoapp.forms import PersonForm, CityForm
+from demoapp.forms import CityForm, PersonForm
 from demoapp.models import Community
-from djgentelella.forms.forms import GTFormSet, GTBaseModelFormSet
+from djgentelella.forms.forms import GTBaseModelFormSet, GTFormSet
 
 
 def add_formset(request):

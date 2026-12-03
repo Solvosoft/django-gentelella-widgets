@@ -1,9 +1,30 @@
 from django.contrib.auth.decorators import login_required
-from django.urls import path, include
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from demoapp.cruds import Personclass, Countryclass, MenuItemclass
-from demoapp.views import create_notification_view, bt_modal_display
+from demoapp.cruds import Countryclass, MenuItemclass, Personclass
+
+# datasources
+from demoapp.datasources.views import datasource_view
+
+# dynamic actions
+from demoapp.dynamic_actions import views as dynamic_actions
+from demoapp.dynamic_actions.viewset import DynamicContactManagement
+
+# flows
+from demoapp.flowdemos import views as flowdemos
+
+# history
+from demoapp.history.views import history_view
+from demoapp.pdfviewer import views as pdfviewer_views
+from demoapp.trash.api import CustomerViewSet
+
+# Trash
+from demoapp.trash.view import trash_view
+from demoapp.views import bt_modal_display, create_notification_view
+from demoapp.wizard.views import EmployeeWizard
+from djgentelella.voice.views import VoiceTranscribeView
+
 from .autocomplete import views as autocompleteviews
 from .calendar.views import calendar_view, event_create, event_delete, event_update
 from .cardlist.views import cardListViewExample
@@ -14,15 +35,16 @@ from .datatables.views import datatableViewExample
 from .date_range import views as date_ranges
 from .digital_signature import views as digitalsignature
 from .digital_signature.api import (
-    DigitalSignatureFileAPIView,
     DigitalSignatureAPIUpdateTest,
+    DigitalSignatureFileAPIView,
 )
 from .filechunkedupload import views as chunkedupload
 from .filteredselect.views import filtered_select_view
 from .formset import add_formset, add_model_formset
-from demoapp.pdfviewer import views as pdfviewer_views
+from .formwidgets.views import form_widgets_view, more_widgets_view, sample_pdf
 from .grid_slider import views as grid
 from .input_masks import views as input_mask
+from .maps.views import map_dashboard_view, map_point_view
 from .media_upload.views import mediaupload_view
 from .object_management.views import object_management, object_management_inline
 from .object_management.viewset import (
@@ -35,37 +57,17 @@ from .select_image import views as select_image
 from .storyLine.views import storyline_view
 from .storymap.views import gigapixel_view, mapbased_view
 from .tagging import views as tagging
-from .maps.views import map_dashboard_view, map_point_view
-from .formwidgets.views import form_widgets_view, more_widgets_view, sample_pdf
 from .timeline.views import timeline_view
 from .views import (
-    knobView,
     YesNoInputView,
-    friconix_icons,
-    mdi_icons,
-    fontawesome_icons,
     flag_icons,
+    fontawesome_icons,
+    friconix_icons,
+    knobView,
+    mdi_icons,
 )
-from .wysiwyg import views as tinymce
 from .voice import views as voice
-from djgentelella.voice.views import VoiceTranscribeView
-
-# Trash
-from demoapp.trash.view import trash_view
-from demoapp.trash.api import CustomerViewSet
-
-# history
-from demoapp.history.views import history_view
-from demoapp.wizard.views import EmployeeWizard
-
-# flows
-from demoapp.flowdemos import views as flowdemos
-
-# datasources
-from demoapp.datasources.views import datasource_view
-# dynamic actions
-from demoapp.dynamic_actions import views as dynamic_actions
-from demoapp.dynamic_actions.viewset import DynamicContactManagement
+from .wysiwyg import views as tinymce
 
 pclss = Personclass()
 countryclss = Countryclass()

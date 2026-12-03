@@ -20,8 +20,7 @@ from django.urls import reverse
 from django.utils import translation
 
 from djgentelella import translations as core
-from djgentelella.designs import engine, publishing
-from djgentelella.designs import translations as design_translations
+from djgentelella.designs import engine, publishing, translations as design_translations
 from djgentelella.designs.data_components import table_columns
 from djgentelella.designs.models import Page
 from djgentelella.lov import get_lov, register_lov, unregister_lov
@@ -29,7 +28,11 @@ from djgentelella.menu import export_tree, import_tree, validate_tree
 from djgentelella.models import LOVTranslation, MenuItem
 from djgentelella.tests.Designs_Test import design, html, node
 from djgentelella.tests.DesignsData_Test import (
-    DataDesignTestCase, load, product_form, table)
+    DataDesignTestCase,
+    load,
+    product_form,
+    table,
+)
 from djgentelella.translations import store, transfer
 
 LANGUAGES = [('es', 'Español'), ('en', 'English'), ('pt-br', 'Português')]

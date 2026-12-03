@@ -11,7 +11,9 @@ from django.urls import reverse
 
 from demoapp.models import Product
 from djgentelella.datasources.base import (
-    ModelDataSource, register_datasource, unregister_datasource,
+    ModelDataSource,
+    register_datasource,
+    unregister_datasource,
 )
 from djgentelella.designs import computed, engine
 from djgentelella.designs.builds import ChartBuild, StatBuild

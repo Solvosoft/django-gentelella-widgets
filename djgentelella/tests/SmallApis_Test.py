@@ -6,8 +6,11 @@ from unittest import mock
 
 from django.contrib.auth.models import Group, Permission, User
 from django.contrib.sites.models import Site
-from django.core.exceptions import ImproperlyConfigured, PermissionDenied, \
-    ValidationError
+from django.core.exceptions import (
+    ImproperlyConfigured,
+    PermissionDenied,
+    ValidationError,
+)
 from django.http import Http404, HttpResponse
 from django.template.loader import get_template
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
@@ -22,8 +25,11 @@ from demoapp.models import Country, Product, ProductCategory
 from djgentelella import checks as gt_checks
 from djgentelella.datasources import api, export
 from djgentelella.datasources.base import (
-    ModelDataSource, get_datasource, register_datasource,
-    register_datasource_resolver, unregister_datasource,
+    ModelDataSource,
+    get_datasource,
+    register_datasource,
+    register_datasource_resolver,
+    unregister_datasource,
     unregister_datasource_resolver,
 )
 from djgentelella.designs import pipeline, publishing
@@ -31,14 +37,19 @@ from djgentelella.designs.builds import FacetsBuild, ObjectManagementBuild, Stat
 from djgentelella.designs.data_components import facets_page_context, stat_page_context
 from djgentelella.designs.factories import facets_viewset_for
 from djgentelella.designs.pipeline import (
-    ProcessChoicesError, catalogue, process_choices, register_process,
+    ProcessChoicesError,
+    catalogue,
+    process_choices,
+    register_process,
     unregister_process,
 )
 from djgentelella.flows.actions import ActionContext, Notify
 from djgentelella.models import GentelellaSettings, Notification, SiteTheme
-from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement, \
-    BaseInlineObjectManagement
 from djgentelella.objectexport import ExportMixin
+from djgentelella.objectmanagement import (
+    AuthAllPermBaseObjectManagement,
+    BaseInlineObjectManagement,
+)
 from djgentelella.parents import ParentObjectMixin
 from djgentelella.permission_management import AllPermissionByAction
 from djgentelella.tests.Designs_Test import design, node

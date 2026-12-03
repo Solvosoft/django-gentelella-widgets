@@ -5,7 +5,7 @@ from django import template
 from django.db import models
 from django.db.models.fields.related import RelatedField
 from django.forms import BooleanField
-from django.urls import (reverse, NoReverseMatch)  # django2.0
+from django.urls import NoReverseMatch, reverse  # django2.0
 from django.utils.html import escape
 from django.utils.safestring import mark_safe
 

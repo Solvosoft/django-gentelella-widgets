@@ -1,21 +1,24 @@
 from django import forms
 
+from demoapp.gtselects import ProductByCategoryLookup
+from demoapp.models import Product, ProductCategory, WidgetShowcase
 from djgentelella.fields.extras import QuantityUnitField, RangePairField, RatingField
 from djgentelella.fields.imagecrop import ImageCropField
 from djgentelella.fields.lov import LOVChoiceField
 from djgentelella.forms.forms import GTForm
+from djgentelella.views.select2autocomplete import lookup_queryset
 from djgentelella.widgets import core as genwidgets
-from djgentelella.widgets.extras import ComboboxInput, QRCodeInput, RangeInput, \
-    SwitchInput
+from djgentelella.widgets.extras import (
+    ComboboxInput,
+    QRCodeInput,
+    RangeInput,
+    SwitchInput,
+)
 from djgentelella.widgets.geocoding import GeocodedAddressInput
 from djgentelella.widgets.lov import LOVPopupSelect
 from djgentelella.widgets.maps import MapPointInput
 from djgentelella.widgets.markdown import MarkdownInput
 from djgentelella.widgets.selects import AutocompleteSelect
-from djgentelella.views.select2autocomplete import lookup_queryset
-
-from demoapp.gtselects import ProductByCategoryLookup
-from demoapp.models import Product, ProductCategory, WidgetShowcase
 
 CATEGORIES = ['Hardware', 'Software', 'Services', 'Training']
 

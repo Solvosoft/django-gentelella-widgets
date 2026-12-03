@@ -16,7 +16,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.db import transaction
 from django.db.models import Q
-from django.template import Template, Context
+from django.template import Context, Template
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.html import strip_tags
@@ -25,24 +25,28 @@ from djgentelella.async_notification.attachments import can_read_attachment
 from djgentelella.async_notification.backends import get_backend
 from djgentelella.async_notification.interfaces import get_basemodel_info
 from djgentelella.async_notification.models import (
-    EmailNotification, EmailTemplate, AttachedFile,
-    NewsLetterTask, suppressed_emails, consented_emails,
+    AttachedFile,
+    EmailNotification,
+    EmailTemplate,
+    NewsLetterTask,
+    consented_emails,
+    suppressed_emails,
 )
 from djgentelella.async_notification.preview import wrap_in_base_template
 from djgentelella.async_notification.resolvers import RecipientResolverRegistry
-from djgentelella.async_notification.unsubscribe import unsubscribe_headers
 from djgentelella.async_notification.settings import (
-    ASYNC_NOTIFICATION_MAX_PER_MAIL,
-    ASYNC_NOTIFICATION_MAX_RETRIES,
-    ASYNC_NOTIFICATION_RETRY_DELAY,
-    ASYNC_NOTIFICATION_RATE_LIMIT,
-    ASYNC_NOTIFICATION_REQUIRE_OPTIN,
-    ASYNC_NOTIFICATION_MAILING_ADDRESS,
-    ASYNC_NOTIFICATION_LIST_ID,
     ASYNC_BCC,
     ASYNC_CC,
     ASYNC_NEWSLETTER_SEVER_CONFIGS,
+    ASYNC_NOTIFICATION_LIST_ID,
+    ASYNC_NOTIFICATION_MAILING_ADDRESS,
+    ASYNC_NOTIFICATION_MAX_PER_MAIL,
+    ASYNC_NOTIFICATION_MAX_RETRIES,
+    ASYNC_NOTIFICATION_RATE_LIMIT,
+    ASYNC_NOTIFICATION_REQUIRE_OPTIN,
+    ASYNC_NOTIFICATION_RETRY_DELAY,
 )
+from djgentelella.async_notification.unsubscribe import unsubscribe_headers
 
 logger = logging.getLogger(__name__)
 

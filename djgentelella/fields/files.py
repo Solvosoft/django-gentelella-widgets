@@ -7,10 +7,10 @@ from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
-from djgentelella.jsonutils import loads as json_loads
 from djgentelella.chunked_upload.utils import find_upload, request_user
 from djgentelella.firmador_digital.access import same_object
 from djgentelella.firmador_digital.signvalue_utils import ValueDSParser
+from djgentelella.jsonutils import loads as json_loads
 
 
 class GTBase64FileField(serializers.FileField):

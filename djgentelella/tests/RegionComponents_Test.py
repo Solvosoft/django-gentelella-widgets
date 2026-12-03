@@ -9,8 +9,8 @@ from unittest import mock
 from django.contrib.auth.models import User
 from django.contrib.sites.models import Site
 from django.db import connection
-from django.test import RequestFactory, TestCase, override_settings
 from django.template import Engine
+from django.test import RequestFactory, TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
@@ -19,12 +19,14 @@ from rest_framework.test import APIRequestFactory
 import demoapp
 from demoapp.models import Meetup
 from djgentelella.datasources.base import (
-    ModelDataSource, register_datasource, unregister_datasource,
+    ModelDataSource,
+    register_datasource,
+    unregister_datasource,
 )
-from djgentelella.designs import engine, publishing, registry, regions
+from djgentelella.designs import engine, publishing, regions, registry
 from djgentelella.designs.exposure import expose
-from djgentelella.tests.DesignsPages_Test import grant
 from djgentelella.tests.Designs_Test import DesignState, design, node
+from djgentelella.tests.DesignsPages_Test import grant
 from djgentelella.views.listAreaViewset import ListAreaViewset
 
 FAST_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']

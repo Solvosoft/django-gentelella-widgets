@@ -21,8 +21,10 @@ from djgentelella.designs.builds import RowButton, RowLink
 from djgentelella.designs.pipeline import register_process, unregister_process
 from djgentelella.designs.regions import CardsBuild, CardsViewSet
 from djgentelella.designs.row_buttons import RowButtonsMixin
-from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement, \
-    BaseInlineObjectManagement
+from djgentelella.objectmanagement import (
+    AuthAllPermBaseObjectManagement,
+    BaseInlineObjectManagement,
+)
 from djgentelella.permission_management import AllPermissionByAction
 from djgentelella.serializers import DataTableSerializer
 from djgentelella.tests.Designs_Test import design, node

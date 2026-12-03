@@ -18,10 +18,15 @@ from django.urls import reverse
 from demoapp.models import InputMask
 from djgentelella.async_notification import views
 from djgentelella.async_notification.models import (
-    AttachedFile, EmailNotification, EmailTemplate, NewsLetter,
+    AttachedFile,
+    EmailNotification,
+    EmailTemplate,
+    NewsLetter,
 )
 from djgentelella.async_notification.resolvers import (
-    ContentTypeResolver, RecipientResolverRegistry, internal_model_allowed,
+    ContentTypeResolver,
+    RecipientResolverRegistry,
+    internal_model_allowed,
 )
 from djgentelella.async_notification.sending import _get_attachments
 

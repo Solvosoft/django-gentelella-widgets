@@ -10,7 +10,12 @@ from rest_framework.test import APIClient
 from djgentelella.history.filterset import HistoryFilterSet
 from djgentelella.history.serializers import HistorySerializer
 from djgentelella.history.utils import (
-    ACTIONS, SECRET_READ, action_label, add_log, register_action, system_user,
+    ACTIONS,
+    SECRET_READ,
+    action_label,
+    add_log,
+    register_action,
+    system_user,
 )
 from djgentelella.models import MenuItem
 

@@ -137,7 +137,9 @@ class DBLOV(LOV):
 
     def get_source(self, request):
         # Optional app: only importable when it is installed.
-        from djgentelella.datasources.base import get_datasource  # noqa: PLC0415 -- optional app
+        from djgentelella.datasources.base import (  # noqa: PLC0415 -- optional app
+            get_datasource,
+        )
         try:
             return get_datasource((self.row.source or {}).get('datasource'),
                                   self._request(request))
@@ -239,8 +241,12 @@ def _source_errors(data, path, site, user):
         return errors
     try:
         # Optional app: only importable when it is installed.
-        from djgentelella.datasources.base import get_datasource  # noqa: PLC0415 -- optional app
-        from djgentelella.datasources.query import validate_params  # noqa: PLC0415 -- optional app
+        from djgentelella.datasources.base import (  # noqa: PLC0415 -- optional app
+            get_datasource,
+        )
+        from djgentelella.datasources.query import (  # noqa: PLC0415 -- optional app
+            validate_params,
+        )
     except (ImportError, RuntimeError):
         return [Error(path + '.source', _('data sources are not installed'))]
     request = site_request(site, user)

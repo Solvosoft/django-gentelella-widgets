@@ -3,20 +3,19 @@ import re
 import uuid
 
 from django.conf import settings
-from django.test import Client
-from django.test import TestCase, RequestFactory, override_settings
+from django.contrib.auth import get_user_model
+from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import formats
-from django.utils.timezone import now, localtime
+from django.utils.timezone import localtime, now
 from rest_framework import status
-from rest_framework.exceptions import NotFound, NotAuthenticated
+from rest_framework.exceptions import NotAuthenticated, NotFound
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.test import APIClient
 
 from demoapp.views import create_notification
 from djgentelella.models import Notification
 from djgentelella.notification.base import NotificationViewSet
-from django.contrib.auth import get_user_model
 
 #: Each test signs users in: a fast hasher keeps it from spending seconds
 #: per test hashing their passwords (PBKDF2).

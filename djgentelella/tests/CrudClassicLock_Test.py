@@ -14,7 +14,9 @@ from djgentelella.designs import factories
 from djgentelella.locking import OptimisticLockFormMixin, object_version
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import (
-    ALL_PRODUCT_PERMS, DataDesignTestCase, product_form,
+    ALL_PRODUCT_PERMS,
+    DataDesignTestCase,
+    product_form,
 )
 from djgentelella.tests.Locking_Test import without_csrf
 

@@ -22,10 +22,16 @@ from demoapp.models import Product, ProductCategory, ProductTag
 from djgentelella.datasources.export import row_limit
 from djgentelella.history.api import BaseViewSetWithLogs, HistoryViewSet
 from djgentelella.history.diffs import (
-    diff, is_sensitive, public_extra, redact, snapshot,
+    diff,
+    is_sensitive,
+    public_extra,
+    redact,
+    snapshot,
 )
 from djgentelella.history.serializers import (
-    HistoryDataTableSerializer, HistoryRelationsMixin, HistorySerializer,
+    HistoryDataTableSerializer,
+    HistoryRelationsMixin,
+    HistorySerializer,
 )
 from djgentelella.history.utils import add_log
 from djgentelella.models import HistoryRelation as LogRelation
@@ -485,7 +491,10 @@ class ExportViewsetTests(DiffBase):
     def test_ods(self):
         from odf import teletype  # noqa: PLC0415 -- optional dependency
         from odf.opendocument import load  # noqa: PLC0415 -- optional dependency
-        from odf.table import TableCell, TableRow  # noqa: PLC0415 -- optional dependency
+        from odf.table import (  # noqa: PLC0415 -- optional dependency
+            TableCell,
+            TableRow,
+        )
         status, content = self.export(fmt='ods')
         self.assertEqual(status, 200)
         rows = load(BytesIO(content)).getElementsByType(TableRow)

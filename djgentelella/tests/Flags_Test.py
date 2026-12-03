@@ -8,7 +8,6 @@ from django.test import SimpleTestCase
 from django.urls import NoReverseMatch, reverse
 
 from djgentelella import __version__
-
 from djgentelella.flags import (
     flag_url,
     get_flag_codes,

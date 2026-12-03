@@ -1,10 +1,14 @@
-from demoapp.models import Customer
-from djgentelella.pagination import GTLimitOffsetPagination
-from demoapp.trash.serializer import CustomerSerializer, CustomerDataTableSerializer, \
-    CustomerValidateSerializer
-from rest_framework.filters import SearchFilter, OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.filters import OrderingFilter, SearchFilter
+
+from demoapp.models import Customer
+from demoapp.trash.serializer import (
+    CustomerDataTableSerializer,
+    CustomerSerializer,
+    CustomerValidateSerializer,
+)
 from djgentelella.history.api import BaseViewSetWithLogs
+from djgentelella.pagination import GTLimitOffsetPagination
 
 
 class CustomerViewSet(BaseViewSetWithLogs):

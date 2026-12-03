@@ -17,7 +17,11 @@ from djgentelella.forms.forms import GTForm
 from djgentelella.models import MenuItem
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import (
-    ALL_PRODUCT_PERMS, DataDesignTestCase, load, product_form, table,
+    ALL_PRODUCT_PERMS,
+    DataDesignTestCase,
+    load,
+    product_form,
+    table,
 )
 
 FLAG = 'conditions_data'

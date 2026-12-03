@@ -2,28 +2,28 @@ import re
 from dataclasses import dataclass, field
 
 from django.forms import (
-    PasswordInput as DJPasswordInput,
-    FileInput as DJFileInput,
+    CheckboxInput as DJCheckboxInput,
+    CheckboxSelectMultiple as DJCheckboxSelectMultiple,
     ClearableFileInput as DJClearableFileInput,
-    Textarea as DJTextarea,
     DateInput as DJDateInput,
     DateTimeInput as DJDateTimeInput,
-    TimeInput as DJTimeInput,
-    CheckboxInput as DJCheckboxInput,
+    FileInput as DJFileInput,
+    PasswordInput as DJPasswordInput,
     Select as DJSelect,
-    SplitHiddenDateTimeWidget as DJSplitHiddenDateTimeWidget,
-    CheckboxSelectMultiple as DJCheckboxSelectMultiple,
-    SelectMultiple as DJSelectMultiple,
     SelectDateWidget as DJSelectDateWidget,
+    SelectMultiple as DJSelectMultiple,
     SplitDateTimeWidget as DJSplitDateTimeWidget,
+    SplitHiddenDateTimeWidget as DJSplitHiddenDateTimeWidget,
+    Textarea as DJTextarea,
+    TimeInput as DJTimeInput,
 )
 from django.forms.widgets import Input as DJInput
 from django.urls import reverse_lazy
 from django.utils import formats
 from django.utils.translation import gettext as _
 
-from djgentelella.jsonutils import loads as json_loads
 from djgentelella.chunked_upload.constants import COMPLETE
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.models import ChunkedUpload
 
 

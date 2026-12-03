@@ -1,6 +1,6 @@
 from django.http import HttpResponse
 
-from djgentelella.settings import ENCODER, CONTENT_TYPE
+from djgentelella.settings import CONTENT_TYPE, ENCODER
 
 
 class Response(HttpResponse):

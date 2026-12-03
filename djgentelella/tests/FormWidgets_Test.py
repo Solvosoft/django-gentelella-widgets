@@ -19,9 +19,9 @@ from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
+import djgentelella
 from demoapp.formwidgets.forms import WidgetShowcaseForm
 from demoapp.models import WidgetShowcase
-import djgentelella
 from djgentelella import geocoding
 from djgentelella.fields.extras import RangePairField, RatingField
 from djgentelella.fields.imagecrop import ImageCropField
@@ -29,8 +29,14 @@ from djgentelella.fields.lov import LOVChoiceField
 from djgentelella.forms import widgetmap
 from djgentelella.forms.forms import GTForm
 from djgentelella.markdown import render_markdown
-from djgentelella.widgets.extras import ComboboxInput, QRCodeInput, \
-    RangeInput, RangePairInput, StarRatingInput, SwitchInput
+from djgentelella.widgets.extras import (
+    ComboboxInput,
+    QRCodeInput,
+    RangeInput,
+    RangePairInput,
+    StarRatingInput,
+    SwitchInput,
+)
 from djgentelella.widgets.geocoding import GeocodedAddressInput
 from djgentelella.widgets.imagecrop import ImageCropInput
 from djgentelella.widgets.lov import LOVPopupSelect

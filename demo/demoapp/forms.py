@@ -2,18 +2,27 @@ from django import forms
 from django.forms import FileInput
 
 from djgentelella.forms.forms import GTForm
-from djgentelella.widgets import core as genwidgets
-from djgentelella.widgets import files
-from djgentelella.widgets import numberknobinput as knobwidget
-from djgentelella.widgets import tagging
-from djgentelella.widgets import tinymce
+from djgentelella.widgets import (
+    core as genwidgets,
+    files,
+    numberknobinput as knobwidget,
+    tagging,
+    tinymce,
+)
 from djgentelella.widgets.selects import (
     AutocompleteSelect,
     AutocompleteSelectImage,
     AutocompleteSelectMultiple,
 )
-from .models import Foo, Person, Community, YesNoInput, ObjectManagerDemoModel, \
-    ObjectManagerDemoNote
+
+from .models import (
+    Community,
+    Foo,
+    ObjectManagerDemoModel,
+    ObjectManagerDemoNote,
+    Person,
+    YesNoInput,
+)
 
 
 class FooModelForm(GTForm, forms.ModelForm):

@@ -29,11 +29,11 @@ from django import forms
 from django.utils.translation import gettext as _
 
 from djgentelella.designs.exposure import limit_form_choices, request_site
+from djgentelella.designs.jsonschema import validate
 from djgentelella.fields.lov import LOVChoiceField, LOVIntegerChoiceField
 from djgentelella.forms import widgetmap
 from djgentelella.forms.dynamic import When
 from djgentelella.forms.dynamic_server import RULES_SCHEMA, rule_errors
-from djgentelella.designs.jsonschema import validate
 from djgentelella.forms.forms import GTForm
 from djgentelella.groute import routes
 

@@ -1,8 +1,7 @@
+from demoapp.models import Place
 from djgentelella.fields.maps import parse_point
 from djgentelella.groute import register_lookups
 from djgentelella.views.maps import BaseMapView
-
-from demoapp.models import Place
 
 
 @register_lookups(prefix='places', basename='placesmap')

@@ -23,7 +23,10 @@ from django.utils import timezone, translation
 from demoapp import models as demo
 from djgentelella.datasources import query
 from djgentelella.datasources.base import (
-    DataSourceUnavailable, ModelDataSource, api_error, register_datasource,
+    DataSourceUnavailable,
+    ModelDataSource,
+    api_error,
+    register_datasource,
     unregister_datasource,
 )
 from djgentelella.designs import engine, jsonschema, publishing
@@ -32,7 +35,11 @@ from djgentelella.designs.grid import grid_page_context
 from djgentelella.forms import widgetmap
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.SourceReadOnly_Test import (
-    REMOTE, ReadOnlyBase, RemoteSource, grid, listing,
+    REMOTE,
+    ReadOnlyBase,
+    RemoteSource,
+    grid,
+    listing,
 )
 from djgentelella.widgets import extras, geocoding, imagecrop, markdown
 

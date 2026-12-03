@@ -11,11 +11,15 @@ from django.urls import reverse, set_script_prefix
 
 from demoapp.models import Product, ProductCategory
 from djgentelella.datasources.base import (
-    DataSourceUnavailable, ModelDataSource, register_datasource, unregister_datasource,
+    DataSourceUnavailable,
+    ModelDataSource,
+    register_datasource,
+    unregister_datasource,
 )
 from djgentelella.designs import engine, factories, publishing
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import product_form, table
+
 from .base import endpoint
 
 HIDDEN = {'column_conditions': {'price': {'perm': 'demoapp.nobody_has_it'}}}

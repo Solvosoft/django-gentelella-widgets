@@ -37,7 +37,6 @@ Its endpoint (``gtapis/designs/<page>/<node>/``) answers
 """
 
 from dataclasses import dataclass, field
-
 from urllib.parse import quote
 
 from django import forms
@@ -48,8 +47,7 @@ from django.http import Http404
 from django.template.loader import render_to_string
 from django.urls import NoReverseMatch, reverse
 from django.utils.safestring import mark_safe
-from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext as _, gettext_lazy
 from rest_framework import viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
@@ -57,16 +55,25 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
-from djgentelella.parsers import SafeParsersMixin
 from djgentelella.designs import row_buttons
 from djgentelella.designs.builds import DataBuild
 from djgentelella.designs.components import Endpoint, RuntimeComponent
 from djgentelella.designs.data_components import (
-    NOT_LISTABLE, allowed_fields, data_build, endpoint_url, flows_installed,
-    json_config, kind_of, label, no_permission, resolve_site_field, sample_value,
+    NOT_LISTABLE,
+    allowed_fields,
+    data_build,
+    endpoint_url,
+    flows_installed,
+    json_config,
+    kind_of,
+    label,
+    no_permission,
+    resolve_site_field,
+    sample_value,
 )
-from djgentelella.sites import get_current_site, site_q
 from djgentelella.flows.exceptions import TransitionNotAllowed
+from djgentelella.parsers import SafeParsersMixin
+from djgentelella.sites import get_current_site, site_q
 
 __all__ = ['FLOW_KANBAN_COMPONENTS', 'FlowKanbanBuild', 'FlowKanbanComponent',
            'FlowKanbanViewSet', 'TEMPLATE', 'TRANSIENT', 'board', 'board_queryset',
@@ -201,7 +208,11 @@ def card(flow, build, obj, moves, request=None, url=''):
     """What the card template shows of ``obj`` (annotated by the board), with
     the buttons ``request`` may use on it (``url``: the endpoint)."""
     # Optional app (see kanban_flow).
-    from djgentelella.flows.base import COMPLETED, LIVE, RUNNING  # noqa: PLC0415 -- optional app
+    from djgentelella.flows.base import (  # noqa: PLC0415 -- optional app
+        COMPLETED,
+        LIVE,
+        RUNNING,
+    )
     from djgentelella.flows.models import FlowInstance  # noqa: PLC0415 -- optional app
     meta = build.model._meta
     title = (field_value(obj, meta.get_field(build.title_field))
@@ -643,7 +654,9 @@ class FlowKanbanViewSet(row_buttons.RowButtonsMixin, SafeParsersMixin,
     def move(self, request, pk=None, *args, **kwargs):
         """Run ``transition`` on the object, through ``Flow.run``."""
         # Optional app (see kanban_flow).
-        from djgentelella.flows.models import FlowInstance  # noqa: PLC0415 -- optional app
+        from djgentelella.flows.models import (  # noqa: PLC0415 -- optional app
+            FlowInstance,
+        )
         obj = self.get_object(pk)
         if not hasattr(request.data, 'get'):
             return Response({'detail': _('the body must be an object')}, status=400)

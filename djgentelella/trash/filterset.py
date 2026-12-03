@@ -1,7 +1,7 @@
 from django_filters import DateTimeFromToRangeFilter
 from django_filters.rest_framework import FilterSet
-from djgentelella.fields.drfdatetime import DateTimeRangeTextWidget
 
+from djgentelella.fields.drfdatetime import DateTimeRangeTextWidget
 from djgentelella.models import Trash
 
 

@@ -2,6 +2,7 @@ from django.forms import ClearableFileInput as DJClearableFileInput
 from django.utils.translation import gettext_lazy as _
 
 from djgentelella.assets import versioned_static
+
 from .core import js_widget_name, update_kwargs
 
 

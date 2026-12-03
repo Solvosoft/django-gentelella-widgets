@@ -74,7 +74,11 @@ def build_db(rebuild):
 # ------------------------------------------------------------ child side
 
 def discover_urls(patterns=None, prefix=''):
-    from django.urls import URLPattern, URLResolver, get_resolver  # noqa: PLC0415 -- after setup
+    from django.urls import (  # noqa: PLC0415 -- after setup
+        URLPattern,
+        URLResolver,
+        get_resolver,
+    )
     if patterns is None:
         patterns = get_resolver().url_patterns
     found = []

@@ -8,7 +8,8 @@ from django.views.generic import View
 from djgentelella.exceptions import ChunkedUploadError
 from djgentelella.models import ChunkedUpload
 from djgentelella.settings import MAX_BYTES
-from .constants import http_status, COMPLETE
+
+from .constants import COMPLETE, http_status
 from .response import Response
 
 

@@ -22,7 +22,9 @@ from djgentelella.designs.data_components import find_flow
 from djgentelella.flows.base import Flow, Transition
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import (
-    ALL_PRODUCT_PERMS, DataDesignTestCase, product_form,
+    ALL_PRODUCT_PERMS,
+    DataDesignTestCase,
+    product_form,
 )
 from djgentelella.tests.DesignsHooks_Test import gtconfig
 from djgentelella.tests.FlowKanban_Test import FLOW, KanbanBase, kanban

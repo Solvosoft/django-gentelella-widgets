@@ -8,9 +8,9 @@ from django_filters import (
 from django_filters.widgets import CSVWidget
 from rest_framework import serializers
 
-from demoapp.models import ObjectManagerDemoModel, ObjectManagerDemoNote, Country
+from demoapp.models import Country, ObjectManagerDemoModel, ObjectManagerDemoNote
 from djgentelella.fields.drfdatetime import DateRangeTextWidget, DateTimeRangeTextWidget
-from djgentelella.fields.files import GTBase64FileField, ChunkedFileField
+from djgentelella.fields.files import ChunkedFileField, GTBase64FileField
 from djgentelella.serializers import GTDateField, GTDateTimeField
 from djgentelella.serializers.selects import GTS2SerializerBase
 

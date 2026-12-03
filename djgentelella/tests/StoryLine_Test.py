@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ImproperlyConfigured
 from django.forms import formset_factory
-from django.template import Template, Context
+from django.template import Context, Template
 from django.test import TestCase
 
 from djgentelella.views.storyline import OptionsSerializer

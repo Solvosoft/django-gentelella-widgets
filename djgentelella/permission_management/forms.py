@@ -1,11 +1,10 @@
 from django import forms
+from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 
 from djgentelella.forms.forms import GTForm
-from djgentelella.settings import Group
-from djgentelella.settings import USER_MODEL_BASE, GROUP_MODEL_BASE
+from djgentelella.settings import GROUP_MODEL_BASE, USER_MODEL_BASE, Group
 
-from django.contrib.auth import get_user_model
 User = get_user_model()
 
 

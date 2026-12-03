@@ -1,10 +1,11 @@
+from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from rest_framework.authentication import SessionAuthentication
 
 from djgentelella.groute import register_lookups
 from djgentelella.permission_management import AnyPermissionByAction
 from djgentelella.views.select2autocomplete import BaseSelect2View
-from django.contrib.auth import get_user_model
+
 User = get_user_model()
 
 

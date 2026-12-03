@@ -14,12 +14,11 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.template import Context, Template
-from django.test import RequestFactory, TestCase, override_settings, \
-    skipUnlessDBFeature
+from django.test import RequestFactory, TestCase, override_settings, skipUnlessDBFeature
 
 from djgentelella import sites as gt_sites
-from djgentelella.checks import check_sites_installed
 from djgentelella.admin import GentelellaSettingsAdmin, MenuAdmin
+from djgentelella.checks import check_sites_installed
 from djgentelella.models import GentelellaSettings, MenuItem
 from djgentelella.sites import get_current_site, site_pk, site_q
 from djgentelella.templatetags.gentelellamenu import scope_menu_items

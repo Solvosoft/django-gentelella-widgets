@@ -22,13 +22,21 @@ import demoapp
 from demoapp.models import Department, Meetup, PurchaseRequest
 from djgentelella.datasources import query
 from djgentelella.datasources.base import (
-    Column, DataSourceUnavailable, ModelDataSource, get_datasource,
-    register_datasource, unregister_datasource,
+    Column,
+    DataSourceUnavailable,
+    ModelDataSource,
+    get_datasource,
+    register_datasource,
+    unregister_datasource,
 )
-from djgentelella.designs import engine, publishing, registry
-from djgentelella.designs.models import Page
-from djgentelella.designs import tree_timeline_metrics as ttm
+from djgentelella.designs import (
+    engine,
+    publishing,
+    registry,
+    tree_timeline_metrics as ttm,
+)
 from djgentelella.designs.exposure import expose
+from djgentelella.designs.models import Page
 from djgentelella.tests.Designs_Test import DesignState, design, node
 from djgentelella.tests.DesignsPages_Test import grant
 

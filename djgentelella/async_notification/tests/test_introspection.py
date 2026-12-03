@@ -1,10 +1,11 @@
+from django.contrib.auth.models import User
 from django.test import TestCase
 
-from djgentelella.async_notification.registry import register_context, clear_registry
 from djgentelella.async_notification.introspection import (
-    describe_model_fields, get_fields_for_context
+    describe_model_fields,
+    get_fields_for_context,
 )
-from django.contrib.auth.models import User
+from djgentelella.async_notification.registry import clear_registry, register_context
 
 
 class DescribeModelFieldsTest(TestCase):

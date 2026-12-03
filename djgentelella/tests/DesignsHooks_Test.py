@@ -15,6 +15,7 @@ from django.core.paginator import UnorderedObjectListWarning
 from django.test import RequestFactory, override_settings
 from django.urls import reverse
 
+from demoapp.models import Product, ProductCategory
 from djgentelella.authorization import authorization, set_flag
 from djgentelella.designs import engine, registry
 from djgentelella.designs.builds import FacetsBuild
@@ -22,13 +23,15 @@ from djgentelella.designs.components import ResolveContext, RuntimeComponent
 from djgentelella.designs.data_components import FacetsComponent
 from djgentelella.designs.exposure import Exposure, unexpose
 from djgentelella.flows.definitions import publish_definition
-from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.designs_fixtures.components import EchoComponent
+from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import (
-    ALL_PRODUCT_PERMS, DataDesignTestCase, load, product_form, table,
+    ALL_PRODUCT_PERMS,
+    DataDesignTestCase,
+    load,
+    product_form,
+    table,
 )
-
-from demoapp.models import Product, ProductCategory
 
 FLAG = 'hook_hooks'
 CONDITION = {'flag': FLAG}

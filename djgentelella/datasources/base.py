@@ -24,21 +24,28 @@ from dataclasses import dataclass, field as dc_field
 from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import (
-    FieldDoesNotExist, PermissionDenied,
+    FieldDoesNotExist,
+    PermissionDenied,
 )
-from django.db import DEFAULT_DB_ALIAS, OperationalError, connections, models, \
-    transaction
+from django.db import (
+    DEFAULT_DB_ALIAS,
+    OperationalError,
+    connections,
+    models,
+    transaction,
+)
 from django.urls import NoReverseMatch, reverse
 from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from rest_framework import status
 from rest_framework.exceptions import (
-    APIException, ValidationError as DRFValidationError,
+    APIException,
+    ValidationError as DRFValidationError,
 )
 
+from djgentelella.autodiscover import autodiscover_once
 from djgentelella.scoped import for_request, scope_of
 from djgentelella.sites import get_current_site, site_q, site_request
-from djgentelella.autodiscover import autodiscover_once
 
 logger = logging.getLogger(__name__)
 

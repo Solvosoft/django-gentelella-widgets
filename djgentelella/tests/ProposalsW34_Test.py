@@ -22,25 +22,29 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 from demoapp.models import Product, ProductCategory
 from djgentelella.datasources import api
 from djgentelella.datasources.base import (
-    DataSourceUnavailable, ModelDataSource, RestrictedDataSource, query_timeout,
-    register_datasource, restricted, unregister_datasource,
+    DataSourceUnavailable,
+    ModelDataSource,
+    RestrictedDataSource,
+    query_timeout,
+    register_datasource,
+    restricted,
+    unregister_datasource,
 )
+from djgentelella.designs import engine, factories
+from djgentelella.designs.models import Page
 from djgentelella.designs.openapi import openapi_parameters
 from djgentelella.designs.regions import CalendarViewSet, MapViewSet
 from djgentelella.designs.source_tables import SourceTableViewSet
+from djgentelella.flows import Flow, Transition
 from djgentelella.models import Notification, PushSubscription
 from djgentelella.pwa import push
 from djgentelella.pwa.backends import LocmemPushBackend
 from djgentelella.pwa.manifest import build_manifest, worker_config
 from djgentelella.serializers.selects import GTS2SerializerBase
-from djgentelella.tests.PwaPush_Test import AUTH, FCM, P256DH, subscription_json
-from djgentelella.designs import engine
-from djgentelella.designs.models import Page
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import DataDesignTestCase, load
+from djgentelella.tests.PwaPush_Test import AUTH, FCM, P256DH, subscription_json
 from djgentelella.utils import set_settings
-from djgentelella.designs import factories
-from djgentelella.flows import Flow, Transition
 
 LOCMEM = 'djgentelella.pwa.backends.LocmemPushBackend'
 FAST = ['django.contrib.auth.hashers.MD5PasswordHasher']

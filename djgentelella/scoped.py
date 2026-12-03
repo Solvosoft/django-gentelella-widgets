@@ -51,6 +51,7 @@ from asgiref.sync import iscoroutinefunction, markcoroutinefunction
 from django.conf import settings
 from django.http import HttpRequest
 from django.utils.module_loading import import_string
+
 from djgentelella import sites
 
 logger = logging.getLogger(__name__)
@@ -105,7 +106,9 @@ def _is_backend(path):
     if path == BACKEND:
         return True
     # It imports the models.
-    from djgentelella.scoped_backend import ScopePermissionBackend  # noqa: PLC0415 -- app registry
+    from djgentelella.scoped_backend import (  # noqa: PLC0415 -- app registry
+        ScopePermissionBackend,
+    )
     try:
         return issubclass(import_string(path), ScopePermissionBackend)
     except (ImportError, TypeError):

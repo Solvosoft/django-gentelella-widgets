@@ -11,7 +11,10 @@ from demoapp.models import PurchaseRequest
 from djgentelella.designs import engine, registry
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import (
-    ALL_PRODUCT_PERMS, DataDesignTestCase, product_form, table,
+    ALL_PRODUCT_PERMS,
+    DataDesignTestCase,
+    product_form,
+    table,
 )
 from djgentelella.tests.DesignsHooks_Test import HookReport
 

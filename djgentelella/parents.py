@@ -1,7 +1,10 @@
 """Views about the rows of one parent object, named in the URL."""
 
-from django.core.exceptions import ImproperlyConfigured, PermissionDenied, \
-    ValidationError
+from django.core.exceptions import (
+    ImproperlyConfigured,
+    PermissionDenied,
+    ValidationError,
+)
 from django.http import Http404
 from django.utils.translation import gettext as _
 

@@ -2,11 +2,13 @@ import datetime
 
 from django.test import TestCase
 
-from djgentelella.async_notification.registry import register_context, clear_registry
 from djgentelella.async_notification.preview import (
-    DummyContextObject, AutoPreviewProvider,
-    build_dummy_context, render_preview
+    AutoPreviewProvider,
+    DummyContextObject,
+    build_dummy_context,
+    render_preview,
 )
+from djgentelella.async_notification.registry import clear_registry, register_context
 
 
 class DummyContextObjectTest(TestCase):

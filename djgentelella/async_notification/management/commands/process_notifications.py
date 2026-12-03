@@ -11,10 +11,13 @@ from django.db.models import Q
 from django.utils import timezone
 
 from djgentelella.async_notification.models import (
-    AttachedFile, EmailNotification, NewsLetterTask
+    AttachedFile,
+    EmailNotification,
+    NewsLetterTask,
 )
 from djgentelella.async_notification.sending import (
-    do_send_notification, do_send_newsletter
+    do_send_newsletter,
+    do_send_notification,
 )
 from djgentelella.async_notification.settings import (
     ASYNC_NOTIFICATION_RETRY_DELAY,

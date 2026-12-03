@@ -7,8 +7,8 @@ from types import SimpleNamespace
 from unittest import mock
 
 from django import forms
-from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.admin.models import CHANGE
+from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.sites.models import Site
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -16,24 +16,23 @@ from django.core.files.base import ContentFile
 from django.http import Http404, HttpResponse
 from django.template import Context, Template
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
-
 from rest_framework.exceptions import PermissionDenied as DRFDenied
 
 from demoapp.models import Department, Product, ProductCategory
 from djgentelella.datasources.base import Column
-from djgentelella.fields.extras import Quantity, QuantityUnitField
-from djgentelella.forms.forms import GTForm
 from djgentelella.designs import factories
 from djgentelella.designs.exposure import expose
 from djgentelella.designs.grid import GridMixin
-from djgentelella.history.api import HistoryViewSet
-from djgentelella.history.sources import ObjectHistorySource
-from djgentelella.history.utils import add_log
 from djgentelella.feedback.conf import ANSWER_PERMISSION, REVIEW_PERMISSION
 from djgentelella.feedback.views import own_q, reviewer_queryset
+from djgentelella.fields.extras import Quantity, QuantityUnitField
 from djgentelella.flows.base import Flow
 from djgentelella.flows.models import FlowInstance, Task
 from djgentelella.flows.views import visible_tasks
+from djgentelella.forms.forms import GTForm
+from djgentelella.history.api import HistoryViewSet
+from djgentelella.history.sources import ObjectHistorySource
+from djgentelella.history.utils import add_log
 from djgentelella.locking import object_version
 from djgentelella.models import Feedback, MenuItem
 from djgentelella.parents import find_parent
@@ -42,13 +41,17 @@ from djgentelella.scoped import global_row_denied, has_global_perm, using_scope
 from djgentelella.tests import Scoped_Test
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import (
-    ALL_PRODUCT_PERMS, DataDesignTestCase, grant, product_form, table,
+    ALL_PRODUCT_PERMS,
+    DataDesignTestCase,
+    grant,
+    product_form,
+    table,
 )
 from djgentelella.tests.InteractiveGrid_Test import GridTestCase
 from djgentelella.tests.Scoped_Test import ScopedBase
 from djgentelella.theme import views as theme_views
-from djgentelella.trash.api import TrashViewSet
 from djgentelella.translations import transfer, views
+from djgentelella.trash.api import TrashViewSet
 from djgentelella.views.select2autocomplete import BaseSelect2View, lookup_queryset
 from djgentelella.widgets.selects import AutocompleteSelect
 

@@ -6,17 +6,22 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils import timezone
 
-from djgentelella.async_notification.tests import (
-    AsyncNotificationTestBase, AsyncNotificationAPITestBase,
+from djgentelella.async_notification.interfaces import (
+    clear_basemodels,
+    register_news_basemodel,
 )
 from djgentelella.async_notification.models import (
-    AttachedFile, EmailNotification, NewsLetter, NewsLetterTemplate,
+    AttachedFile,
+    EmailNotification,
+    NewsLetter,
     NewsLetterTask,
-)
-from djgentelella.async_notification.interfaces import (
-    register_news_basemodel, clear_basemodels,
+    NewsLetterTemplate,
 )
 from djgentelella.async_notification.sending import do_send_newsletter
+from djgentelella.async_notification.tests import (
+    AsyncNotificationAPITestBase,
+    AsyncNotificationTestBase,
+)
 from djgentelella.async_notification.tests.test_interfaces import UserInterface
 from djgentelella.async_notification.tests.test_sending import PNG_BYTES
 

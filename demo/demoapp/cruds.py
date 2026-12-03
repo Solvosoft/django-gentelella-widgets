@@ -1,4 +1,4 @@
-from demoapp.models import Person, Country
+from demoapp.models import Country, Person
 from djgentelella.cruds.base import CRUDView
 from djgentelella.models import MenuItem
 

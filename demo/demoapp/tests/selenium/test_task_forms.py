@@ -10,7 +10,8 @@ from django.test import tag
 from demoapp.models import Country
 from djgentelella.flows import get_flow, publish_definition, register_task_form
 from djgentelella.flows.models import Task
-from .base import By, EC, SeleniumTestCase
+
+from .base import EC, By, SeleniumTestCase
 
 
 @register_task_form('demoapp.selenium.check')

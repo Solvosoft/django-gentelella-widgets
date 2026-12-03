@@ -2,9 +2,9 @@
 
 import copy
 import json
+import time
 from pathlib import Path
 from types import SimpleNamespace
-import time
 from unittest import mock
 
 from django.contrib.auth.models import Permission, User
@@ -19,10 +19,14 @@ from djgentelella.designs.components import ResolveContext, RuntimeComponent
 from djgentelella.designs.exposure import expose, exposed_models, get_exposure
 from djgentelella.designs.jsonschema import Error, validate
 from djgentelella.designs.models import Page, normalize_path
-from djgentelella.sites import get_current_site, site_q
 from djgentelella.forms.forms import GTForm
+from djgentelella.sites import get_current_site, site_q
 from djgentelella.tests.designs_fixtures.components import (
-    Discovered, EchoComponent, FormComponent, LoudHtml)
+    Discovered,
+    EchoComponent,
+    FormComponent,
+    LoudHtml,
+)
 
 FIXTURES = Path(__file__).resolve().parent / 'designs_fixtures'
 #: An app config stand-in whose gtdesigns module is designs_fixtures/gtdesigns.py.

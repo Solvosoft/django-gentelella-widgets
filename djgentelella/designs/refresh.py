@@ -49,7 +49,9 @@ def resolve_refresh(rctx, props, path, nodes):
     """The ``refresh`` prop checked against ``nodes`` (``{id: type}``): a list of
     dicts."""
     # The registry imports the components, which import this module.
-    from djgentelella.designs.registry import get_components  # noqa: PLC0415 -- circular
+    from djgentelella.designs.registry import (  # noqa: PLC0415 -- circular
+        get_components,
+    )
     components = get_components()
     result = []
     for index, item in enumerate(props.get('refresh') or []):
@@ -91,7 +93,11 @@ def refused(status):
 def node_html(request, page, resolved, node_id):
     """The answer of ``<node>/_html/``: ``{"html"}``."""
     # They import the components, which import this module.
-    from djgentelella.designs import engine, pipeline, views  # noqa: PLC0415 -- circular
+    from djgentelella.designs import (  # noqa: PLC0415 -- circular
+        engine,
+        pipeline,
+        views,
+    )
     if request.method != 'GET':
         return refused(403)
     node = resolved.nodes.get(node_id)

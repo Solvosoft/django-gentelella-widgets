@@ -4,8 +4,14 @@ from django.urls import reverse
 
 from demoapp.flowdemos.seed import seed, task_of
 from demoapp.flowdemos.views import DEMOS
-from demoapp.models import Event, EditorialDocument, ExpenseReport, LeaveRequest, \
-    PurchaseRequest, SupportTicket
+from demoapp.models import (
+    EditorialDocument,
+    Event,
+    ExpenseReport,
+    LeaveRequest,
+    PurchaseRequest,
+    SupportTicket,
+)
 from djgentelella.flows import get_flow
 from djgentelella.flows.models import FlowDefinition, Task
 

@@ -34,8 +34,14 @@ from django.apps import apps
 from django.utils.module_loading import import_string
 
 from djgentelella.designs import (
-    builtin, conf, data_components, flow_kanban, grid, regions,
-    tree_timeline_metrics, wizard,
+    builtin,
+    conf,
+    data_components,
+    flow_kanban,
+    grid,
+    regions,
+    tree_timeline_metrics,
+    wizard,
 )
 
 MODULE_NAME = 'gtdesigns'

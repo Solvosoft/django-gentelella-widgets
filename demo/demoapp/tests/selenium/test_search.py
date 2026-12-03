@@ -7,6 +7,7 @@ from django.test import tag
 from django.utils import timezone
 
 from demoapp.models import Country, Person
+
 from .base import EC, By, Keys, SeleniumTestCase
 
 BOX = '.gt-global-search-form input[name="q"]'

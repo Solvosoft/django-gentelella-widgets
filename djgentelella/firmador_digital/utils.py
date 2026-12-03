@@ -9,7 +9,7 @@ from django.core.cache import cache
 from django.core.files.base import ContentFile
 from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
-from requests import HTTPError, Timeout, RequestException
+from requests import HTTPError, RequestException, Timeout
 from requests.exceptions import JSONDecodeError
 
 from djgentelella.firmador_digital.models import UserSignatureConfig

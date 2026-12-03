@@ -14,7 +14,10 @@ from django.utils import timezone
 
 from djgentelella.datasources import query
 from djgentelella.datasources.base import (
-    ModelDataSource, get_datasource, register_datasource, unregister_datasource,
+    ModelDataSource,
+    get_datasource,
+    register_datasource,
+    unregister_datasource,
 )
 from djgentelella.designs import publishing
 from djgentelella.flows.actions import ActionContext

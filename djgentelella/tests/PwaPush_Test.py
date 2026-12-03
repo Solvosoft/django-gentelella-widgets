@@ -14,12 +14,19 @@ from django.core.management import call_command
 from django.db import IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.test import (
-    Client, RequestFactory, TestCase, TransactionTestCase, override_settings,
+    Client,
+    RequestFactory,
+    TestCase,
+    TransactionTestCase,
+    override_settings,
 )
 from django.urls import reverse
 
 from djgentelella.models import (
-    Notification, PushPreference, PushSubscription, push_endpoint_hash,
+    Notification,
+    PushPreference,
+    PushSubscription,
+    push_endpoint_hash,
 )
 from djgentelella.notification import create_notification
 from djgentelella.pwa import backends, push
@@ -457,8 +464,12 @@ class W33WebPushBackendTests(PushTestMixin, TestCase):
         self.assertFalse(PushSubscription.objects.exists())
 
     def test_pem_keys_are_accepted(self):
-        from cryptography.hazmat.primitives import serialization  # noqa: PLC0415 -- optional dependency
-        from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- optional dependency
+        from cryptography.hazmat.primitives import (  # noqa: PLC0415 -- optional dependency
+            serialization,
+        )
+        from cryptography.hazmat.primitives.asymmetric import (  # noqa: PLC0415 -- optional dependency
+            ec,
+        )
         pem = ec.generate_private_key(ec.SECP256R1()).private_bytes(
             serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
             serialization.NoEncryption()).decode()

@@ -9,7 +9,7 @@ from django.test import tag
 from demoapp import models
 from djgentelella.models import MenuItem
 
-from .base import By, EC, SeleniumTestCase
+from .base import EC, By, SeleniumTestCase
 
 DESIGN = Path(models.__file__).resolve().parent / 'gtdesign' / 'translated.json'
 

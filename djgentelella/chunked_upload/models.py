@@ -5,7 +5,8 @@ from django.core.files.uploadedfile import UploadedFile
 from django.db import models
 from django.utils import timezone
 
-from djgentelella.settings import EXPIRATION_DELTA, UPLOAD_TO, STORAGE
+from djgentelella.settings import EXPIRATION_DELTA, STORAGE, UPLOAD_TO
+
 from .constants import CHUNKED_UPLOAD_CHOICES, UPLOADING
 
 

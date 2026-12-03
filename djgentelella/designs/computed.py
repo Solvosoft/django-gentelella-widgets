@@ -13,7 +13,12 @@ from django.utils.translation import gettext as _
 
 from djgentelella.datasources.base import project_model_of
 from djgentelella.datasources.computed import (
-    MAX_COMPUTED, OPS, TYPES, compile_columns, expression_columns, with_computed,
+    MAX_COMPUTED,
+    OPS,
+    TYPES,
+    compile_columns,
+    expression_columns,
+    with_computed,
 )
 from djgentelella.datasources.query import FUNCTIONS, MAX_BREAKS, PERIODS, check_break
 

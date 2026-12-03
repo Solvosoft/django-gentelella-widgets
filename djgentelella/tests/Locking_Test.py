@@ -36,16 +36,21 @@ from djgentelella.authorization import authorization
 from djgentelella.cruds.base import CRUDView
 from djgentelella.designs import engine, factories
 from djgentelella.locking import (
-    OptimisticLockFormMixin, OptimisticLockMixin, lock_form_class, object_version,
+    OptimisticLockFormMixin,
+    OptimisticLockMixin,
+    lock_form_class,
+    object_version,
     parse_if_match,
 )
 from djgentelella.tests.Designs_Test import design
 from djgentelella.tests.DesignsData_Test import (
-    ALL_PRODUCT_PERMS, DataDesignTestCase, product_form, table,
+    ALL_PRODUCT_PERMS,
+    DataDesignTestCase,
+    product_form,
+    table,
 )
 from djgentelella.tests.DesignsHooks_Test import gtconfig
 from djgentelella.tests.Translations_Test import compile_catalogs
-
 
 __all__ = ['LockingVersionTests', 'LockingFormTests', 'LockingCRUDViewTests',
            'LockingAPITests', 'LockingObjectManagementTests',

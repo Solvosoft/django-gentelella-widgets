@@ -1,13 +1,12 @@
 from django import forms
 from django.contrib.auth import get_user_model
 
-from djgentelella.async_notification.tests import AsyncNotificationTestBase
 from djgentelella.async_notification.interfaces import (
     NewsLetterInterface,
-    register_news_basemodel,
+    clear_basemodels,
     get_basemodel_info,
     get_basemodels_dict,
-    clear_basemodels,
+    register_news_basemodel,
 )
 from djgentelella.async_notification.models import (
     NewsLetter,
@@ -16,6 +15,7 @@ from djgentelella.async_notification.models import (
 from djgentelella.async_notification.sending import (
     compute_newsletter_recipients,
 )
+from djgentelella.async_notification.tests import AsyncNotificationTestBase
 
 User = get_user_model()
 

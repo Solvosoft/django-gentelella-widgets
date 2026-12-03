@@ -13,7 +13,9 @@ from rest_framework.response import Response
 from demoapp.models import Product, ProductCategory
 from djgentelella.authorization import authorization
 from djgentelella.datasources.base import (
-    ModelDataSource, register_datasource, unregister_datasource,
+    ModelDataSource,
+    register_datasource,
+    unregister_datasource,
 )
 from djgentelella.designs import engine, factories, publishing
 from djgentelella.designs.pipeline import register_process, unregister_process
@@ -21,6 +23,7 @@ from djgentelella.models import ListOfValues
 from djgentelella.objectexport import ExportMixin
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import product_form, table
+
 from .base import By, SeleniumTestCase
 
 SOURCE = 'tests.release090'

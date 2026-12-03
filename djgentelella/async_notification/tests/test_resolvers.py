@@ -3,11 +3,13 @@ from unittest.mock import patch
 from django.contrib.auth.models import Group
 from django.utils.module_loading import import_string
 
-from djgentelella.async_notification.tests import AsyncNotificationTestBase
 from djgentelella.async_notification.resolvers import (
-    RecipientResolver, DjangoGroupResolver, RecipientResolverRegistry,
     ContentTypeResolver,
+    DjangoGroupResolver,
+    RecipientResolver,
+    RecipientResolverRegistry,
 )
+from djgentelella.async_notification.tests import AsyncNotificationTestBase
 
 
 class SettingsResolver(RecipientResolver):

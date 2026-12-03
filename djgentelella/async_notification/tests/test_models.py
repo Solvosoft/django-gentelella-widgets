@@ -1,21 +1,21 @@
+from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.utils import timezone
-from django.contrib.contenttypes.models import ContentType
 
-from djgentelella.async_notification.tests import AsyncNotificationTestBase
 from djgentelella.async_notification.models import (
-    EmailTemplate,
-    EmailNotification,
     AttachedFile,
-    NewsLetterTemplate,
+    EmailNotification,
+    EmailTemplate,
     NewsLetter,
     NewsLetterTask,
+    NewsLetterTemplate,
 )
 from djgentelella.async_notification.resolvers import (
-    RecipientResolverRegistry,
     DjangoGroupResolver,
+    RecipientResolverRegistry,
 )
+from djgentelella.async_notification.tests import AsyncNotificationTestBase
 
 
 class RecipientValidationTest(AsyncNotificationTestBase):

@@ -15,14 +15,17 @@ from rest_framework import serializers
 from demoapp.models import Product, ProductCategory
 from djgentelella.designs import publishing
 from djgentelella.designs.builds import StatBuild
+from djgentelella.designs.jsonschema import validate
 from djgentelella.designs.pipeline import register_process, unregister_process
 from djgentelella.designs.refresh import region_html_view_for
 from djgentelella.forms.dynamic import When
 from djgentelella.forms.dynamic_server import (
-    RULES_SCHEMA, DynamicActionsSerializerMixin, condition_holds, field_states,
+    RULES_SCHEMA,
+    DynamicActionsSerializerMixin,
+    condition_holds,
+    field_states,
     rule_errors,
 )
-from djgentelella.designs.jsonschema import validate
 from djgentelella.forms.forms import GTForm
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import DataDesignTestCase, grant

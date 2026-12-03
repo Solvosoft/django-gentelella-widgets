@@ -11,7 +11,6 @@ from djgentelella.forms.dynamic import When
 from djgentelella.forms.forms import GTForm, GTFormSet
 from djgentelella.widgets import core as genwidgets
 
-
 # The total column holds 14 digits, two of them decimals.
 MAX_TOTAL = Decimal('1e12')
 

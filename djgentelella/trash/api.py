@@ -1,19 +1,20 @@
 import logging
 
-from djgentelella.pagination import GTLimitOffsetPagination
-from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
-from djgentelella.trash.serializer import TrashSerializer, TrashDataTableSerializer
-from djgentelella.models import Trash
-from djgentelella.scoped import has_global_perm, scopes_enabled
-from djgentelella.utils import contenttypes_from_labels
-from djgentelella.trash.filterset import TrashFilter
-from rest_framework.filters import SearchFilter, OrderingFilter
-from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.decorators import action
-from rest_framework.response import Response
-from rest_framework import status
 from django.utils.translation import gettext_lazy as _
-from djgentelella.history.utils import add_log, HARD_DELETION, RESTORE
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import status
+from rest_framework.decorators import action
+from rest_framework.filters import OrderingFilter, SearchFilter
+from rest_framework.response import Response
+
+from djgentelella.history.utils import HARD_DELETION, RESTORE, add_log
+from djgentelella.models import Trash
+from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
+from djgentelella.pagination import GTLimitOffsetPagination
+from djgentelella.scoped import has_global_perm, scopes_enabled
+from djgentelella.trash.filterset import TrashFilter
+from djgentelella.trash.serializer import TrashDataTableSerializer, TrashSerializer
+from djgentelella.utils import contenttypes_from_labels
 
 logger = logging.getLogger(__name__)
 

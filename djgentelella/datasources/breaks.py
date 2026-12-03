@@ -21,8 +21,13 @@ from django.utils.translation import gettext as _
 
 from .computed import with_computed
 from .query import (
-    _period_start, apply_params, check_break, max_groups,
-    parse_params, period_label, value_labels,
+    _period_start,
+    apply_params,
+    check_break,
+    max_groups,
+    parse_params,
+    period_label,
+    value_labels,
 )
 
 #: Keys of one query: SQLite takes no deeper conditions.

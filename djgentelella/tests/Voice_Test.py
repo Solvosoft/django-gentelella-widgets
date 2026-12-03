@@ -16,8 +16,8 @@ from djgentelella.voice import asr
 from djgentelella.voice.views import _extract_text
 
 try:                          # the `asr` extra; the endpoint works without it
-    import av                 # noqa: F401
-    import numpy              # noqa: F401
+    import av  # noqa: F401
+    import numpy  # noqa: F401
     HAS_DECODER = True
 except ImportError:
     HAS_DECODER = False

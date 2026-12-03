@@ -4,44 +4,45 @@ from django.apps import apps
 from django.conf import settings
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
-from django.urls import path, include, re_path
+from django.urls import include, path, re_path
 from django.views.decorators.cache import cache_page
 from django.views.i18n import JavaScriptCatalog
 from rest_framework.routers import DefaultRouter
 
 from djgentelella.chunked_upload.views import (
-    ChunkedUploadView,
     ChunkedUploadCompleteView,
-    PDFChunkedUploadView,
+    ChunkedUploadView,
     PDFChunkedUploadCompleteView,
+    PDFChunkedUploadView,
 )
+from djgentelella.datasources.urls import urlpatterns as datasources_urls
+from djgentelella.firmador_digital import views as firmador_digital
 from djgentelella.notification.base import (
     NotificacionAPIView,
     NotificationViewSet,
     notification_list_view,
 )
 from djgentelella.permission_management import views as permissions
-from djgentelella.views.flags import FlagIconView, FlagSpriteView
-from djgentelella.widgets.helper import HelperWidgetView
-from djgentelella.wysiwyg import views as wysiwyg
-from djgentelella.voice.views import VoiceTranscribeView
-from djgentelella.firmador_digital import views as firmador_digital
-from djgentelella.datasources.urls import urlpatterns as datasources_urls
+from djgentelella.translations.urls import urlpatterns as translations_urls
+from djgentelella.views import lovs
 from djgentelella.views.dynamic import dynamic_action_view, lov_view
+from djgentelella.views.flags import FlagIconView, FlagSpriteView
 from djgentelella.views.geocoding import geocode_view
 from djgentelella.views.markdown import markdown_preview_view
-from .groute import routes
-from .public import public_view
-from .templatetags.gtsettings import get_version
-from .views import auth
-from .trash.api import TrashViewSet
-from .history.api import HistoryViewSet
-from .search.urls import urlpatterns as search_urls
-from .theme.urls import urlpatterns as theme_urls
+from djgentelella.voice.views import VoiceTranscribeView
+from djgentelella.widgets.helper import HelperWidgetView
+from djgentelella.wysiwyg import views as wysiwyg
+
 from .feedback.urls import urlpatterns as feedback_urls
+from .groute import routes
+from .history.api import HistoryViewSet
+from .public import public_view
 from .pwa.urls import urlpatterns as pwa_urls
-from djgentelella.views import lovs
-from djgentelella.translations.urls import urlpatterns as translations_urls
+from .search.urls import urlpatterns as search_urls
+from .templatetags.gtsettings import get_version
+from .theme.urls import urlpatterns as theme_urls
+from .trash.api import TrashViewSet
+from .views import auth
 
 logger = logging.getLogger(__name__)
 

@@ -1,6 +1,5 @@
 from django import forms
-from django.forms import BaseFormSet, HiddenInput
-from django.forms import BaseModelFormSet
+from django.forms import BaseFormSet, BaseModelFormSet, HiddenInput
 from django.forms.formsets import DELETION_FIELD_NAME
 from django.utils.safestring import mark_safe
 

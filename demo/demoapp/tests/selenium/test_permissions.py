@@ -14,6 +14,7 @@ from django.contrib.auth.models import Permission
 from django.test import tag
 
 from djgentelella.models import PermissionsCategoryManagement
+
 from .base import SeleniumTestCase
 
 PAGE = '/pgroup/'

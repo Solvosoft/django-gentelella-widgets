@@ -30,8 +30,7 @@ from django.contrib.sites.models import Site
 from django.db import transaction
 from django.utils.translation import gettext as _
 
-from djgentelella import lov as lovs
-from djgentelella import translations as core
+from djgentelella import lov as lovs, translations as core
 from djgentelella.designs.jsonschema import Error
 from djgentelella.models import MenuItem
 from djgentelella.sites import get_current_site, site_q

@@ -8,20 +8,22 @@ djgentelella widgets.
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from djgentelella.forms.forms import GTForm
-from djgentelella.widgets import core as genwidgets
-from djgentelella.widgets.selects import AutocompleteSelect
-
-from djgentelella.async_notification.widgets import EmailEditorTinymce
-
 from djgentelella.async_notification.models import (
-    EmailNotification, EmailTemplate,
-    NewsLetterTemplate, NewsLetter, NewsLetterTask
+    EmailNotification,
+    EmailTemplate,
+    NewsLetter,
+    NewsLetterTask,
+    NewsLetterTemplate,
 )
 from djgentelella.async_notification.registry import get_all_contexts
 from djgentelella.async_notification.settings import (
-    ASYNC_NOTIFICATION_BASE_TEMPLATES, ASYNC_NEWS_BASE_MODELS
+    ASYNC_NEWS_BASE_MODELS,
+    ASYNC_NOTIFICATION_BASE_TEMPLATES,
 )
+from djgentelella.async_notification.widgets import EmailEditorTinymce
+from djgentelella.forms.forms import GTForm
+from djgentelella.widgets import core as genwidgets
+from djgentelella.widgets.selects import AutocompleteSelect
 
 
 class EmailListField(forms.CharField):

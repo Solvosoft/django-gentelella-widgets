@@ -61,24 +61,40 @@ from django.db.models import Avg, Count, F, Max, Min, Q, Sum
 from django.template.loader import render_to_string
 from django.utils import formats, timezone
 from django.utils.safestring import mark_safe
-from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext as _, gettext_lazy
 from rest_framework import viewsets
 from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 from rest_framework.response import Response
 
-from djgentelella.jsonutils import loads as json_loads
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.datasources import query
 from djgentelella.datasources.base import api_error
 from djgentelella.designs.computed import computed_source
 from djgentelella.designs.data_components import endpoint_url, no_permission
 from djgentelella.designs.regions import (
-    COLOR_PROPS, DATE_KINDS, RegionBuild, RegionComponent, RegionMixin, bound,
-    column_prop, column_width, common_properties, display, iso, link_urls,
-    model_field_of, parse_moment, read_rows, region_source, resolve_colors,
-    row_color, row_links, row_texts, rule_colors,
+    COLOR_PROPS,
+    DATE_KINDS,
+    RegionBuild,
+    RegionComponent,
+    RegionMixin,
+    bound,
+    column_prop,
+    column_width,
+    common_properties,
+    display,
+    iso,
+    link_urls,
+    model_field_of,
+    parse_moment,
+    read_rows,
+    region_source,
+    resolve_colors,
+    row_color,
+    row_links,
+    row_texts,
+    rule_colors,
 )
+from djgentelella.jsonutils import loads as json_loads
 
 __all__ = ['ALL_TIME', 'METRIC_FORMATS', 'METRIC_FUNCTIONS', 'MetricsBuild',
            'MetricsComponent', 'MetricsViewSet', 'PERIOD_LABELS', 'render_cards',

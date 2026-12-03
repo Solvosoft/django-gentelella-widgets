@@ -1,9 +1,11 @@
 from django.contrib.auth.decorators import permission_required, user_passes_test
-from django.http import JsonResponse, Http404
+from django.http import Http404, JsonResponse
 from django.template.loader import render_to_string
 
-from djgentelella.permission_management.forms import PermCategoryManagementForm, \
-    FilterPermCategoryForm
+from djgentelella.permission_management.forms import (
+    FilterPermCategoryForm,
+    PermCategoryManagementForm,
+)
 from djgentelella.permission_management.objinterface import ObjManager
 from djgentelella.scoped import has_global_perm
 from djgentelella.settings import Group, User

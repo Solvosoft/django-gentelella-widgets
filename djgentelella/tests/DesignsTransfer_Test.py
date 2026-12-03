@@ -11,18 +11,21 @@ from django.core.exceptions import ImproperlyConfigured
 from django.test import override_settings
 from django.urls import reverse
 
-from djgentelella.designs import engine
-
-from djgentelella.designs import publishing
+from djgentelella.designs import engine, publishing
 from djgentelella.designs.models import Page
 from djgentelella.flows import (
-    export_definition, export_definitions, import_definition, publish_definition,
+    export_definition,
+    export_definitions,
+    import_definition,
+    publish_definition,
     validate_definition_data,
 )
 from djgentelella.flows.models import FlowDefinition
 from djgentelella.tests.Designs_Test import design
 from djgentelella.tests.DesignsData_Test import (
-    DataDesignTestCase, product_form, table,
+    DataDesignTestCase,
+    product_form,
+    table,
 )
 from djgentelella.tests.DesignsHooks_Test import product_flow
 

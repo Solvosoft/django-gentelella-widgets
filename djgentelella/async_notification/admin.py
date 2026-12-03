@@ -3,12 +3,19 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from djgentelella.async_notification.models import (
-    EmailTemplate, EmailNotification, AttachedFile,
-    NewsLetterTemplate, NewsLetter, NewsLetterTask,
-    EmailSuppression, EmailConsent,
+    AttachedFile,
+    EmailConsent,
+    EmailNotification,
+    EmailSuppression,
+    EmailTemplate,
+    NewsLetter,
+    NewsLetterTask,
+    NewsLetterTemplate,
 )
 from djgentelella.async_notification.sending import (
-    do_send_notification, do_send_newsletter, link_body_attachments
+    do_send_newsletter,
+    do_send_notification,
+    link_body_attachments,
 )
 
 

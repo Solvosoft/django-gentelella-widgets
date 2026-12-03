@@ -16,6 +16,7 @@ from django.test import tag
 from django.urls import reverse
 
 from djgentelella.models import Help, MenuItem
+
 from .base import SeleniumTestCase
 
 FORM_PAGE = '/knobwidget/testform'

@@ -18,15 +18,21 @@ from django.utils import timezone, translation
 
 from demoapp import models as demo
 from djgentelella.datasources.base import (
-    FunctionDataSource, ModelDataSource, register_datasource,
+    FunctionDataSource,
+    ModelDataSource,
+    register_datasource,
     unregister_datasource,
 )
 from djgentelella.models import GentelellaSettings, MenuItem
 from djgentelella.search import (
-    GlobalSearch, reset_trigram_cache, search, searchable, searchable_sources,
+    GlobalSearch,
+    engine,
+    reset_trigram_cache,
+    search,
+    searchable,
+    searchable_sources,
     trigram_available,
 )
-from djgentelella.search import engine
 from djgentelella.search.base import build_url, render_text, safe_url
 from djgentelella.search.views import navbar_enabled
 

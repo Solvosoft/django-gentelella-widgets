@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required, permission_required
-from .forms import HistoryFilterForm
 from django.shortcuts import render
+
+from .forms import HistoryFilterForm
 
 
 # The page is a table over an API that asks for this permission.

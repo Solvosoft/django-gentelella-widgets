@@ -9,16 +9,16 @@ import json
 import tempfile
 from decimal import Decimal
 from io import StringIO
-from unittest import mock
 from pathlib import Path
+from unittest import mock
 
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.sites.models import Site
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management import CommandError, call_command
-from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.http import JsonResponse
+from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import include, path, reverse
 from django.views import View
 from rest_framework import serializers, viewsets
@@ -27,19 +27,25 @@ from demoapp.models import Department, NewHire, PurchaseRequest
 from demoapp.wizard.forms import JobForm, PersonalForm, VehicleForm
 from djgentelella import geocoding
 from djgentelella.datasources.base import (
-    ModelDataSource, register_datasource, unregister_datasource,
+    ModelDataSource,
+    register_datasource,
+    unregister_datasource,
 )
 from djgentelella.designs import engine, format, publishing
 from djgentelella.designs.components import ResolveContext, default_context_class
 from djgentelella.designs.exposure import expose
-from djgentelella.designs.models import Page
 from djgentelella.designs.factories import GTFiltersMixin
+from djgentelella.designs.models import Page
 from djgentelella.designs.pipeline import (
-    PipelinePageMixin, build_pipeline, param_defaults, process, step_build,
+    PipelinePageMixin,
+    build_pipeline,
+    param_defaults,
+    process,
+    step_build,
 )
-from djgentelella.locking import object_version
 from djgentelella.designs.regions import facets_state, region_page_context
 from djgentelella.forms.forms import GTForm
+from djgentelella.locking import object_version
 from djgentelella.tests.Designs_Test import DesignState, design, node
 from djgentelella.tests.DesignsData_Test import DataDesignTestCase
 from djgentelella.tests.DesignsHooks_Test import gtconfig

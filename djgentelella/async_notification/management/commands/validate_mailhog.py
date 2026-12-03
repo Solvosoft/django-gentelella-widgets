@@ -27,20 +27,28 @@ from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
 from django.core.files.base import ContentFile
 from django.core.mail import EmailMessage
-from django.core.management.base import BaseCommand
 from django.core.management import call_command
+from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from djgentelella.async_notification.models import (
-    AttachedFile, EmailNotification, EmailTemplate,
-    NewsLetter, NewsLetterTemplate, NewsLetterTask, EmailSuppression,
+    AttachedFile,
+    EmailNotification,
+    EmailSuppression,
+    EmailTemplate,
+    NewsLetter,
+    NewsLetterTask,
+    NewsLetterTemplate,
 )
 from djgentelella.async_notification.resolvers import (
-    RecipientResolverRegistry, DjangoGroupResolver,
+    DjangoGroupResolver,
+    RecipientResolverRegistry,
 )
 from djgentelella.async_notification.sending import (
-    do_send_notification, do_send_newsletter, send_email_from_template,
     compute_newsletter_recipients,
+    do_send_newsletter,
+    do_send_notification,
+    send_email_from_template,
 )
 from djgentelella.async_notification.settings import (
     ASYNC_NOTIFICATION_MAX_PER_MAIL,

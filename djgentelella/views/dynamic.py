@@ -22,8 +22,8 @@ from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
-from djgentelella.jsonutils import loads as json_loads
 from djgentelella.forms.dynamic import load_token, server_methods
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.lov import get_lov
 from djgentelella.sites import get_current_site
 

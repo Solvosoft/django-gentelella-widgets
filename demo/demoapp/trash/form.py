@@ -1,8 +1,8 @@
+from django import forms
+
+from demoapp.models import Customer
 from djgentelella.forms.forms import GTForm
 from djgentelella.widgets import core as gtw
-
-from django import forms
-from demoapp.models import Customer
 
 
 class CustomerForm(GTForm, forms.ModelForm):

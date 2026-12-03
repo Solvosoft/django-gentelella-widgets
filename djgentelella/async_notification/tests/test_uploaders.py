@@ -17,11 +17,14 @@ from django.urls import reverse
 from django.utils.http import content_disposition_header
 
 from djgentelella.async_notification.models import (
-    AttachedFile, EmailNotification, EmailTemplate,
+    AttachedFile,
+    EmailNotification,
+    EmailTemplate,
 )
 from djgentelella.async_notification.sending import link_body_attachments
 from djgentelella.async_notification.tests.test_security import (
-    FilesTestCase, perm_user,
+    FilesTestCase,
+    perm_user,
 )
 
 AUTHOR_PERMS = ('add_emailnotification', 'view_emailnotification')

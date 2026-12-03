@@ -10,11 +10,13 @@ from django.core import mail
 from django.test import override_settings
 from django.urls import reverse
 
-from djgentelella.async_notification.tests import AsyncNotificationTestBase
 from djgentelella.async_notification.models import (
-    EmailNotification, EmailSuppression, EmailConsent,
+    EmailConsent,
+    EmailNotification,
+    EmailSuppression,
 )
 from djgentelella.async_notification.sending import do_send_notification
+from djgentelella.async_notification.tests import AsyncNotificationTestBase
 from djgentelella.async_notification.unsubscribe import make_token, read_token
 
 BASE = 'djgentelella.async_notification.unsubscribe.ASYNC_NOTIFICATION_BASE_URL'

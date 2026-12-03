@@ -12,7 +12,7 @@ from django.conf import settings
 from django.test import override_settings, tag
 from django.urls import reverse
 
-from .base import By, EC, SeleniumTestCase
+from .base import EC, By, SeleniumTestCase
 
 LOCMEM = 'djgentelella.pwa.backends.LocmemPushBackend'
 

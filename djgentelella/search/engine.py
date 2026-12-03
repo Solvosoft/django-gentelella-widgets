@@ -27,7 +27,13 @@ from django.apps import apps
 from django.core.exceptions import PermissionDenied
 from django.db import connections
 from django.db.models import (
-    Case, F, FloatField, Q, TextField, Value, When,
+    Case,
+    F,
+    FloatField,
+    Q,
+    TextField,
+    Value,
+    When,
 )
 from django.db.models.functions import Cast, Coalesce, Greatest
 
@@ -35,7 +41,10 @@ from djgentelella.datasources.base import DataSourceUnavailable, project_model_o
 from djgentelella.datasources.query import fulltext_query
 
 from .base import (
-    WEIGHT_VALUES, default_source_names, search_setting, searchable_sources,
+    WEIGHT_VALUES,
+    default_source_names,
+    search_setting,
+    searchable_sources,
 )
 
 logger = logging.getLogger(__name__)
@@ -211,7 +220,9 @@ def fulltext_search(source, queryset, fields, text):
     # Optional dependency: importing it needs psycopg, which only a
     # PostgreSQL project has installed.
     from django.contrib.postgres.search import (  # noqa: PLC0415 -- optional dependency
-        SearchRank, SearchVector, TrigramWordSimilarity,
+        SearchRank,
+        SearchVector,
+        TrigramWordSimilarity,
     )
     config = getattr(source, 'search_config', None)
     vector = functools.reduce(operator.add, [

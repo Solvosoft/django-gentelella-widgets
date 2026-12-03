@@ -4,7 +4,8 @@ from django.template.loader import render_to_string
 from django.test import TestCase
 
 from djgentelella.async_notification.preview import (
-    render_preview, wrap_in_base_template
+    render_preview,
+    wrap_in_base_template,
 )
 
 BASE_KEYS = ['executive', 'product', 'transactional', 'newsletter']

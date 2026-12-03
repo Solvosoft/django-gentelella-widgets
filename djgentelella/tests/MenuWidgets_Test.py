@@ -13,7 +13,10 @@ from demoapp.menu_widgets import UserBadgeMenu
 from djgentelella import menu
 from djgentelella.admin import MenuItemForm
 from djgentelella.menu import (
-    get_menu_widget, is_menu_widget, menu_widget_name, register_menu_widget,
+    get_menu_widget,
+    is_menu_widget,
+    menu_widget_name,
+    register_menu_widget,
     registered_menu_widgets,
 )
 from djgentelella.models import MenuItem

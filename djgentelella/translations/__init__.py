@@ -19,8 +19,7 @@ for ``en-us``), else of the default language, else the original.
 """
 
 from django.conf import settings
-from django.utils.translation import get_language
-from django.utils.translation import gettext as _
+from django.utils.translation import get_language, gettext as _
 
 from djgentelella.designs.jsonschema import Error
 

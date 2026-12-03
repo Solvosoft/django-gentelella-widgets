@@ -1,10 +1,12 @@
 from django import forms
 from django.apps import apps
 from django.contrib import admin, messages
+from django.contrib.admin.models import LogEntry
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
 from django.urls import path, reverse
+from django.utils.translation import gettext_lazy as _
 
 from djgentelella.authorization import (
     FLAG_NAME,
@@ -14,28 +16,25 @@ from djgentelella.authorization import (
     validate_condition,
 )
 from djgentelella.firmador_digital.models import UserSignatureConfig
-from djgentelella.models import (
-    MenuItem,
-    Help,
-    GentelellaSettings,
-    Notification,
-    ChunkedUpload,
-    Trash,
-    HistoryRelation,
-    TrashRelation,
-    PushSubscription,
-    PushPreference,
-    LOVTranslation,
-    ListOfValues,
-)
-from djgentelella.models import PermissionsCategoryManagement
+from djgentelella.history.utils import ACTIONS
 from djgentelella.lov_store import clean_lov
+from djgentelella.models import (
+    ChunkedUpload,
+    GentelellaSettings,
+    Help,
+    HistoryRelation,
+    ListOfValues,
+    LOVTranslation,
+    MenuItem,
+    Notification,
+    PermissionsCategoryManagement,
+    PushPreference,
+    PushSubscription,
+    Trash,
+    TrashRelation,
+)
 from djgentelella.sites import sites_installed
 from djgentelella.utils import clean_cache
-from django.contrib.admin.models import LogEntry
-from djgentelella.history.utils import ACTIONS
-from django.utils.translation import gettext_lazy as _
-
 
 # The Site of menus and settings is optional (empty = global); the column and
 # the filter only make sense when django.contrib.sites is there.

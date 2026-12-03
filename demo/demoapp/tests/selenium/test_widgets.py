@@ -11,7 +11,8 @@ from django.test import tag
 from django.utils import timezone
 
 from demoapp.models import Community, Country, Person
-from .base import By, EC, Keys, SeleniumTestCase
+
+from .base import EC, By, Keys, SeleniumTestCase
 
 
 @tag('selenium')

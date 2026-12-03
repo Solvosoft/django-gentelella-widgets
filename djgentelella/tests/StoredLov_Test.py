@@ -18,7 +18,9 @@ from rest_framework import serializers
 
 from demoapp.models import Product, ProductCategory
 from djgentelella.datasources.base import (
-    ModelDataSource, register_datasource, unregister_datasource,
+    ModelDataSource,
+    register_datasource,
+    unregister_datasource,
 )
 from djgentelella.designs import publishing
 from djgentelella.fields.lov import LOVChoiceField, LOVIntegerChoiceField
@@ -27,7 +29,12 @@ from djgentelella.forms.dynamic_server import DynamicActionsSerializerMixin
 from djgentelella.forms.forms import GTForm
 from djgentelella.lov import get_lov, get_lovs, register_lov, unregister_lov
 from djgentelella.lov_store import (
-    DBLOV, LOVUnavailable, clean_lov, export_lovs, import_lovs, validate_lovs,
+    DBLOV,
+    LOVUnavailable,
+    clean_lov,
+    export_lovs,
+    import_lovs,
+    validate_lovs,
 )
 from djgentelella.models import ListOfValues, LOVTranslation
 from djgentelella.serializers.lov import LOVSerializerField

@@ -8,10 +8,10 @@ import json
 
 from django.core.management.base import BaseCommand
 
+from djgentelella.async_notification import settings as notif_settings
 from djgentelella.async_notification.introspection import get_fields_for_context
 from djgentelella.async_notification.registry import get_all_contexts
 from djgentelella.async_notification.resolvers import RecipientResolverRegistry
-from djgentelella.async_notification import settings as notif_settings
 
 
 class Command(BaseCommand):

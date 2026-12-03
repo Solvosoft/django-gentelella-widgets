@@ -1,3 +1,7 @@
+from django.contrib.auth import get_user_model
+from rest_framework.authentication import SessionAuthentication
+from rest_framework.permissions import IsAuthenticated
+
 from demoapp import models
 from djgentelella.flags import flag_url
 from djgentelella.groute import register_lookups
@@ -6,9 +10,6 @@ from djgentelella.views.select2autocomplete import (
     BaseSelectImg2View,
     GPaginator,
 )
-from rest_framework.authentication import SessionAuthentication
-from rest_framework.permissions import IsAuthenticated
-from django.contrib.auth import get_user_model
 
 User = get_user_model()
 

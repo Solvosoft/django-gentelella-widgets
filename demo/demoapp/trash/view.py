@@ -1,5 +1,6 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import render
+
 from demoapp.trash.form import CustomerForm
 
 

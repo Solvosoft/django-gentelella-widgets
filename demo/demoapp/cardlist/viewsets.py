@@ -2,6 +2,8 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import mixins
 
 from djgentelella.views.listAreaViewset import ListAreaViewset
+
+from ..models import Person
 from .filterset import PersonCardListFilterSet
 from .forms import CardListPerson
 from .serializer import (
@@ -10,7 +12,6 @@ from .serializer import (
     PersonCreateSerializer,
     PersonUpdateSerializer,
 )
-from ..models import Person
 
 
 class PersonCardListViewSet(mixins.CreateModelMixin, mixins.RetrieveModelMixin,

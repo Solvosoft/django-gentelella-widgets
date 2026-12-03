@@ -1,13 +1,12 @@
+from django.contrib.auth import get_user_model
+from django.utils import formats
+from django_filters import DateTimeFromToRangeFilter, FilterSet
 from rest_framework import serializers
 
-from djgentelella.pagination import GTLimitOffsetPagination
-from djgentelella.models import Notification
-from djgentelella.serializers import DataTableSerializer
-from django.utils import formats
-from django_filters import FilterSet
-from django_filters import DateTimeFromToRangeFilter
 from djgentelella.fields.drfdatetime import DateTimeRangeTextWidget
-from django.contrib.auth import get_user_model
+from djgentelella.models import Notification
+from djgentelella.pagination import GTLimitOffsetPagination
+from djgentelella.serializers import DataTableSerializer
 
 User = get_user_model()
 

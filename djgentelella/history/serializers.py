@@ -2,8 +2,12 @@ from django.contrib.admin.models import ADDITION, CHANGE, DELETION, LogEntry
 from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
+
 from djgentelella.history.diffs import (
-    DIFFS_KEY, JUSTIFICATION_KEY, public_extra, visible_diff_fields,
+    DIFFS_KEY,
+    JUSTIFICATION_KEY,
+    public_extra,
+    visible_diff_fields,
 )
 from djgentelella.history.utils import ACTIONS
 from djgentelella.serializers import (

@@ -54,9 +54,9 @@ from django.utils.translation import gettext as _
 from rest_framework.permissions import BasePermission
 
 from djgentelella import scoped
-from djgentelella.jsonutils import loads as json_loads
 from djgentelella.autodiscover import autodiscover_once
 from djgentelella.designs.jsonschema import Error
+from djgentelella.jsonutils import loads as json_loads
 from djgentelella.sites import get_current_site, resolve_site, site_pk
 
 logger = logging.getLogger(__name__)
@@ -100,7 +100,9 @@ _registry = {}
 # ready: django.contrib.auth.models and djgentelella.utils import models.
 
 def _anonymous_user():
-    from django.contrib.auth.models import AnonymousUser  # noqa: PLC0415 -- app registry
+    from django.contrib.auth.models import (  # noqa: PLC0415 -- app registry
+        AnonymousUser,
+    )
 
     return AnonymousUser()
 

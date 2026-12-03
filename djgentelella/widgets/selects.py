@@ -2,8 +2,7 @@ import json
 
 from django.urls import reverse_lazy
 
-from djgentelella.widgets.core import Select, update_kwargs, SelectMultiple
-
+from djgentelella.widgets.core import Select, SelectMultiple, update_kwargs
 
 #: What select2 and the lookups send by themselves.
 RESERVED_PARAMS = frozenset({'term', 'page', 'selected', 'q', '_type'})

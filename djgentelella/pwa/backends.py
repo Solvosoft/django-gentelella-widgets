@@ -79,7 +79,9 @@ def _vapid(private_key):
 
 def public_key_of(private_key):
     """The base64url application server key of a VAPID private key."""
-    from cryptography.hazmat.primitives import serialization  # noqa: PLC0415 -- optional dependency
+    from cryptography.hazmat.primitives import (  # noqa: PLC0415 -- optional dependency
+        serialization,
+    )
     raw = _vapid(private_key).public_key.public_bytes(
         serialization.Encoding.X962,
         serialization.PublicFormat.UncompressedPoint)

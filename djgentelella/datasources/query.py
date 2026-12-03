@@ -31,25 +31,46 @@ from django.conf import settings
 from django.core.exceptions import FieldDoesNotExist, ValidationError
 from django.db import connection, connections, transaction
 from django.db.models import (
-    Avg, Case, Count, DateField, DecimalField, F, FloatField, IntegerField, Max,
-    Min, Q, Sum, Value, When,
+    Avg,
+    Case,
+    Count,
+    DateField,
+    DecimalField,
+    F,
+    FloatField,
+    IntegerField,
+    Max,
+    Min,
+    Q,
+    Sum,
+    Value,
+    When,
 )
 from django.db.models.expressions import OrderBy
 from django.db.models.functions import (
-    Coalesce, TruncDay, TruncMonth, TruncQuarter, TruncWeek, TruncYear,
+    Coalesce,
+    TruncDay,
+    TruncMonth,
+    TruncQuarter,
+    TruncWeek,
+    TruncYear,
 )
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.translation import gettext as _
 
-from djgentelella.jsonutils import loads as json_loads
 from djgentelella.designs.jsonschema import Error
+from djgentelella.jsonutils import loads as json_loads
 
-from .computed import ComputedDataSource, compile_columns, with_computed
 from .base import (
-    DATE_KINDS, NUMERIC_KINDS, TEXT_KINDS, DataSourceUnavailable, project_model_of,
+    DATE_KINDS,
+    NUMERIC_KINDS,
+    TEXT_KINDS,
+    DataSourceUnavailable,
+    project_model_of,
     takes_params,
 )
+from .computed import ComputedDataSource, compile_columns, with_computed
 
 OPERATORS = ('eq', 'ne', 'lt', 'lte', 'gt', 'gte', 'in', 'contains',
              'icontains', 'startswith', 'isnull', 'between', 'date_period')
@@ -503,7 +524,9 @@ def apply_search(source, request, queryset, text, colmap=None):
     if use_fulltext(source, queryset):
         # Optional dependency: importing it needs psycopg, which only a
         # PostgreSQL project has installed.
-        from django.contrib.postgres.search import SearchVector  # noqa: PLC0415 -- optional dependency
+        from django.contrib.postgres.search import (  # noqa: PLC0415 -- optional dependency
+            SearchVector,
+        )
         config = getattr(source, 'search_config', None)
         vector = SearchVector(*names, config=config)
         query = fulltext_query(text, config)
@@ -523,7 +546,9 @@ def fulltext_query(text, config=None):
     """
     # Optional dependency: importing it needs psycopg, which only a
     # PostgreSQL project has installed.
-    from django.contrib.postgres.search import SearchQuery  # noqa: PLC0415 -- optional dependency
+    from django.contrib.postgres.search import (  # noqa: PLC0415 -- optional dependency
+        SearchQuery,
+    )
     words = _WORD.findall(text)
     if words and not _SEARCH_SYNTAX.search(text):
         # Built from \w+ only, so the raw tsquery cannot carry operators of

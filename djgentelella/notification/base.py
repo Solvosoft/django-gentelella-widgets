@@ -1,22 +1,22 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework import mixins, permissions, viewsets
-from rest_framework.viewsets import GenericViewSet
-from rest_framework.response import Response
-
+from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import IsAuthenticated
-from djgentelella.parsers import SafeParsersMixin
-from djgentelella.pagination import GTLimitOffsetPagination
+from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
+
 from djgentelella.models import Notification
 from djgentelella.notification.serializer import (
-    NotificationSerializer,
-    NotificationPagination,
-    NotificationSerializerUpdate,
     NotificationDataTableSerializer,
     NotificationFilterSet,
+    NotificationPagination,
+    NotificationSerializer,
+    NotificationSerializerUpdate,
 )
+from djgentelella.pagination import GTLimitOffsetPagination
+from djgentelella.parsers import SafeParsersMixin
 
 
 @login_required

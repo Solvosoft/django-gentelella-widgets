@@ -4,7 +4,7 @@ Utility functions for chunked upload management.
 from django.db.models import Q
 from django.utils import timezone
 
-from djgentelella.chunked_upload.constants import UPLOADING, COMPLETE
+from djgentelella.chunked_upload.constants import COMPLETE, UPLOADING
 from djgentelella.models import ChunkedUpload, WizardDraft
 from djgentelella.settings import EXPIRATION_DELTA
 

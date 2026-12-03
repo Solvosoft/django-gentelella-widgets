@@ -10,7 +10,6 @@ from djgentelella import menu
 from djgentelella.models import MenuItem
 from djgentelella.templatetags._utils import get_link
 
-
 #: A URLconf without djgentelella.designs: no ``gt-design-page`` route.
 urlpatterns = []
 

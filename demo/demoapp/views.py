@@ -1,12 +1,13 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
 
 from djgentelella.notification import create_notification
+
 from .autocomplete.forms import ABCDEModalGroupForm
-from .forms import FooModelForm, YesNoInputAddForm, PersonModalForm
+from .forms import FooModelForm, PersonModalForm, YesNoInputAddForm
 from .models import YesNoInput
 
 

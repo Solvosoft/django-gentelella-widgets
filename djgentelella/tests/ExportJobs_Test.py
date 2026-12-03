@@ -20,7 +20,9 @@ from django.utils import timezone, translation
 
 from demoapp.models import Product, ProductCategory
 from djgentelella.datasources.base import (
-    ModelDataSource, register_datasource, unregister_datasource,
+    ModelDataSource,
+    register_datasource,
+    unregister_datasource,
 )
 from djgentelella.export_jobs import HANDLER, jobs
 from djgentelella.export_jobs.models import ExportJob, export_storage

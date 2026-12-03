@@ -8,10 +8,8 @@ from django.contrib.auth.models import Group, Permission
 from django.core.exceptions import ImproperlyConfigured
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.template import Context, Template
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
-
-from django.test import override_settings
 
 from demoapp.models import Country, UUIDThing
 from djgentelella.async_notification.models import EmailNotification, EmailTemplate

@@ -15,8 +15,8 @@ import copy
 from dataclasses import dataclass, field
 
 from django.apps import apps
-from django.core.exceptions import ImproperlyConfigured
 from django.contrib.auth.models import Permission
+from django.core.exceptions import ImproperlyConfigured
 from django.db.models import Q
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
@@ -379,7 +379,9 @@ class ResolveContext:
         """
         # Optional app: only importable when it is installed (the source
         # comes from it).
-        from djgentelella.datasources.base import source_column_map  # noqa: PLC0415 -- optional app
+        from djgentelella.datasources.base import (  # noqa: PLC0415 -- optional app
+            source_column_map,
+        )
         try:
             return source_column_map(source, self.request, site=self.site)
         except Exception:  # noqa: BLE001 -- a function source may need a request
@@ -393,7 +395,9 @@ class ResolveContext:
                                'INSTALLED_APPS') % (name,))
             return None
         # Optional app: only importable when it is installed (checked above).
-        from djgentelella.datasources.base import get_datasource  # noqa: PLC0415 -- optional app
+        from djgentelella.datasources.base import (  # noqa: PLC0415 -- optional app
+            get_datasource,
+        )
         try:
             # Publishing has no request: the sources of the Site are asked for.
             source = get_datasource(name, self.request or site_request(self.site))

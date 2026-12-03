@@ -1,13 +1,13 @@
 
 from django.contrib.admin.models import LogEntry
 from django.db.models import Field, JSONField
-from django_filters.rest_framework import CharFilter, ChoiceFilter, FilterSet
 from django_filters import DateTimeFromToRangeFilter
-from djgentelella.jsonutils import loads as json_loads
+from django_filters.rest_framework import CharFilter, ChoiceFilter, FilterSet
+
 from djgentelella.fields.drfdatetime import DateTimeRangeTextWidget
 from djgentelella.history.diffs import DIFFS_KEY, JUSTIFICATION_KEY
 from djgentelella.history.utils import action_choices
-
+from djgentelella.jsonutils import loads as json_loads
 
 #: What a segment of a path must not be: a lookup reads the JSON as a whole.
 LOOKUPS = frozenset(JSONField().get_lookups()) | frozenset(Field.get_lookups())

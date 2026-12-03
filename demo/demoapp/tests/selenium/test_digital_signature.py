@@ -11,6 +11,7 @@ from django.test import tag
 
 from demoapp.models import DigitalSignature
 from djgentelella.firmador_digital.access import load_document_reference
+
 from .base import SeleniumTestCase
 from .test_pdfviewer import ONE_PAGE_PDF
 

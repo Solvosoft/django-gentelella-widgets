@@ -25,7 +25,10 @@ from djgentelella.designs.data_components import PK_PLACEHOLDERS, parse_flow_lin
 from djgentelella.tests.Designs_Test import design
 from djgentelella.tests.DesignsData_Test import product_form, table
 from djgentelella.tests.DesignsHooks_Test import (
-    FOOD_ONLY, HooksTestCase, category_page, gtconfig,
+    FOOD_ONLY,
+    HooksTestCase,
+    category_page,
+    gtconfig,
 )
 
 FLAG = 'public_api'

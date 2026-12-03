@@ -7,14 +7,14 @@ one, and restoring it has to put it back. The API tests cover each endpoint in
 isolation; what is checked here is that the page wires them together.
 """
 
-from django.test import tag
-
 from django.contrib.admin.models import CHANGE
+from django.test import tag
 
 from demoapp.models import Customer
 from djgentelella.history.utils import add_log
 from djgentelella.models import Trash
-from .base import By, EC, SeleniumTestCase
+
+from .base import EC, By, SeleniumTestCase
 
 
 @tag('selenium')

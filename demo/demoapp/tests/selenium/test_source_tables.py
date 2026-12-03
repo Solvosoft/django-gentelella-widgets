@@ -10,7 +10,10 @@ from django.utils import timezone
 
 from demoapp.models import Country, Meetup
 from djgentelella.datasources.base import (
-    Column, DataSource, register_datasource, unregister_datasource,
+    Column,
+    DataSource,
+    register_datasource,
+    unregister_datasource,
 )
 from djgentelella.designs import engine, publishing
 from djgentelella.tests.Designs_Test import design, node

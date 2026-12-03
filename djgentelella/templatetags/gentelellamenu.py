@@ -10,7 +10,7 @@ from djgentelella.menu import (  # noqa: F401 -- PLACEHOLDER_URL_NAMES is public
     scope_items,
 )
 from djgentelella.sites import get_current_site, site_q
-from djgentelella.templatetags._utils import get_title, get_link, get_menu_widget
+from djgentelella.templatetags._utils import get_link, get_menu_widget, get_title
 
 
 def scope_menu_items(queryset, site):

@@ -24,7 +24,10 @@ from djgentelella.flows import signals
 from djgentelella.flows.exceptions import TaskNotAllowed
 from djgentelella.notification import create_notification
 from djgentelella.scoped import (
-    groups_depend_on_scope, has_global_perm, has_object_perm, scope_group_pks,
+    groups_depend_on_scope,
+    has_global_perm,
+    has_object_perm,
+    scope_group_pks,
     using_scope,
 )
 from djgentelella.settings import USER_MODEL_BASE

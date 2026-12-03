@@ -13,14 +13,20 @@ from django.urls import reverse
 from demoapp.flowdemos.seed import create_users, task_of
 from demoapp.gtflows import PURCHASE_COMMITTEE
 from demoapp.models import (
-    Department, EditorialDocument, NewHire, Product, ProductCategory, PurchaseRequest,
+    Department,
+    EditorialDocument,
+    NewHire,
+    Product,
+    ProductCategory,
+    PurchaseRequest,
 )
 from djgentelella.designs import engine, factories, publishing
 from djgentelella.flows import get_flow
 from djgentelella.models import MenuItem, Notification, WizardDraft
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import product_form, table
-from .base import By, EC, SeleniumTestCase
+
+from .base import EC, By, SeleniumTestCase
 
 LONG = 'The reasons of the application, written so that the committee reads them all.'
 

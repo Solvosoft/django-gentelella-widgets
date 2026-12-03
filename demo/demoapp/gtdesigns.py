@@ -18,16 +18,23 @@ the total, takes the stock and goes to another page (``/designs/shop-orders/``).
 
 from django.core.exceptions import ValidationError
 from django.db.models import F
-from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
-
-from djgentelella.designs.exposure import expose
-from djgentelella.designs.pipeline import process
+from django.utils.translation import gettext as _, gettext_lazy
 
 from demoapp.models import (
-    Country, Department, Meetup, NewHire, Person, Product, ProductCategory,
-    ProductTag, ShopItem, ShopOrder, SupportTicket,
+    Country,
+    Department,
+    Meetup,
+    NewHire,
+    Person,
+    Product,
+    ProductCategory,
+    ProductTag,
+    ShopItem,
+    ShopOrder,
+    SupportTicket,
 )
+from djgentelella.designs.exposure import expose
+from djgentelella.designs.pipeline import process
 
 expose(Country)
 expose(Person)

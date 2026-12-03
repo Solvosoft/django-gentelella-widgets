@@ -10,7 +10,10 @@ from django.urls import include, path, resolve
 
 from demoapp.models import Product, ProductCategory
 from djgentelella.datasources.base import (
-    ModelDataSource, datasource_url, register_datasource, scope_rows,
+    ModelDataSource,
+    datasource_url,
+    register_datasource,
+    scope_rows,
     unregister_datasource,
 )
 from djgentelella.datasources.computed import with_computed

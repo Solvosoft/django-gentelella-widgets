@@ -21,8 +21,16 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
 from django.db.models import (
-    BigIntegerField, BooleanField, DateField, DateTimeField, DecimalField,
-    ExpressionWrapper, F, Func, TextField, Value,
+    BigIntegerField,
+    BooleanField,
+    DateField,
+    DateTimeField,
+    DecimalField,
+    ExpressionWrapper,
+    F,
+    Func,
+    TextField,
+    Value,
 )
 from django.db.models.functions import Cast, Coalesce, Concat, NullIf, Round
 from django.utils.translation import gettext as _

@@ -12,7 +12,8 @@ from django.test import tag
 from demoapp.flowdemos.seed import create_users, load_expense_definition, task_of
 from demoapp.models import ExpenseReport
 from djgentelella.flows import get_flow
-from .base import By, EC, SeleniumTestCase
+
+from .base import EC, By, SeleniumTestCase
 
 
 @tag('selenium')

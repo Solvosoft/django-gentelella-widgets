@@ -4,11 +4,13 @@ from django.contrib.auth.models import Permission
 from django.urls import reverse
 from django.utils import formats, timezone
 
-from djgentelella.async_notification.tests import AsyncNotificationAPITestBase
-from djgentelella.async_notification.models import (
-    NewsLetterTemplate, NewsLetter, NewsLetterTask
-)
 from djgentelella.async_notification.backends import reset_backend
+from djgentelella.async_notification.models import (
+    NewsLetter,
+    NewsLetterTask,
+    NewsLetterTemplate,
+)
+from djgentelella.async_notification.tests import AsyncNotificationAPITestBase
 
 
 class NewsLetterAPITest(AsyncNotificationAPITestBase):

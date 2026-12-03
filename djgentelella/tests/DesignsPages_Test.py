@@ -18,8 +18,8 @@ from djgentelella.designs import engine, publishing
 from djgentelella.designs.models import Page
 from djgentelella.designs.registry import register
 from djgentelella.designs.sanitize import clean_html
-from djgentelella.tests.Designs_Test import FIXTURES, DesignState, design, node
 from djgentelella.tests.designs_fixtures.components import EchoComponent
+from djgentelella.tests.Designs_Test import FIXTURES, DesignState, design, node
 
 #: Each test signs users in: a fast hasher keeps it from spending seconds
 #: per test hashing their passwords (PBKDF2).
