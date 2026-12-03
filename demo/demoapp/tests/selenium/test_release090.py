@@ -243,7 +243,8 @@ class Release090Test(SeleniumTestCase):
             return mock.patch.object(ExportMixin, 'export_filtered', export)
 
         for value, text in (
-                (Response({'detail': ['Too many ' + XSS]}, status=413), 'Too many <img'),
+                (Response({'detail': ['Too many ' + XSS]}, status=413),
+                 'Too many <img'),
                 (PermissionDenied('Not you'), 'Not you'),
                 (HttpResponse('<html>login</html>'), '')):
             with answer(value):
