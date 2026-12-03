@@ -55,7 +55,6 @@ class TestEntryCreation(TestCase):
         }
 
         form = self.form_cls(create)
-        print(form.errors)
 
         form.save()
 

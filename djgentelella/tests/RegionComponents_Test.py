@@ -126,7 +126,7 @@ class RegionSchemaTests(RegionBase):
 
     def test_the_three_are_registered_after_the_others(self):
         types = list(registry.get_components())
-        # Together, after the built-in ones (W25 adds its own after them).
+        # Together, after the built-in ones (others come after them).
         first = types.index('cards')
         self.assertEqual(types[first:first + 3], ['cards', 'calendar', 'map'])
         self.assertGreater(first, types.index('flow_kanban'))
@@ -172,7 +172,7 @@ class RegionSchemaTests(RegionBase):
     def test_facets_need_a_datasource(self):
         self.assertError(node('facets', 'f', {'target': 'x', 'columns': ['kind']}),
                          '$.root', '')
-        # Over a model too since W31: the panel counts through its own
+        # Over a model too: the panel counts through its own
         # endpoint (ProposalsW31_Test.W31FacetsOverModelTests).
         errors = self.resolve_errors(design(
             node('cards', 'list', {'model': 'demoapp.Meetup', 'title_field': 'title'}),

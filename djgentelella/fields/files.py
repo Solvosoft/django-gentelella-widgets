@@ -131,7 +131,6 @@ class ChunkedFileField(serializers.FileField):
                 tmpupload = find_upload(token['token'], request_user(self.context))
                 if tmpupload:
                     dev = tmpupload.get_uploaded_file()
-                    # tmpupload.delete()
 
             else:
                 if self.root.instance:

@@ -145,7 +145,6 @@ class SignatureConfigForm(GTForm, forms.ModelForm):
                 val = self.cleaned_data[key]
                 if key == 'image':
                     if isinstance(val, UploadedFile):
-                        # el usuario subió un nuevo archivo
                         buffered = BytesIO()
                         for chunk in val.chunks():
                             buffered.write(chunk)
@@ -153,7 +152,7 @@ class SignatureConfigForm(GTForm, forms.ModelForm):
                         b64 = base64.b64encode(buffered.getvalue()).decode()
                         val = f'data:{mime};base64,{b64}'
                     else:
-                        # no se subió archivo nuevo → conservamos imagen anterior
+                        # No new file was uploaded: keep the previous image.
                         val = prev_image
 
                 if isinstance(data[key], str) and not isinstance(val, str):

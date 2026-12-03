@@ -57,6 +57,7 @@ Django Gentelella Widgets (``djgentelella``) is a reusable Django application th
    designs
    permissionmanagement
    public_api
+   code_style
    scoped_permissions
    notifications
    pwa

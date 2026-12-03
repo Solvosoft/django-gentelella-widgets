@@ -81,7 +81,7 @@ class Release090Test(SeleniumTestCase):
         self.wait_js('return Swal.isVisible()')
         return self.js('return Swal.getPopup().textContent')
 
-    # -- row buttons (E2) -------------------------------------------------------------
+    # -- row buttons -------------------------------------------------------------
 
     BUTTONS = [
         {'key': 'activate', 'label': 'Activate', 'kind': 'process',
@@ -136,7 +136,7 @@ class Release090Test(SeleniumTestCase):
         self.wait_js("return document.querySelectorAll('.gt-row-button').length"
                      " === arguments[0] - 1", before)
 
-    # -- control breaks (E3) -----------------------------------------------------------
+    # -- control breaks -----------------------------------------------------------
 
     def test_the_groups_of_a_list(self):
         self.page(node('object_management', 'products', {
@@ -154,7 +154,7 @@ class Release090Test(SeleniumTestCase):
                      ".textContent.includes('Tools')")
         self.assertIn('Food (1)', self.text_of('#products_table tbody'))
 
-    # -- drawn again (E5) --------------------------------------------------------------
+    # -- drawn again --------------------------------------------------------------
 
     def test_a_stat_is_drawn_again_when_a_row_is_deleted(self):
         refresh = [{'on': 'deleted', 'node': 'products', 'nodes': ['total']}]
@@ -175,7 +175,7 @@ class Release090Test(SeleniumTestCase):
         self.wait_js("return document.querySelector(arguments[0]).textContent.trim()"
                      " === '3'", count)
 
-    # -- rules (E5) --------------------------------------------------------------------
+    # -- rules --------------------------------------------------------------------
 
     def test_the_rules_in_both_modals(self):
         forms = product_form('name', 'price', 'status', 'description')
@@ -199,7 +199,7 @@ class Release090Test(SeleniumTestCase):
             self.wait_js("return !jQuery('#products_update_modal').hasClass('show')")
             self.settle()
 
-    # -- lists of values (E4) ----------------------------------------------------------
+    # -- lists of values ----------------------------------------------------------
 
     def test_a_list_in_both_modals_two_rows_in_a_row(self):
         ListOfValues.objects.create(name='t.names', entries=[
@@ -226,7 +226,7 @@ class Release090Test(SeleniumTestCase):
             self.wait_js("return !jQuery('#products_update_modal').hasClass('show')")
             self.settle()
 
-    # -- exports (E8, E9) --------------------------------------------------------------
+    # -- exports --------------------------------------------------------------
 
     def test_the_button_and_what_goes_wrong(self):
         self.page(table(export_formats=['csv', 'json']))

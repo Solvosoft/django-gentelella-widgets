@@ -233,9 +233,6 @@ class BaseSelect2View(generics.ListAPIView, viewsets.GenericViewSet):
         )
         return self.model.objects.all().order_by(self.order_by)
 
-    # def get_serializer(self, *args, **kwargs):
-    #     return super().get_serializer(self, *args, **kwargs)
-
     def get_serializer_class(self):
         return model_serializer_class(self, ['id', 'text', 'disabled', 'selected'])
 

@@ -1,15 +1,14 @@
 from pathlib import Path
 
 from django.contrib.staticfiles import finders
-from django.core.management import BaseCommand
+from django.core.management import BaseCommand, CommandError
 
 
 class Command(BaseCommand):
     def handle(self, *args, **options):
         result = finders.find(Path('gentelella/js/widgets.js'))
         if result is None:
-            print('No static folder found')
-            exit(1)
+            raise CommandError('No static folder found')
 
         basepath = Path(result.replace('widgets.js', ''))
 
@@ -52,7 +51,7 @@ class Command(BaseCommand):
             'gt_facets.js',
             'lovselect.js',
             'dynamic_actions.js',
-            # The form widgets of the catalog (W26). formwidgets.js first: it
+            # The form widgets of the catalog. formwidgets.js first: it
             # defines gt_load_script/gt_load_style, which imagecrop.js uses.
             'formwidgets.js',
             'markdowninput.js',

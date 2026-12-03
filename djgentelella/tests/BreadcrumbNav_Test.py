@@ -44,7 +44,7 @@ class BreadcrumbBlockTestCase(TestCase):
         html = self.render({'breadcrumbs': LEVELS})
         self.assertIn('aria-current="page"', html)
         self.assertIn('breadcrumb-item active', html)
-        # El último trae href y aun así no se pinta como enlace.
+        # The last one has an href and is still not drawn as a link.
         self.assertNotIn('<a href="/warehouse"', html.rsplit('Wall A', 1)[1])
 
     def test_intermediate_levels_with_href_are_links(self):

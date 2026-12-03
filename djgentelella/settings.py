@@ -39,7 +39,6 @@ try:
 except Exception:  # noqa: BLE001 -- the default model is the fallback
     from django.contrib.auth.models import Group  # noqa: F401 -- re-export
 try:
-    # User = import_string(USER_MODEL_BASE)
     User = get_user_model()
 except Exception:  # noqa: BLE001 -- the default model is the fallback
     from django.contrib.auth.models import User  # noqa: F401 -- re-export

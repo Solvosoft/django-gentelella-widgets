@@ -201,7 +201,6 @@ class DoughnutChartExample(CircularBase, DoughnutChart):
     def get_tooltips(self):
         return {
             'callbacks': {
-                # 'label': 'doughnutlabels',
                 'beforeLabel': 'doughnutbeforeLabel'
             }
         }

@@ -12,8 +12,6 @@ class AsgiConfig:
         self.application = self._build_application()
 
     def _build_application(self):
-        # get_asgi_application() dispara django.setup(); recién después
-        # se pueden importar consumers/models.
         http_application = get_asgi_application()
 
         # App registry: the consumers reached through websocket_urls import

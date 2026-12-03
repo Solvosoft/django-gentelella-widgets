@@ -560,7 +560,7 @@ class TextareaActionsTests(SimpleTestCase):
             Textarea(actions=['not an action'])
 
 
-# -- E15 3: master-detail in the engine ------------------------------------------------
+# -- master-detail in the engine ------------------------------------------------
 
 class MasterDetailTests(DataDesignTestCase):
     def document(self, master_detail=True):
@@ -612,7 +612,7 @@ class MasterDetailTests(DataDesignTestCase):
         self.assertTrue(Page.objects.filter(path='w35-master').exists())
 
 
-# -- E16: what the editor asked at the end of the wave ---------------------------------
+# -- what the editor asked ---------------------------------
 
 class E16ProposalTests(DataDesignTestCase):
     def test_the_cards_declare_page_size(self):

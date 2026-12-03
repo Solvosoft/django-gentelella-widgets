@@ -148,7 +148,7 @@ class FirmadorRenderEndpointTests(FirmadorAccessBase):
         return self.client.get(url, {'value': value})
 
     def test_forged_reference_is_rejected(self):
-        # The reproduction: 200 and the PDF before W15, for anyone.
+        # It must not answer 200 and the PDF to anyone.
         for user in (self.intruder, self.editor):
             with self.subTest(user=user):
                 response = self.get(user, self.forged)
@@ -370,7 +370,7 @@ class FormTests(FirmadorAccessBase):
         widget = DigitalSignatureInput(render_basename='digital_signature_file_api')
         self.assertIsNone(widget.value_from_datadict(
             {'file': self.forged}, {}, 'file'))
-        # Not even a genuine reference yields a file (W19): it means
+        # Not even a genuine reference yields a file: it means
         # "unchanged" and the form keeps the file of its own instance.
         self.assertIsNone(widget.value_from_datadict(
             {'file': self.reference}, {}, 'file'))

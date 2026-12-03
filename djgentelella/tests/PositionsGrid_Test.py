@@ -90,8 +90,8 @@ class WarehouseHandlerTestCase(TestCase):
             ('create_item', {'row': 0, 'col': 0}),
             ('move_item', {'id': self.box.pk, 'row': 0, 'col': 1}),
             ('remove_item', {'id': self.box.pk}),
-            # La fila y la columna sólo se pueden quitar vacías, y ese rechazo
-            # tiene su propia prueba: aquí se mide la forma de la respuesta.
+            # A row or a column can only be removed when empty, and that refusal
+            # has its own test: this one is about the shape of the response.
             ('empty', {}),
             ('remove_row', {'row': 0}),
             ('remove_col', {'col': 0}),

@@ -11,8 +11,6 @@ from ..models import Person
 
 
 class PersonViewSet(SafeParsersMixin, viewsets.ModelViewSet):
-    # permission_classes = (IsAuthenticated,)
-    # authentication_classes = (TokenAuthentication,)
     serializer_class = serializer.PersonDataTableSerializer
     queryset = Person.objects.all()
     pagination_class = GTLimitOffsetPagination

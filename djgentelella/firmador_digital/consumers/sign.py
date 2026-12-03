@@ -143,11 +143,10 @@ class SignConsumer(JsonWebsocketConsumer):
             logger.warning('No logo path configured for the signature')
             return ''
 
-        # Si la ruta contiene el prefijo /static/, lo removemos
+        # The finders take paths without the /static/ prefix.
         if path_logo.startswith('/static/'):
             path_logo = path_logo[len('/static/'):]
 
-        # Buscar la ruta real del archivo en los directorios estáticos
         real_path = finders.find(path_logo)
         if not real_path:
             logger.warning('Logo %s not found in the static directories', path_logo)
@@ -155,7 +154,6 @@ class SignConsumer(JsonWebsocketConsumer):
 
         try:
             with Image.open(real_path) as img:
-                # Calcular la altura de forma proporcional
                 ratio = target_width / float(img.width)
                 target_height = int(img.height * ratio)
 

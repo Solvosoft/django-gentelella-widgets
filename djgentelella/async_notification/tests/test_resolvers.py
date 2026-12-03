@@ -164,7 +164,7 @@ class ContentTypeResolverTest(AsyncNotificationTestBase):
         class FakeModel:
             objects = FakeQS()
 
-            def gt_get_mail_address(self):  # declared by the model (W19)
+            def gt_get_mail_address(self):  # declared by the model
                 return ''
 
         with patch('django.contrib.contenttypes.models.'

@@ -44,9 +44,6 @@ class UrlTimeWidgetUnitTest(TestCase):
 
         self.assertIn('id="id_timeline"', noprefix)
         self.assertIn('id="id_newname-timeline"', withprefix)
-        # Name is not relevant now
-        # self.assertIn('name="storyline"', noprefix)
-        # self.assertIn('name="newname-storyline"', withprefix)
 
     def test_check_disable_required(self):
         """

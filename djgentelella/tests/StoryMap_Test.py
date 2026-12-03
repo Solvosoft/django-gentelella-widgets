@@ -83,9 +83,6 @@ class StoryMapFormWidgetTest(TestCase):
         for formIndex in range(len(formset)):
             self.assertIn(f'id_form-{formIndex}-gp_storymap', form_str)
             self.assertIn(f'id_form-{formIndex}-mb_storymap', form_str)
-        # managementform
-        # self.assertIn(f'id_form-_PREFIX_-gp_storymap', form_str)
-        # self.assertIn(f'id_form-_PREFIX_-mb_storymap', form_str)
         self.assertNotIn('required', form_str)
         self.assertNotIn('disabled', form_str)
         self.assertIn('data-widget="GigaPixelStoryMapInput"', form_str)

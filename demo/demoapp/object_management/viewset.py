@@ -23,8 +23,6 @@ class ObjectManagerDemoModelManagement(ExportMixin, BaseObjectManagement):
         'retrieve': serializer.ObjectManagerDemoModelUpdateSerializer,
         'get_values_for_update': serializer.ObjectManagerDemoModelUpdateSerializer
     }
-    # permission_classes = (IsAuthenticated,)
-    # authentication_classes = (TokenAuthentication, SessionAuthentication)
     queryset = ObjectManagerDemoModel.objects.all()
     pagination_class = GTLimitOffsetPagination
     filter_backends = (DjangoFilterBackend, SearchFilter, OrderingFilter)
@@ -63,8 +61,7 @@ class ObjectManagerDemoNoteManagement(BaseInlineObjectManagement):
 
     def get_parent_queryset(self):
         # The demo model has no owner, so every authenticated user may address
-        # every parent. In a real app this is where you filter:
-        #     return Project.objects.filter(owner=self.request.user)
+        # every parent. In a real app, filter here by the user of the request.
         return super().get_parent_queryset()
 
     @action(detail=False, methods=['get'])

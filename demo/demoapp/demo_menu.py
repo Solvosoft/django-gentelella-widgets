@@ -181,7 +181,7 @@ def sidebar():
                 design('Catalogue dashboard', 'dashboard',
                        'fa fa-dashboard'),
                 design('Product prices (grid)', 'product-grid', 'fa fa-th'),
-                # Metadata translations (W34): its key names it in the
+                # Metadata translations: its key names it in the
                 # exported translations.
                 design('Catálogo traducido', 'translated', 'fa fa-language',
                        key='designs-translated',

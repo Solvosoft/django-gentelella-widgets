@@ -32,10 +32,7 @@ logger = logging.getLogger(__name__)
 
 
 class GentelellaSettings(models.Model):
-    """
-    Permite personalizar el sitio, se usa para modificar configuraciones,
-    temas etc.
-    """
+    """Settings that customize the site: configuration, themes and so on."""
 
     key = models.CharField(max_length=100)
     value = models.CharField(max_length=500)

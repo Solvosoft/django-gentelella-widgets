@@ -60,7 +60,7 @@ def delete_file_and_folder(file_field):
     if not file_field:
         return
 
-    # Obtener la ruta absoluta del archivo
+    # The absolute path of the file.
     file_path = file_field.path
     if os.path.exists(file_path):
         try:
@@ -69,12 +69,11 @@ def delete_file_and_folder(file_field):
         except Exception as e:
             logger.error(f'Error deleting file: {file_path}', exc_info=e)
 
-    # Obtener la carpeta contenedora del archivo
+    # The folder that holds the file.
     directory = os.path.dirname(file_path)
 
-    # Intentar eliminar la carpeta, si está vacía.
+    # Remove the folder too when nothing is left in it.
     if os.path.exists(directory):
-        # Listar el contenido de la carpeta
         files = os.listdir(directory)
         if not files:
             try:

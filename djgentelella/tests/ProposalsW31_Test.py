@@ -547,7 +547,7 @@ class W31SmallTests(TTMBase):
         self.assertEqual(request.get_header('User-agent'), 'djgentelella')
 
 
-# -- proposals of E13 ----------------------------------------------------------------
+# -- proposals ----------------------------------------------------------------
 
 @process('tests_w31.parent_name', kind='computation')
 def parent_name(ctx):

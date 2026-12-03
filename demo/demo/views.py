@@ -77,32 +77,8 @@ class ExampleForm(GTForm):
     your_date = forms.DateField(widget=genwidgets.DateInput)
     your_datetime = forms.DateTimeField(widget=genwidgets.DateTimeInput)
     your_daterange = forms.CharField(widget=genwidgets.DateRangeInput)
-    #
-    #
     your_time = forms.TimeField(widget=genwidgets.TimeInput(attrs={'arrow': True}))
     your_check = forms.BooleanField(widget=genwidgets.CheckboxInput)
-    #
-    #
-    #  your_nullboolean = forms.NullBooleanField(widget=genwidgets.NullBooleanSelect)
-    #
-    #  your_choice = forms.ChoiceField(choices=(
-    #      ('enero', 'Enero'),
-    #      ('febrero', 'Febrero'),
-    #      ('marzo', 'abril')
-    #  ), widget=genwidgets.Select)
-    #
-    #  your_test = forms.ChoiceField(choices=(
-    #      ('enero', 'Enero'),
-    #      ('febrero', 'Febrero'),
-    #      ('marzo,abril', 'Marzo,Abril')
-    #  ), widget=genwidgets.Select)
-    #
-    #  your_multiple = forms.ChoiceField(choices=(
-    #      ('enero', 'Enero'),
-    #      ('febrero', 'Febrero'),
-    #      ('marzo,abril', 'Marzo,Abril')
-    #  ), widget=genwidgets.SelectMultiple)
-    #
 
     your_radio = forms.ChoiceField(choices=(
         ('enero', 'Enero'),
@@ -113,26 +89,6 @@ class ExampleForm(GTForm):
         ('enero', 'Enero'), ('febrero', 'Febrero'),
         ('marzo', 'Marzo'), ('abril', 'Abril')
     ), widget=genwidgets.RadioVerticalSelect)
-    #
-    #  your_checkbox = forms.ChoiceField(choices=(
-    #      ('enero', 'Enero'),
-    #      ('febrero', 'Febrero'),
-    #      ('marzo,abril', 'Marzo,Abril')
-    #  ), widget=genwidgets.CheckboxSelectMultiple)
-    #
-    #  #your_date = forms.DateField(widget=DateInput)
-    #  #your_hiddendatime=forms.DateTimeField(widget=SplitHiddenDateTimeWidget)
-    #  #your_SplitDateTimeWidget = forms.DateTimeField(widget=SplitDateTimeWidget)
-    #
-    #  your_selectdate = forms.DateTimeField(widget=genwidgets.SelectDateWidget)
-    #
-    #  def __init__(self, *args, **kwargs):
-    #      kwargs['initial'] = {'your_name': "BINGO", 'your_age': 4,
-    #                           'your_SplitDateTimeWidget': now(),
-    #                           'your_selectdate': now(),
-    #                           'your_time': now(), 'your_nullboolean': True}
-    #
-    #      super().__init__(*args, **kwargs)
 
     your_phone = forms.CharField(widget=genwidgets.PhoneNumberMaskInput)
     your_boolean = forms.BooleanField(
@@ -141,35 +97,6 @@ class ExampleForm(GTForm):
     your_datemask = forms.DateField(widget=genwidgets.DateMaskInput)
     your_datetimeMask = forms.DateTimeField(widget=genwidgets.DateTimeMaskInput)
     you_emailmask = forms.EmailField(widget=genwidgets.EmailMaskInput)
-    # your_daterangeinput = forms.CharField(widget=genwidgets.DateRangeInput)
-    # your_knobinput = forms.IntegerField(widget=genwidgets.NumberKnobInput(
-    #    attrs={ 'max_value':300, 'min_value': 200,
-    #            'data-width': 100, 'data-height': 100,
-    #            'data-displayPrevious': "true",
-    #            'data-fgColor': "#26B99A",
-    #            'data-cursor': "true",
-    #            'data-thickness': '.3'
-    #            } ))
-    #
-    # your_test = forms.ChoiceField(choices=(
-    #     ('enero', 'Enero'),
-    #     ('febrero', 'Febrero'),
-    #     ('marzo,abril', 'Marzo,Abril')
-    # ), widget=genwidgets.SelectMultipleAdd(
-    #     attrs={'add_url': reverse_lazy('add_view_select')}
-    # ))
-    #
-    # your_multiple = forms.ChoiceField(choices=(), widget=genwidgets.SelectWithAdd(
-    #     attrs={'add_url': reverse_lazy('add_view_select')}))
-
-    # your_wysiwyg = forms.CharField(widget=genwidgets.TextareaWysiwyg)
-
-    # text_6 = forms.CharField(
-    #     widget=ColorInput
-    # )
-    # text_7 = forms.CharField(
-    #     widget=ColorInput
-    # )
 
     your_age = forms.IntegerField(
         widget=knobwidget.NumberKnobInput(
@@ -181,7 +108,6 @@ def home(request):
     if request.method == 'POST':
         form = ExampleForm(request.POST)
         form.is_valid()
-        # print(form.cleaned_data)
     return render(request, 'gentelella/index.html', {'form': form})
 
 

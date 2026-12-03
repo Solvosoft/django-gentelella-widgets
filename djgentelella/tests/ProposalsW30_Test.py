@@ -693,7 +693,7 @@ class W30SmallTests(DataDesignTestCase):
         self.assertRegex(str(database['TEST']['NAME']), r'test_db_\d+\.sqlite3$')
 
 
-# -- the proposals of E12: hooks for the editor and mixins for generated code ------
+# -- hooks for the editor and mixins for generated code ------
 
 class GeneratingContext(ResolveContext):
     """What the editor does: steps and pages it generates."""

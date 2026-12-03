@@ -294,7 +294,7 @@ class Command(BaseCommand):
                      'meetups', 'insights', 'employee_wizard', 'employee_edit',
                      'shop_order_done', 'shop_orders', 'translated'):
             call_command('gtdesigns_publish', str(designs / ('%s.json' % name)))
-        # Metadata translations (W34): a LOV written in Spanish, with its
+        # Metadata translations: a LOV written in Spanish, with its
         # English translation.
         LOVTranslation.objects.update_or_create(
             lov='demo_countries', value='pa', language='en',

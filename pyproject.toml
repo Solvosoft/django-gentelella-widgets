@@ -280,8 +280,14 @@ quote-style = "single"
 # B006/B017/B904/B905/BLE001: mutable defaults, assertRaises(Exception), raise
 # without from, zip without strict and blind excepts. A blind except that is meant
 # says why: `# noqa: BLE001 -- <reason>`.
+# ERA001/T201: commented-out code and print.
 select = ["PLC0415", "Q", "F401", "F811", "F841", "B006", "B017", "B904", "B905",
-          "BLE001"]
+          "BLE001", "ERA001", "T201"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/**" = ["T201"]
+# The commented attributes are the template of the subclasses.
+"djgentelella/objectmanagement.py" = ["ERA001"]
 
 [tool.ruff.lint.flake8-quotes]
 inline-quotes = "single"

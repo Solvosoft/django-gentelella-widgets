@@ -17,7 +17,7 @@ from django.core.management import BaseCommand, CommandError
 try:
     import requests
 except ImportError:  # pragma: no cover - same guard as loaddevstatic
-    print('Requests is required try pip install requests')
+    print('Requests is required try pip install requests')  # noqa: T201 -- at import
     exit(1)
 
 FLAG_ICONS_VERSION = '6.6.6'
