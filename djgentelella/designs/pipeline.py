@@ -242,6 +242,12 @@ def document_choice_errors(document, site=None):
                 if key == 'steps' and isinstance(item, list):
                     for index, step in enumerate(item):
                         check(step, '%s.steps[%d]' % (path, index))
+                if key == 'row_buttons' and isinstance(item, list):
+                    for index, button in enumerate(item):
+                        if isinstance(button, dict) and \
+                                button.get('kind') == 'process':
+                            check({**button, 'name': button.get('target')},
+                                  '%s.row_buttons[%d]' % (path, index))
                 walk(item, '%s.%s' % (path, key))
 
     def check(step, path):

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 18:29-0600\n"
+"POT-Creation-Date: 2026-12-02 18:49-0600\n"
 "PO-Revision-Date: 2026-10-29 12:00-0600\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -99,7 +99,7 @@ msgstr "Usuario"
 #: async_notification/templates/async_notification/newsletter_template.html:61
 #: async_notification/templates/async_notification/newsletter_template.html:78
 #: static/gentelella/js/designs/data_components.js:116
-#: static/gentelella/js/designs/data_components.js:226
+#: static/gentelella/js/designs/data_components.js:232
 #: static/gentelella/js/obj_api_management.js:448
 msgid "Actions"
 msgstr "Acciones"
@@ -170,14 +170,15 @@ msgstr "Aceptar"
 #: static/gentelella/js/base/digital_signature.js:851
 #: static/gentelella/js/base/digital_signature.js:935
 #: static/gentelella/js/base/digital_signature.js:939
-#: static/gentelella/js/designs/data_components.js:210
+#: static/gentelella/js/designs/data_components.js:216
+#: static/gentelella/js/designs/row_buttons.js:24
 #: static/gentelella/js/obj_api_management.js:118
 #: static/gentelella/js/obj_api_management.js:127
 #: static/gentelella/js/obj_api_management.js:155
 #: static/gentelella/js/obj_api_management.js:425
 #: static/gentelella/js/obj_api_management.js:428
-#: static/gentelella/js/obj_api_management.js:796
-#: static/gentelella/js/obj_api_management.js:800
+#: static/gentelella/js/obj_api_management.js:801
+#: static/gentelella/js/obj_api_management.js:805
 msgid "Error"
 msgstr "Error"
 
@@ -306,6 +307,7 @@ msgstr "Enviar"
 #: async_notification/templates/async_notification/newsletter_task.html:106
 #: static/gentelella/js/base/digital_signature.js:1138
 #: static/gentelella/js/base/dynamic_actions.js:93
+#: static/gentelella/js/designs/row_buttons.js:31
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -825,6 +827,10 @@ msgstr ""
 msgid "The points could not be loaded."
 msgstr "No se pudieron cargar los puntos."
 
+#: static/gentelella/js/designs/row_buttons.js:24
+msgid "It could not be done."
+msgstr "No se pudo hacer."
+
 #: static/gentelella/js/designs/tree_timeline_metrics.js:114
 #, javascript-format
 msgid "%s rows whose parent is not shown are at the root."
@@ -905,7 +911,7 @@ msgstr "Detalles"
 msgid "Update"
 msgstr "Actualizar"
 
-#: static/gentelella/js/obj_api_management.js:806
+#: static/gentelella/js/obj_api_management.js:811
 msgid ""
 "There was a problem performing your request. Please try again later or "
 "contact the administrator."

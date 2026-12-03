@@ -129,6 +129,12 @@
         });
     }
 
+    function rowButtons(id, config) {
+        if (!config.row_buttons || !config.row_buttons.length ||
+                typeof window.gtdesign_row_buttons !== 'function') { return []; }
+        return window.gtdesign_row_buttons(id, {buttons: config.row_buttons});
+    }
+
     /* Tables and the facet states that filter them, by node id; either side
        may come first. */
     var tables = {};
@@ -222,7 +228,7 @@
             urls: config.urls,
             datatable_element: '#' + id + '_table',
             modal_ids: config.modal_ids,
-            actions: {table_actions: [], object_actions: rowLinks(config),
+            actions: {table_actions: [], object_actions: rowLinks(config).concat(rowButtons(id, config)),
                       title: gettext('Actions'), className: 'no-export-col'},
             datatable_inits: {
                 columns: columns(config),

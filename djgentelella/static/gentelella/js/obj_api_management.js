@@ -759,6 +759,11 @@ function ObjectCRUD(uniqueid, objconfig = {}) {
         },
         'do_action': function (data, action) {
             var instance = this;
+            // An action with its own javascript.
+            if (typeof action.run === 'function') {
+                action.run(data, instance);
+                return;
+            }
             let method = 'method' in action ? action.method : 'POST';
             let body = 'data_fn' in action ? JSON.stringify(action.data_fn(data)) : '';
             let url = 'url_fn' in action ? action.url_fn(data) : null;

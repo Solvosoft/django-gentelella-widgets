@@ -17,6 +17,12 @@ New features
   ``parent_perms`` (a list or by action), ``parent_site_field`` and
   ``has_parent_permission()``; overriding ``get_parent_queryset()`` skips none.
   ``BaseInlineObjectManagement`` has it.
+* ``row_buttons`` in the ``cards``, ``flow_kanban``, ``object_management`` and
+  ``inline_object_management`` nodes: links and pipeline steps on each row, with
+  a condition evaluated with the row and again when it runs
+  (``designs.row_buttons``, ``RowButtonsMixin`` for other viewsets). A row link
+  of a table or a card whose condition is about the object is evaluated with
+  each row; in an inline table, with ``"on": "row"``.
 * ``BaseObjectManagement.row_actions``: what may be done on each row, sent in
   the list as ``actions`` and checked again when it runs. A ``list`` serializer
   of one row is wrapped in the DataTables envelope.

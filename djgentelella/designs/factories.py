@@ -57,7 +57,7 @@ from djgentelella.authorization import evaluate_condition
 from djgentelella.cruds.base import CRUDMixin, CRUDView
 from djgentelella.datasources import query
 from djgentelella.datasources.base import ModelDataSource, api_error, get_datasource
-from djgentelella.designs import notifications, pipeline
+from djgentelella.designs import notifications, pipeline, row_buttons
 from djgentelella.designs.builds import TABLE_ACTIONS
 from djgentelella.designs.exposure import (
     limit_form_choices, request_site, site_choices,
@@ -848,10 +848,17 @@ def _management_viewset(build):
         bases = (ManagementMixin, BaseInlineObjectManagement,
                  AuthAllPermBaseObjectManagement)
         attrs.update(parent_model=build.parent_model, parent_field=build.parent_field)
+    links = [link for link in build.row_links
+             if row_buttons.link_per_row(link, build.inline)]
+    if build.row_buttons or links:
+        bases = (row_buttons.RowButtonsMixin,) + bases
+        attrs.update(row_buttons=list(build.row_buttons),
+                     row_links=list(build.row_links))
     if build.optimistic_lock:
         # Its get_object() goes through ManagementMixin's: the conditions
         # (403) come before the version (409).
-        bases = (bases[0], OptimisticLockMixin) + bases[1:]
+        first = bases.index(ManagementMixin) + 1
+        bases = bases[:first] + (OptimisticLockMixin,) + bases[first:]
         attrs['optimistic_lock_required'] = build.optimistic_lock_required
     return type(class_name(build, 'Management'), bases, attrs)
 

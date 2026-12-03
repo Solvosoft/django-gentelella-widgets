@@ -11,9 +11,10 @@
           <% @each(card.fields) => item %><dt class="col-5"><% item.label %></dt><dd class="col-7"><% item.value %></dd><% /each %>
         </dl>
       </div>
-      {% if with_actions %}<% @if(card.links.length) %>
+      {% if with_actions %}<% @if(card.links.length || (card.buttons && card.buttons.length)) %>
       <div class="card-footer gtcard-actions">
         <% @each(card.links) => link %><a class="btn btn-sm btn-outline-secondary me-1" href="<% link.url %>" title="<% link.title %>"><i class="<% link.icon %>" aria-hidden="true"></i> <% link.title %></a><% /each %>
+        <% @if(card.buttons) %><% @each(card.buttons) => button %><% @if(button.kind === 'link') %><a class="btn btn-sm btn-outline-primary me-1" href="<% button.url %>"><i class="<% button.icon %>" aria-hidden="true"></i> <% button.label %></a><% #else %><button type="button" class="btn btn-sm btn-outline-primary me-1 gt-row-button" data-url="<% button.url %>" data-confirm="<% button.confirm %>"><i class="<% button.icon %>" aria-hidden="true"></i> <% button.label %></button><% /if %><% /each %><% /if %>
       </div>
       <% /if %>{% endif %}
     </div>

@@ -41,6 +41,7 @@ __all__ = ['DEFAULT_TRANSLATABLE_PROPS', 'META_TRANSLATABLE', 'Text',
 DEFAULT_TRANSLATABLE_PROPS = (
     'title', 'subtitle', 'success_message',
     'row_links.*.title',
+    'row_buttons.*.label', 'row_buttons.*.confirm',
     'metrics.*.label', 'metrics.*.prefix', 'metrics.*.suffix',
     'steps.*.title', 'steps.*.description',
     'column_labels.*',

@@ -84,6 +84,8 @@ from djgentelella.datasources.base import (
     ModelDataSource, api_error, get_datasource, project_model_of,
     resolve_field_path,
 )
+from djgentelella.authorization import evaluate_condition
+from djgentelella.designs import row_buttons
 from djgentelella.designs.builds import DataBuild
 from djgentelella.designs.components import (
     Endpoint, RuntimeComponent, default_context_class,
@@ -201,6 +203,8 @@ class CardsBuild(RegionBuild):
     #: Cards per row on a wide screen (1, 2, 3, 4 or 6).
     per_row: int = 3
     search: bool = True
+    #: :class:`~djgentelella.designs.builds.RowButton` list.
+    row_buttons: list = field(default_factory=list)
 
     def read_columns(self):
         names = super().read_columns()
@@ -378,11 +382,12 @@ def model_field_of(model, name):
         return None
 
 
-def link_urls(build, request):
+def link_urls(build, request, per_row=False):
     """``[(RowLink, url, placeholder)]`` of the row links whose condition
-    holds for ``request``."""
+    holds for ``request``; with ``per_row``, also those whose condition is
+    evaluated with each row."""
     result = []
-    for config in row_link_config(build, request):
+    for config in row_link_config(build, request, per_row=per_row):
         index = int(config['name'][len('link'):])
         result.append((build.row_links[index], config['url'], config['placeholder']))
     return result
@@ -427,7 +432,8 @@ ROW_LINKS_SCHEMA = {
                        'title': {'type': 'string'},
                        'icon': {'type': 'string'},
                        'condition': {'x-widget': 'condition',
-                                     'title': 'Shown only when'}},
+                                     'title': 'Shown only when'},
+                       'on': {'enum': ['', 'row']}},
     },
 }
 
@@ -816,7 +822,7 @@ class CardsPagination(PageListPagination):
     max_page_size = CARDS_MAX_PAGE_SIZE
 
 
-class CardsViewSet(RegionMixin, ListAreaViewset):
+class CardsViewSet(row_buttons.RowButtonsMixin, RegionMixin, ListAreaViewset):
     """The cards of a ``cards`` node: a
     :class:`~djgentelella.views.listAreaViewset.ListAreaViewset`, so the
     browser reads it with ``CardList`` (``api_list.js``)."""
@@ -851,14 +857,31 @@ class CardsViewSet(RegionMixin, ListAreaViewset):
             pk__in=list(pks))
         rows = {row['pk']: row for row in read_rows(
             build, self.source, request, page, self.colmap)}
-        links = link_urls(build, request)
+        links = link_urls(build, request, per_row=True)
+        buttons = row_buttons.row_buttons_context(
+            build.row_buttons, request, url=request.path, model=build.model)
+        objects, per_row = {}, set()
+        if build.model is not None:
+            per_row = {index for index, item in enumerate(links)
+                       if row_buttons.link_per_row(item[0])}
+        if buttons or per_row:
+            objects = build.model._default_manager.in_bulk(list(pks))
         cards = []
         for pk in pks:
             row = rows.get(pk)
             if row is None:
                 continue
             card = {'id': pk, **row_texts(build, row, self.hidden),
-                    'links': row_links(links, pk), 'image': ''}
+                    'links': row_links([
+                        item for index, item in enumerate(links)
+                        if index not in per_row or (
+                            pk in objects and evaluate_condition(
+                                item[0].condition, request, objects[pk]))], pk),
+                    'image': ''}
+            if buttons:
+                card['buttons'] = row_buttons.row_buttons_of(
+                    build.row_buttons, request, objects[pk], request.path,
+                    base=buttons) if pk in objects else []
             card['url'] = card['links'][0]['url'] if card['links'] else ''
             if build.image_field and build.image_field not in self.hidden:
                 value = row.get(build.image_field)
@@ -870,6 +893,19 @@ class CardsViewSet(RegionMixin, ListAreaViewset):
         data = self.get_paginated_response(cards).data
         data.update(self.template_response(request))
         return Response(data)
+
+    def get_row_buttons(self):
+        return getattr(self.build, 'row_buttons', ())
+
+    def row_button_object(self, pk):
+        row = self.rows_queryset_of(pk).first()
+        if row is None or self.build.model is None:
+            raise Http404()
+        return self.build.model._default_manager.get(pk=row.pk)
+
+    def rows_queryset_of(self, pk):
+        """The row ``pk`` of the source, whatever the filters."""
+        return query.source_queryset(self.source, self.request, {}).filter(pk=pk)
 
     def get_template_context(self, request):
         context = super().get_template_context(request)
@@ -1188,6 +1224,7 @@ class CardsComponent(RegionComponent):
                         'title': 'Cards per row on a wide screen'},
             'search': {'type': 'boolean', 'default': True,
                        'title': 'Show a search box'},
+            'row_buttons': row_buttons.ROW_BUTTONS_SCHEMA,
         },
     }
 
@@ -1195,6 +1232,14 @@ class CardsComponent(RegionComponent):
         build.page_size = props.get('page_size', CARDS_PAGE_SIZE)
         build.per_row = props.get('per_row', 3)
         build.search = props.get('search', True)
+        build.row_buttons = row_buttons.resolve_row_buttons(
+            rctx, path, build.model, props.get('row_buttons'))
+
+    def media(self, build, rctx):
+        media = super().media(build, rctx)
+        if build.row_buttons:
+            media['js'] = media['js'] + [row_buttons.SCRIPT]
+        return media
 
     def config(self, build, rctx):
         return {'page_size': build.page_size, 'search': build.search}

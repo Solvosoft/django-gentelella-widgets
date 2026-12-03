@@ -547,6 +547,34 @@ type                            what it is
     secret there. A source that cannot read now
     (``DataSourceUnavailable``) answers 503.
 
+``row_buttons``
+    Buttons on each row (``cards`` and ``flow_kanban`` too, not a list over a
+    ``datasource``), at most 10::
+
+        "row_buttons": [
+            {"key": "archive", "label": "Archive", "kind": "process",
+             "target": "shop.archive", "params": {"reason": "old"},
+             "condition": {"auth": "shop.can_archive"}, "confirm": "Archive it?"},
+            {"key": "open", "label": "Open", "kind": "link",
+             "target": "page:orders"}]
+
+    A ``link`` goes where a row link goes and is only hidden: the page it opens
+    protects itself. A ``process`` runs a registered step of that kind (see
+    :doc:`pipeline`) with ``ctx.instance`` the row, ``ctx.event``
+    ``row_action`` and the literal ``params`` of the document. Running it takes
+    what listing the rows takes plus ``perms`` (by default, changing the row),
+    and its ``condition``, evaluated with the row -- locked, in the transaction
+    of the step. A row out of reach is a 404 and a condition that does not hold
+    a 403. Without a condition that the step makes false, two clicks may run it
+    twice; what a rollback cannot undo goes in ``transaction.on_commit``.
+    SQLite has no row locks.
+
+    Other viewsets, and generated code, use
+    ``djgentelella.designs.row_buttons.RowButtonsMixin`` with a list of
+    ``RowButton``, ``row_buttons_context()`` for the page and
+    ``gtdesign_row_buttons(id, {buttons})`` for ``ObjectCRUD``; the script is
+    ``gentelella/js/designs/row_buttons.js``. The rows say what they show in
+    ``actions``: ``button_<key>`` and ``link<index>``.
 ``row_links``
     Per row links to a page about one object: a URL name of the project that
     takes the pk (``args`` or ``pk``), a design page with ``meta.parent`` of

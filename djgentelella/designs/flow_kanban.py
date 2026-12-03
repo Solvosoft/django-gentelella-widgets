@@ -38,6 +38,8 @@ Its endpoint (``gtapis/designs/<page>/<node>/``) answers
 
 from dataclasses import dataclass, field
 
+from urllib.parse import quote
+
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Exists, F, OuterRef, Window
@@ -56,6 +58,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
 from djgentelella.parsers import SafeParsersMixin
+from djgentelella.designs import row_buttons
 from djgentelella.designs.builds import DataBuild
 from djgentelella.designs.components import Endpoint, RuntimeComponent
 from djgentelella.designs.data_components import (
@@ -100,6 +103,8 @@ class FlowKanbanBuild(DataBuild):
     site_field: str = ''
     #: Relations of the card's fields, read with the cards (no query per card).
     select_related: list = field(default_factory=list)
+    #: :class:`~djgentelella.designs.builds.RowButton` list.
+    row_buttons: list = field(default_factory=list)
 
 
 def resting_states(flow):
@@ -191,8 +196,9 @@ def detail_url(flow, obj):
         return ''
 
 
-def card(flow, build, obj, moves):
-    """What the card template shows of ``obj`` (annotated by the board)."""
+def card(flow, build, obj, moves, request=None, url=''):
+    """What the card template shows of ``obj`` (annotated by the board), with
+    the buttons ``request`` may use on it (``url``: the endpoint)."""
     # Optional app (see kanban_flow).
     from djgentelella.flows.base import COMPLETED, LIVE, RUNNING  # noqa: PLC0415
     from djgentelella.flows.models import FlowInstance  # noqa: PLC0415
@@ -211,6 +217,8 @@ def card(flow, build, obj, moves):
                    for name in build.fields],
         'url': detail_url(flow, obj),
         'targets': moves.get(state, []),
+        'buttons': row_buttons.row_buttons_of(build.row_buttons, request, obj, url)
+        if build.row_buttons and request is not None and url else [],
     }
 
 
@@ -230,7 +238,7 @@ def first_cards(queryset, build):
         *ordering)
 
 
-def board(flow, build, request):
+def board(flow, build, request, url=''):
     """The columns of the board for ``request``: two queries, whatever the
     number of cards -- the counts per state and the first page of each."""
     queryset = board_queryset(flow, build, request)
@@ -239,7 +247,8 @@ def board(flow, build, request):
     moves = moves_for(flow, build, request.user)
     by_state = {state: [] for state in build.states}
     for obj in first_cards(queryset, build):
-        by_state[obj.flow_state].append(card(flow, build, obj, moves))
+        by_state[obj.flow_state].append(
+            card(flow, build, obj, moves, request, url))
     columns = []
     for state in build.states:
         total = counts.get(state, 0)
@@ -295,7 +304,7 @@ def kanban_page_context(build, request, url):
     flow = kanban_flow(build, request)
     if flow is None or any(state not in flow.activities for state in build.states):
         return None
-    columns, moves = board(flow, build, request)
+    columns, moves = board(flow, build, request, url)
     for column in columns:
         column['html'] = render_cards(column['cards'], build)
     return {'b': build, 'columns': columns,
@@ -335,6 +344,7 @@ class FlowKanbanComponent(RuntimeComponent):
             'page_size': {'type': 'integer', 'minimum': 1,
                           'maximum': MAX_PAGE_SIZE,
                           'title': 'Cards per column and per "load more"'},
+            'row_buttons': row_buttons.ROW_BUTTONS_SCHEMA,
             'site_field': {'type': 'string', 'x-widget': 'model-field',
                            'title': 'Foreign key to the Site (only the current '
                                     "Site's objects)"},
@@ -393,6 +403,8 @@ class FlowKanbanComponent(RuntimeComponent):
                 rctx.exposure(by_name[name].related_model._meta.label, at)
                 select_related.append(name)
 
+        buttons = row_buttons.resolve_row_buttons(
+            rctx, path, model, props.get('row_buttons'))
         ordering = props.get('ordering') or ['-pk']
         for index, name in enumerate(ordering):
             bare = name.lstrip('-')
@@ -416,6 +428,7 @@ class FlowKanbanComponent(RuntimeComponent):
         build.page_size = props.get('page_size') or PAGE_SIZE
         build.site_field = site_field
         build.select_related = select_related
+        build.row_buttons = buttons
         return build
 
     def render(self, build, rctx, children):
@@ -449,7 +462,8 @@ class FlowKanbanComponent(RuntimeComponent):
             'b': build, 'columns': columns, 'preview': True})
 
     def media(self, build, rctx):
-        return {'js': [SCRIPT], 'css': [STYLE]}
+        buttons = [row_buttons.SCRIPT] if build.row_buttons else []
+        return {'js': [SCRIPT] + buttons, 'css': [STYLE]}
 
     def endpoints(self, build):
         if build.model is None:
@@ -463,7 +477,8 @@ class CommentForm(forms.Form):
                                                            'class': 'form-control'}))
 
 
-class FlowKanbanViewSet(SafeParsersMixin, viewsets.ViewSet):
+class FlowKanbanViewSet(row_buttons.RowButtonsMixin, SafeParsersMixin,
+                        viewsets.ViewSet):
     """The endpoint of one ``flow_kanban`` node: the build :meth:`get_build`
     answers. Every object is looked up in :func:`board_queryset`; anything
     outside it is a 404."""
@@ -509,7 +524,29 @@ class FlowKanbanViewSet(SafeParsersMixin, viewsets.ViewSet):
 
     def card_html(self, obj):
         moves = moves_for(self.flow, self.build, self.request.user)
-        return render_cards([card(self.flow, self.build, obj, moves)], self.build)
+        return render_cards([self.card_of(obj, moves)], self.build)
+
+    def card_of(self, obj, moves):
+        return card(self.flow, self.build, obj, moves, self.request,
+                    self.base_url())
+
+    def base_url(self):
+        """The URL of the endpoint, from the one of the action running."""
+        names = {'cards': 'cards/', 'list': ''}
+        path = self.request.path
+        if self.kwargs.get('pk') is not None:
+            tail = '%s/%s/' % (quote(str(self.kwargs['pk'])), self.action)
+        else:
+            tail = names.get(self.action, '')
+        return path[:-len(tail)] if tail and path.endswith(tail) else path
+
+    def get_row_buttons(self):
+        if any(state not in self.flow.activities for state in self.build.states):
+            return ()
+        return self.build.row_buttons
+
+    def row_button_object(self, pk):
+        return self.get_object(pk)
 
     def transition_or_404(self, name):
         step = self.flow.get_transition(name or '')
@@ -535,7 +572,7 @@ class FlowKanbanViewSet(SafeParsersMixin, viewsets.ViewSet):
         objects = list(self.queryset().filter(flow_state=state).order_by(
             *order_expressions(card_ordering(self.build)))[offset:offset + size + 1])
         moves = moves_for(self.flow, self.build, request.user)
-        cards = [card(self.flow, self.build, obj, moves) for obj in objects[:size]]
+        cards = [self.card_of(obj, moves) for obj in objects[:size]]
         return Response({'state': state, 'count': len(cards),
                          'has_more': len(objects) > size,
                          'html': render_cards(cards, self.build)})

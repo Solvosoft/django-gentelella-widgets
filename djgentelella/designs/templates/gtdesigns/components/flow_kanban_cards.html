@@ -3,6 +3,7 @@
   <div class="gtkanban-card-title">{% if card.url %}<a href="{{ card.url }}">{{ card.title }}</a>{% else %}{{ card.title }}{% endif %}</div>
   {% if card.fields %}<dl class="gtkanban-fields">{% for name, value in card.fields %}<dt>{{ name }}</dt><dd>{% if value is None or value == '' %}&mdash;{% else %}{{ value }}{% endif %}</dd>{% endfor %}</dl>{% endif %}
   {% if card.status_label %}<span class="badge bg-warning text-dark gtkanban-status">{{ card.status_label }}</span>{% endif %}
+  {% if card.buttons %}<div class="gtkanban-buttons mt-1">{% for button in card.buttons %}{% if button.kind == 'link' %}<a class="btn btn-sm btn-outline-primary me-1" href="{{ button.url }}"><i class="{{ button.icon }}" aria-hidden="true"></i> {{ button.label }}</a>{% else %}<button type="button" class="btn btn-sm btn-outline-primary me-1 gt-row-button" data-url="{{ button.url }}" data-confirm="{{ button.confirm }}"><i class="{{ button.icon }}" aria-hidden="true"></i> {{ button.label }}</button>{% endif %}{% endfor %}</div>{% endif %}
   {% if card.movable and card.targets %}
   <div class="dropdown gtkanban-menu">
     <button type="button" class="btn btn-sm btn-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">{% trans 'Move to' %}</button>

@@ -95,6 +95,34 @@ class RowLink:
     #: A condition of :mod:`djgentelella.authorization`: the link only shows
     #: where it holds.
     condition: object = None
+    #: ``'row'``: the condition is evaluated with each row, in an inline table
+    #: too (there it is evaluated with the object of the page otherwise).
+    on: str = ''
+
+
+@dataclass
+class RowButton:
+    """A button on each row (:mod:`djgentelella.designs.row_buttons`): a
+    ``link`` (``url_name``, ``page`` or ``flow``, as :class:`RowLink`) or a
+    ``process`` -- ``target``, a registered step, with its ``params``."""
+
+    key: str
+    label: str
+    icon: str = 'fa fa-bolt'
+    kind: str = 'process'
+    target: str = ''
+    params: dict = field(default_factory=dict)
+    #: A condition of :mod:`djgentelella.authorization`, evaluated with the row.
+    condition: object = None
+    confirm: str = ''
+    #: ``app.codename``, every one; empty: changing the row.
+    perms: list = field(default_factory=list)
+    url_name: str = ''
+    page: str = ''
+    flow: str = ''
+    transition: str = ''
+    #: The step as the design resolved it; ``None``: the one registered.
+    process: object = None
 
 
 @dataclass
@@ -180,6 +208,8 @@ class ObjectManagementBuild(DataBuild):
     #: ``{column: header}`` instead of the name of the field
     #: (``props.column_labels``), already in the active language.
     column_labels: dict = field(default_factory=dict)
+    #: :class:`RowButton` list.
+    row_buttons: list = field(default_factory=list)
     #: The actions on one row, whose conditions about the object are
     #: evaluated with each row (:func:`~djgentelella.designs.conditions.
     #: row_conditions`). A class attribute, not a field.

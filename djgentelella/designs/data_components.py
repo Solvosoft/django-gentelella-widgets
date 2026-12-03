@@ -46,7 +46,9 @@ from rest_framework.exceptions import PermissionDenied as APIPermissionDenied
 
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.datasources.base import get_datasource
-from djgentelella.designs import conditions, factories, format, pipeline, source_tables
+from djgentelella.designs import (
+    conditions, factories, format, pipeline, row_buttons, source_tables,
+)
 from djgentelella.designs.builds import (
     ACTION_PERMISSIONS, AGGREGATES, CHART_TYPES, CRUD_PERMISSIONS, CRUD_VIEWS,
     PERIODS, TABLE_ACTIONS, ChartBuild, CrudBuild, FacetsBuild, ObjectManagementBuild,
@@ -509,8 +511,10 @@ def resolve_row_links(rctx, path, model, links):
             if errors:
                 rctx.errors.extend(errors)
                 continue
-        found = rctx.row_link(link, model, where)
+        found = rctx.row_link(
+            {key: value for key, value in link.items() if key != 'on'}, model, where)
         if found is not None:
+            found.on = link.get('on', '')
             result.append(found)
     return result
 
@@ -528,23 +532,35 @@ def flow_link_url(link):
         return None
 
 
-def row_link_config(build, request=None, obj=None):
+def link_target(link):
+    """``(url, placeholder)`` of a row link (or a link button), or ``None``
+    when the project does not serve it."""
+    if link.page:
+        placeholder = PK_PLACEHOLDERS[0]
+        return reverse('gt-design-page',
+                       args=['%s/%s' % (link.page, placeholder)]), placeholder
+    if link.flow:
+        return flow_link_url(link)
+    return reverse_with_placeholder(link.url_name)
+
+
+def row_link_config(build, request=None, obj=None, per_row=False):
     """The row links of a table for ``request``: those whose condition holds
-    (with ``obj``, the object of a page about one)."""
+    (with ``obj``, the object of a page about one). With ``per_row``, those
+    whose condition is evaluated with each row are all in it."""
     links = []
+    per_row = per_row and build.model is not None
+    inline = getattr(build, 'inline', False)
     for index, link in enumerate(build.row_links):
-        if link.condition is not None and not evaluate_condition(
-                link.condition, request, obj):
+        # One evaluated with each row is hidden by the row (its ``actions``).
+        if link.condition is not None and not (
+                per_row and row_buttons.link_per_row(link, inline)) \
+                and not evaluate_condition(link.condition, request, obj):
             continue
-        if link.page:
-            placeholder = PK_PLACEHOLDERS[0]
-            url = reverse('gt-design-page', args=['%s/%s' % (link.page, placeholder)])
-        else:
-            found = flow_link_url(link) if link.flow else \
-                reverse_with_placeholder(link.url_name)
-            if found is None:
-                continue
-            url, placeholder = found
+        found = link_target(link)
+        if found is None:
+            continue
+        url, placeholder = found
         links.append({'name': 'link%d' % index, 'title': escape(link.title),
                       'i_class': escape(link.icon), 'url': url,
                       'placeholder': placeholder})
@@ -738,9 +754,11 @@ class ObjectManagementComponent(RuntimeComponent):
                                    'title': {'type': 'string'},
                                    'icon': {'type': 'string'},
                                    'condition': {'x-widget': 'condition',
-                                                 'title': 'Shown only when'}},
+                                                 'title': 'Shown only when'},
+                                   'on': {'enum': ['', 'row']}},
                 },
             },
+            'row_buttons': row_buttons.ROW_BUTTONS_SCHEMA,
             'pipeline': pipeline.PIPELINE_SCHEMA,
             'site_field': SITE_FIELD_SCHEMA,
         },
@@ -764,7 +782,7 @@ class ObjectManagementComponent(RuntimeComponent):
         props = node.get('props') or {}
         build = data_build(ObjectManagementBuild, node, rctx)
         for name in ('model', 'form', 'notify', 'action_conditions', 'pipeline',
-                     'site_field'):
+                     'site_field', 'row_buttons'):
             if props.get(name):
                 rctx.error(path + '.props.' + name,
                            _('a list over a data source only reads: it has no '
@@ -848,6 +866,8 @@ class ObjectManagementComponent(RuntimeComponent):
                                                 'its primary key: the table needs '
                                                 '"id" for the row') % props['model'])
         row_links = resolve_row_links(rctx, path, model, props.get('row_links', []))
+        buttons = row_buttons.resolve_row_buttons(
+            rctx, path, model, props.get('row_buttons'))
         column_conditions = check_conditions(
             rctx, path + '.props.column_conditions', props.get('column_conditions'),
             list(list_names), _('column'))
@@ -885,6 +905,7 @@ class ObjectManagementComponent(RuntimeComponent):
         build.ordering = list(ordering)
         build.perms = perms
         build.row_links = row_links
+        build.row_buttons = buttons
         build.notify = notify
         build.lookups = lookups
         build.columns = columns_of(found)
@@ -976,7 +997,9 @@ class ObjectManagementComponent(RuntimeComponent):
             },
             'modal_ids': modal_ids,
             'columns': table_columns(build, hidden),
-            'row_links': row_link_config(build, rctx.request, obj),
+            'row_links': row_link_config(build, rctx.request, obj, per_row=True),
+            'row_buttons': row_buttons.row_buttons_context(
+                build.row_buttons, rctx.request, url=base, model=build.model),
             'delete_display': factories.delete_display(build),
         }
         master = master_detail_config(build, rctx)
@@ -989,7 +1012,8 @@ class ObjectManagementComponent(RuntimeComponent):
         }, request=rctx.request)
 
     def media(self, build, rctx):
-        return {'js': [SCRIPT]}
+        buttons = [row_buttons.SCRIPT] if build.row_buttons else []
+        return {'js': [SCRIPT] + buttons}
 
     def endpoints(self, build):
         if build.list_only:
