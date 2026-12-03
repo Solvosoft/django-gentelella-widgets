@@ -76,6 +76,9 @@ New features
 Bugs fixed
 """"""""""""""""""
 
+* A CSV or XLSX export no longer runs the label of a column as a formula.
+* The rows of a control break with two levels, or of two relations of the same name,
+  are no longer split into several groups.
 * The text of an option of an image autocomplete was put in the page as HTML.
 * ``register_lookups`` returned ``None`` instead of the class.
 * **Security**: ``/gtapis/userbase/`` and ``/gtapis/groupbase/`` listed the

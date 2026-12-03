@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 21:13-0600\n"
+"POT-Creation-Date: 2026-12-02 21:58-0600\n"
 "PO-Revision-Date: 2026-10-29 12:00-0600\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -101,7 +101,7 @@ msgstr "Usuario"
 #: async_notification/templates/async_notification/newsletter_template.html:78
 #: static/gentelella/js/designs/data_components.js:116
 #: static/gentelella/js/designs/data_components.js:233
-#: static/gentelella/js/obj_api_management.js:469
+#: static/gentelella/js/obj_api_management.js:473
 msgid "Actions"
 msgstr "Acciones"
 
@@ -127,7 +127,7 @@ msgstr "No hay notificaciones seleccionadas"
 #: static/gentelella/js/base/digital_signature.js:964
 #: static/gentelella/js/base/digital_signature.js:1015
 #: static/gentelella/js/obj_api_management.js:123
-#: static/gentelella/js/obj_api_management.js:578
+#: static/gentelella/js/obj_api_management.js:582
 msgid "Success"
 msgstr "Éxito"
 
@@ -176,10 +176,10 @@ msgstr "Aceptar"
 #: static/gentelella/js/obj_api_management.js:132
 #: static/gentelella/js/obj_api_management.js:148
 #: static/gentelella/js/obj_api_management.js:176
-#: static/gentelella/js/obj_api_management.js:446
-#: static/gentelella/js/obj_api_management.js:449
-#: static/gentelella/js/obj_api_management.js:884
-#: static/gentelella/js/obj_api_management.js:888
+#: static/gentelella/js/obj_api_management.js:450
+#: static/gentelella/js/obj_api_management.js:453
+#: static/gentelella/js/obj_api_management.js:890
+#: static/gentelella/js/obj_api_management.js:894
 msgid "Error"
 msgstr "Error"
 
@@ -534,13 +534,13 @@ msgstr "Quitar"
 
 #: static/gentelella/js/base/gt_facets.js:369
 #: static/gentelella/js/base/gt_facets.js:391
-#: static/gentelella/js/obj_api_management.js:623
+#: static/gentelella/js/obj_api_management.js:627
 msgid "Export"
 msgstr "Exportar"
 
 #: static/gentelella/js/base/gt_facets.js:544
 #: static/gentelella/js/datatables.js:254
-#: static/gentelella/js/obj_api_management.js:614
+#: static/gentelella/js/obj_api_management.js:618
 msgid "Clear Filters"
 msgstr "Limpiar filtros"
 
@@ -562,9 +562,9 @@ msgid "The list could not be loaded."
 msgstr "No se pudo cargar la lista."
 
 #: static/gentelella/js/base/lovselect.js:43
-#: static/gentelella/js/base/select2related.js:212
-#: static/gentelella/js/base/select2related.js:239
-#: static/gentelella/js/base/select2related.js:267
+#: static/gentelella/js/base/select2related.js:213
+#: static/gentelella/js/base/select2related.js:240
+#: static/gentelella/js/base/select2related.js:268
 msgid "Select an element"
 msgstr "Seleccione un elemento"
 
@@ -778,7 +778,7 @@ msgid "Edit"
 msgstr "Editar"
 
 #: static/gentelella/js/designs/interactive_grid.js:392
-#: static/gentelella/js/obj_api_management.js:661
+#: static/gentelella/js/obj_api_management.js:665
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -914,27 +914,27 @@ msgstr "Recargar el formulario con los datos actuales"
 msgid "Keep my changes on screen"
 msgstr "Mantener mis cambios en pantalla"
 
-#: static/gentelella/js/obj_api_management.js:488
+#: static/gentelella/js/obj_api_management.js:492
 msgid "This Object"
 msgstr "Este objeto"
 
-#: static/gentelella/js/obj_api_management.js:604
+#: static/gentelella/js/obj_api_management.js:608
 msgid "Create"
 msgstr "Crear"
 
-#: static/gentelella/js/obj_api_management.js:639
+#: static/gentelella/js/obj_api_management.js:643
 msgid "Detail"
 msgstr "Detalles"
 
-#: static/gentelella/js/obj_api_management.js:650
+#: static/gentelella/js/obj_api_management.js:654
 msgid "Update"
 msgstr "Actualizar"
 
-#: static/gentelella/js/obj_api_management.js:844
+#: static/gentelella/js/obj_api_management.js:848
 msgid "The export failed."
 msgstr "La exportación falló."
 
-#: static/gentelella/js/obj_api_management.js:894
+#: static/gentelella/js/obj_api_management.js:900
 msgid ""
 "There was a problem performing your request. Please try again later or "
 "contact the administrator."
