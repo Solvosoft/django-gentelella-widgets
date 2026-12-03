@@ -47,7 +47,7 @@ from rest_framework.exceptions import PermissionDenied as APIPermissionDenied
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.datasources.base import get_datasource
 from djgentelella.designs import (
-    conditions, factories, format, pipeline, row_buttons, source_tables,
+    computed, conditions, factories, format, pipeline, row_buttons, source_tables,
 )
 from djgentelella.designs.builds import (
     ACTION_PERMISSIONS, AGGREGATES, CHART_TYPES, CRUD_PERMISSIONS, CRUD_VIEWS,
@@ -640,6 +640,9 @@ def list_page_context(build, request, url, user):
     if source is None or not source.has_permission(request):
         return None
     hidden = hidden_columns(build, request)
+    if build.computed:
+        hidden = hidden | computed.omitted_columns(
+            build, source.column_map(request), hidden)
     columns = []
     for column in source_tables.visible_columns(build, hidden):
         item = {'data': column['name'], 'name': column['name'],
@@ -759,6 +762,9 @@ class ObjectManagementComponent(RuntimeComponent):
                 },
             },
             'row_buttons': row_buttons.ROW_BUTTONS_SCHEMA,
+            # List mode only.
+            'computed': {**computed.COMPUTED_SCHEMA, 'x-hidden-in': ['form']},
+            'break': {**computed.BREAK_SCHEMA, 'x-hidden-in': ['form']},
             'pipeline': pipeline.PIPELINE_SCHEMA,
             'site_field': SITE_FIELD_SCHEMA,
         },
@@ -775,6 +781,10 @@ class ObjectManagementComponent(RuntimeComponent):
                            _('%s is required (or a "datasource", to only list its '
                              'rows)') % name)
             return data_build(ObjectManagementBuild, node, rctx)
+        for name in ('computed', 'break'):
+            if props.get(name):
+                rctx.error(path + '.props.' + name,
+                           _('%r goes with a "datasource"') % (name,))
         return self.resolve_management(node, rctx, path)
 
     def resolve_list(self, node, rctx, path):
@@ -1045,7 +1055,7 @@ class InlineObjectManagementComponent(ObjectManagementComponent):
         'properties': {
             **{name: schema for name, schema in
                ObjectManagementComponent.props_schema['properties'].items()
-               if name != 'datasource'},
+               if name not in ('datasource', 'computed', 'break')},
             'parent_field': {'type': 'string', 'x-widget': 'model-field',
                              'x-filter': 'parent-fk',
                              'title': 'Foreign key to the page parent'},
@@ -1125,6 +1135,7 @@ def resolve_measure(build, rctx, props, path):
         source = rctx.datasource(props['datasource'], path + '.props.datasource')
         if source is None:
             return None, None
+        source = computed.resolve_computed(rctx, path, props, build, source)
         columns = source_columns(source, rctx, path)
         kinds = None if columns is None else {
             name: column.kind for name, column in columns.items()}
@@ -1137,6 +1148,9 @@ def resolve_measure(build, rctx, props, path):
                                  or format.view_permissions(rctx.design))
         title = str(source.get_label())
     else:
+        if props.get('computed'):
+            rctx.error(path + '.props.computed',
+                       _('computed columns go with a "datasource"'))
         found = rctx.exposure(props['model'], path + '.props.model')
         if found is None:
             return None, None
@@ -1198,6 +1212,7 @@ class ChartComponent(RuntimeComponent):
                             'title': 'Value (for sum, avg, min, max)'},
             'limit': {'type': 'integer', 'minimum': 1, 'maximum': 100,
                       'title': 'At most this many groups (default 10)'},
+            'computed': computed.COMPUTED_SCHEMA,
             'perms': {**PERMISSION_LIST, 'x-widget': 'perms',
                       'title': 'Permissions to see it (empty = the model view)'},
             'facets': {'type': 'string', 'x-widget': 'node', 'x-filter': 'facets',
@@ -1381,6 +1396,7 @@ class StatComponent(RuntimeComponent):
                                          'x-filter': 'date'},
                                'period': {'enum': list(PERIODS)}},
             },
+            'computed': computed.COMPUTED_SCHEMA,
             'perms': {**PERMISSION_LIST, 'x-widget': 'perms',
                       'title': 'Permissions to see it (empty = the model view)'},
         },

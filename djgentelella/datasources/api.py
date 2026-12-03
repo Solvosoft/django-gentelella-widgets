@@ -26,6 +26,7 @@ import json
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.db import DataError
 from django.http import Http404
 from django.utils.translation import gettext as _
 from rest_framework import status
@@ -36,6 +37,8 @@ from rest_framework.views import APIView
 from djgentelella.parsers import SafeParsersMixin
 from djgentelella.pagination import MAX_NUMBER
 
+from .breaks import break_columns, break_groups
+from .computed import with_computed
 from .base import DataSourceUnavailable, get_datasource, query_timeout
 from .export import ExportTooLarge, available_exporters, available_formats, \
     exporter_meta, handle_export
@@ -115,6 +118,10 @@ class DataSourceView(SafeParsersMixin, APIView):
         return params
 
     def handle_exception(self, exc):
+        if isinstance(exc, DataError):
+            # A computed number the database cannot hold.
+            return Response({'detail': [_('A value is out of range.')]},
+                            status=status.HTTP_400_BAD_REQUEST)
         if isinstance(exc, ExportTooLarge):
             return Response({'detail': exc.messages},
                             status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE)
@@ -129,6 +136,7 @@ class DataSourceView(SafeParsersMixin, APIView):
     def get(self, request, name):
         source = self.get_source(name)
         params = self.get_params(request)
+        source = with_computed(source, params)
         with query_timeout(self.query_timeout):
             return self.answer(request, source, params)
 
@@ -169,24 +177,36 @@ class DataSourceRowsView(DataSourceView):
             limit = MAX_PAGE_SIZE
         queryset = apply_params(source, request, params)
         columns = selected_columns(source, request, params)
+        # The columns of the breaks, read with the rows also when not shown.
+        shown = {column.name for column in columns}
+        extra = [column for column in break_columns(source, request, params)
+                 if column.name not in shown]
         rows = serialize_rows(source, request, queryset[offset:offset + limit],
-                              columns)
+                              columns + extra)
         css = highlight_classes(source, request, queryset,
                                 [row['pk'] for row in rows], params['highlights'])
         for row in rows:
             if row['pk'] in css:
                 row['DT_RowClass'] = css[row['pk']]
+        groups = break_groups(source, request, params, rows) \
+            if params.get('break') else None
+        for column in extra:
+            for row in rows:
+                del row[column.name]
         filtered = queryset.count()
         # Without filters nor a search every row is selected: no second COUNT.
         total = filtered if not params['filters'] and \
             not (params['search'] or '').strip() \
             else source_queryset(source, request, {}).count()
-        return Response({
+        body = {
             'data': rows,
             'recordsTotal': total,
             'recordsFiltered': filtered,
             'draw': _int(data.get('draw'), 0),
-        })
+        }
+        if groups is not None:
+            body['break'] = groups
+        return Response(body)
 
 
 class DataSourceAggregateView(DataSourceView):

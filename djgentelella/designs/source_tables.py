@@ -37,9 +37,11 @@ from djgentelella.parsers import SafeParsersMixin
 from djgentelella.jsonutils import loads as json_loads
 from djgentelella.datasources import query
 from djgentelella.datasources.api import _int
+from djgentelella.datasources.breaks import break_columns, break_groups
 from djgentelella.datasources.base import (
     TEXT_KINDS, api_error, get_datasource, project_model_of,
 )
+from djgentelella.designs import computed
 from djgentelella.designs.conditions import check_conditions, hidden_columns
 from djgentelella.permission_management import all_permission
 
@@ -102,11 +104,13 @@ def resolve_source_list(rctx, path, props, build, *, names_prop,
     source = rctx.datasource(props['datasource'], where)
     if source is None:
         return None
+    source = computed.resolve_computed(rctx, path, props, build, source)
     columns = rctx.source_columns(source)
     if columns is None:
         rctx.error(where, _('the columns of data source %r cannot be read')
                    % (props['datasource'],))
         return None
+    computed.resolve_break(rctx, path, props, build, columns)
     shown = [name for name, column in columns.items() if column.kind not in NOT_SHOWN]
     names = props.get(names_prop) or shown[:6]
     names_path = '%s.props.%s' % (path, names_prop)
@@ -120,9 +124,11 @@ def resolve_source_list(rctx, path, props, build, *, names_prop,
     search = props.get('search_fields')
     if search is None:
         search = [name for name in names
-                  if name in columns and columns[name].kind in TEXT_KINDS]
+                  if name in columns and columns[name].kind in TEXT_KINDS
+                  and not columns[name].extra.get('computed')]
     for name in search:
-        if name not in columns or columns[name].kind not in TEXT_KINDS:
+        if name not in columns or columns[name].kind not in TEXT_KINDS \
+                or columns[name].extra.get('computed'):
             rctx.error(path + '.props.search_fields',
                        _('%(column)r is not a text column of data source '
                          '%(source)r') % {'column': name,
@@ -234,11 +240,19 @@ class SourceRowsMixin(SafeParsersMixin):
             raise Http404()
         if not self.source.has_permission(request):
             raise PermissionDenied()
-        self.hidden = hidden_columns(build, request)
+        try:
+            self.source, self.hidden = computed.computed_source(
+                build, self.source, request, hidden_columns(build, request))
+            #: The columns of the source, read once for the request.
+            self.colmap = self.source.column_map(request)
+        except DjangoValidationError as error:
+            raise api_error(error)  # a computed column the source takes no more
         self.columns = [column['name']
                         for column in visible_columns(build, self.hidden)]
-        #: The columns of the source, read once for the request.
-        self.colmap = self.source.column_map(request)
+        #: The breaks the request sees.
+        self.breaks = computed.visible_breaks(build, {
+            name: column for name, column in self.colmap.items()
+            if name not in self.hidden})
 
     def page(self):
         data = self.request.query_params
@@ -287,11 +301,36 @@ class SourceRowsMixin(SafeParsersMixin):
                   'ordering': list(ordering)}
         visible = {name: self.colmap[name] for name in self.columns
                    if name in self.colmap}
+        if self.breaks:
+            params['break'] = self.breaks
+            # What the document groups by, shown or not.
+            visible.update({name: column for name, column in self.colmap.items()
+                            if name in self.break_names() and name not in visible})
         searched = {name: column for name, column in visible.items()
                     if name in build.search_fields}
         try:
             return query.apply_params_over(source, request, params, visible,
                                            searched=searched)
+        except DjangoValidationError as error:
+            raise api_error(error)
+
+    def break_names(self):
+        return {name for item in self.breaks for name in [item['column']] + [
+            spec.get('column') for spec in item['aggregates']] if name}
+
+    def page_groups(self, page, filters):
+        """The break groups of the rows of ``page``, or ``None``."""
+        if not self.breaks:
+            return None
+        params = {'break': self.breaks, 'filters': list(filters)}
+        search = (self.request.query_params.get('search') or '').replace('\0', '')
+        try:
+            rows = query.serialize_rows(
+                self.source, self.request, page,
+                break_columns(self.source, self.request, params))
+            return break_groups(self.source, self.request, params, rows,
+                                queryset=self.rows_queryset(filters)
+                                if search.strip() else None)
         except DjangoValidationError as error:
             raise api_error(error)
 
@@ -320,16 +359,21 @@ class SourceTableViewSet(SourceRowsMixin, viewsets.ViewSet):
         filters = self.filters()
         queryset = self.rows_queryset(filters, self.asked_ordering())
         offset, limit = self.page()
-        rows = source_rows(self.build, self.source, request,
-                           queryset[offset:offset + limit], self.columns, self.colmap)
+        page = queryset[offset:offset + limit]
+        rows = source_rows(self.build, self.source, request, page, self.columns,
+                           self.colmap)
+        groups = self.page_groups(page, filters)
         for row in rows:
             row['id'] = row['pk']
             row['actions'] = {'detail': False, 'update': False, 'destroy': False}
         filtered = queryset.count()
-        return Response({'data': rows,
-                         'recordsTotal': self.total(filtered, filters),
-                         'recordsFiltered': filtered,
-                         'draw': _int(request.query_params.get('draw'), 1)})
+        data = {'data': rows,
+                'recordsTotal': self.total(filtered, filters),
+                'recordsFiltered': filtered,
+                'draw': _int(request.query_params.get('draw'), 1)}
+        if groups is not None:
+            data['break'] = groups
+        return Response(data)
 
 
 def _grid_value(value):

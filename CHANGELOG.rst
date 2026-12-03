@@ -17,6 +17,9 @@ New features
   ``parent_perms`` (a list or by action), ``parent_site_field`` and
   ``has_parent_permission()``; overriding ``get_parent_queryset()`` skips none.
   ``BaseInlineObjectManagement`` has it.
+* Computed columns (``computed``) and control breaks with subtotals of the whole
+  group (``break``) in the query parameters of the data sources, their exports and
+  the designs.
 * ``row_buttons`` in the ``cards``, ``flow_kanban``, ``object_management`` and
   ``inline_object_management`` nodes: links and pipeline steps on each row, with
   a condition evaluated with the row and again when it runs

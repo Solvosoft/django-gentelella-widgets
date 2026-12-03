@@ -1,6 +1,7 @@
 {% load i18n %}{# Rendered by Squirrelly in the browser (CardList, api_list.js): <% %> escapes what it writes. #}
 <div class="gtcards-grid row g-3">
   <% @each(it.data) => card %>
+  <% @if(card.groups) %><% @each(card.groups) => group %><div class="col-12 gtcards-break"><h5 class="mb-0"><% group.title %></h5><% @each(group.totals) => total %><span class="badge bg-secondary me-1"><% total %></span><% /each %></div><% /each %><% /if %>
   <div class="col-12 col-sm-6 col-lg-{{ col }}">
     <div class="card h-100 gtcard" data-pk="<% card.id %>">
       <% @if(card.image) %><img src="<% card.image %>" class="card-img-top" alt=""><% /if %>

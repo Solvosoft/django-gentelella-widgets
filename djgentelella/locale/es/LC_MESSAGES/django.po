@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 18:49-0600\n"
+"POT-Creation-Date: 2026-12-02 19:10-0600\n"
 "PO-Revision-Date: 2026-10-29 12:00-0600\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -1093,24 +1093,28 @@ msgstr "Completo"
 msgid "Can see available %s"
 msgstr "Puede ver los disponibles %s"
 
-#: datasources/api.py:86
+#: datasources/api.py:89
 #, python-format
 msgid "No data source %s"
 msgstr "No existe la fuente de datos %s"
 
-#: datasources/api.py:108 datasources/query.py:137
+#: datasources/api.py:111 datasources/query.py:139
 msgid "\"search\" must be a string."
 msgstr "\"search\" debe ser una cadena."
 
-#: datasources/api.py:212
+#: datasources/api.py:123
+msgid "A value is out of range."
+msgstr "Un valor está fuera de rango."
+
+#: datasources/api.py:232
 msgid "\"columns\" is required."
 msgstr "\"columns\" es obligatorio."
 
-#: datasources/api.py:226
+#: datasources/api.py:246
 msgid "\"fmt\" has to be a string."
 msgstr "\"fmt\" debe ser una cadena de texto."
 
-#: datasources/api.py:236
+#: datasources/api.py:256
 msgid "The body has to be a JSON object."
 msgstr "El cuerpo debe ser un objeto JSON."
 
@@ -1122,177 +1126,7 @@ msgstr "La fuente de datos no está disponible en este momento."
 msgid "The query took too long: narrow it with filters."
 msgstr "La consulta tardó demasiado: acótela con filtros."
 
-#: datasources/export.py:64
-msgid "Count"
-msgstr "Conteo"
-
-#: datasources/export.py:65
-msgid "Distinct"
-msgstr "Distintos"
-
-#: datasources/export.py:66
-msgid "Sum"
-msgstr "Suma"
-
-#: datasources/export.py:67
-msgid "Average"
-msgstr "Promedio"
-
-#: datasources/export.py:68
-msgid "Min"
-msgstr "Mínimo"
-
-#: datasources/export.py:69
-msgid "Max"
-msgstr "Máximo"
-
-#: datasources/export.py:159 datasources/export.py:281
-#, python-format
-msgid "The export has more than %(limit)d rows: narrow it with filters."
-msgstr "La exportación tiene más de %(limit)d filas: acótela con filtros."
-
-#: datasources/export.py:164
-#, python-format
-msgid "The export has more than %(limit)d bytes: narrow it with filters."
-msgstr "La exportación tiene más de %(limit)d bytes: acótela con filtros."
-
-#: datasources/export.py:196 datasources/export.py:229
-#, python-format
-msgid "Unknown export format: %s"
-msgstr "Formato de exportación desconocido: %s"
-
-#: datasources/export.py:362 datasources/query.py:894
-#: designs/data_components.py:611 designs/flow_kanban.py:188
-#: designs/regions.py:354 designs/templatetags/gtdesigns_tags.py:26
-#: templates/gentelella/widgets/checkyesno.html:4 widgets/core.py:803
-msgid "Yes"
-msgstr "Sí"
-
-#: datasources/export.py:362 datasources/query.py:894
-#: designs/data_components.py:611 designs/flow_kanban.py:188
-#: designs/regions.py:354 designs/templatetags/gtdesigns_tags.py:26
-#: templates/gentelella/widgets/checkyesno.html:2 widgets/core.py:804
-msgid "No"
-msgstr "No"
-
-#: datasources/export.py:601 datasources/query.py:1127
-#: datasources/query.py:1246
-msgid "Each highlight needs a \"filter\" object."
-msgstr "Cada resaltado necesita un objeto \"filter\"."
-
-#: datasources/export.py:645
-#, python-format
-msgid "Only the first %(limit)d rows are exported."
-msgstr "Solo se exportan las primeras %(limit)d filas."
-
-#: datasources/query.py:126
-#, python-format
-msgid "The query parameters are not valid JSON: %s"
-msgstr "Los parámetros de la consulta no son JSON válido: %s"
-
-#: datasources/query.py:129
-msgid "The query parameters must be a JSON object."
-msgstr "Los parámetros de la consulta deben ser un objeto JSON."
-
-#: datasources/query.py:144
-#, python-format
-msgid "\"%s\" must be a list."
-msgstr "\"%s\" debe ser una lista."
-
-#: datasources/query.py:147
-msgid "Each filter must be an object."
-msgstr "Cada filtro debe ser un objeto."
-
-#: datasources/query.py:149
-msgid "\"pivot\" must be an object."
-msgstr "\"pivot\" debe ser un objeto."
-
-#: datasources/query.py:154
-msgid "\"order_by_value\" must be true or false."
-msgstr "\"order_by_value\" debe ser true o false."
-
-#: datasources/query.py:161
-#, python-format
-msgid "Unknown column: %s"
-msgstr "Columna desconocida: %s"
-
-#: datasources/query.py:164
-#, python-format
-msgid "Column %(column)s is not %(what)s."
-msgstr "La columna %(column)s no es %(what)s."
-
-#: datasources/query.py:306
-#, python-format
-msgid "%(value)r is not a valid value for %(column)s."
-msgstr "%(value)r no es un valor válido para %(column)s."
-
-#: datasources/query.py:319
-#, python-format
-msgid "date_period needs {\"period\": %s, \"date\"|\"offset\"}."
-msgstr "date_period necesita {\"period\": %s, \"date\"|\"offset\"}."
-
-#: datasources/query.py:334
-msgid "date_period: invalid date or offset."
-msgstr "date_period: fecha o desplazamiento inválido."
-
-#: datasources/query.py:393
-#, python-format
-msgid "Unknown operator: %s"
-msgstr "Operador desconocido: %s"
-
-#: datasources/query.py:395
-#, python-format
-msgid "Operator %(op)s is not allowed on %(column)s (%(kind)s)."
-msgstr "El operador %(op)s no se permite en %(column)s (%(kind)s)."
-
-#: datasources/query.py:405
-msgid "isnull takes true or false."
-msgstr "isnull recibe true o false."
-
-#: datasources/query.py:417
-msgid "between takes a list of two values."
-msgstr "between recibe una lista de dos valores."
-
-#: datasources/query.py:467
-#, python-format
-msgid "Invalid filter value: %s"
-msgstr "Valor de filtro inválido: %s"
-
-#: datasources/query.py:479
-msgid "Full-text search needs PostgreSQL and django.contrib.postgres."
-msgstr ""
-"La búsqueda de texto completo necesita PostgreSQL y django.contrib.postgres."
-
-#: datasources/query.py:532
-#, python-format
-msgid "Invalid ordering: %r"
-msgstr "Ordenamiento inválido: %r"
-
-#: datasources/query.py:586
-#, python-format
-msgid "Cannot group by %s."
-msgstr "No se puede agrupar por %s."
-
-#: datasources/query.py:590
-#, python-format
-msgid "Invalid period %(period)r for %(column)s."
-msgstr "Periodo %(period)r inválido para %(column)s."
-
-#: datasources/query.py:605
-msgid "Each aggregate must be an object."
-msgstr "Cada agregado debe ser un objeto."
-
-#: datasources/query.py:608
-#, python-format
-msgid "Unknown aggregate function: %s"
-msgstr "Función de agregación desconocida: %s"
-
-#: datasources/query.py:614 datasources/query.py:618
-#, python-format
-msgid "%(fn)s is not allowed on %(column)s."
-msgstr "%(fn)s no se permite en %(column)s."
-
-#: datasources/query.py:636
+#: datasources/breaks.py:129 datasources/query.py:688
 #, python-format
 msgid ""
 "More than %(limit)d %(what)s: add a filter, or group by a column with fewer "
@@ -1301,7 +1135,291 @@ msgstr ""
 "Más de %(limit)d %(what)s: añada un filtro o agrupe por una columna con "
 "menos valores."
 
-#: datasources/query.py:719
+#: datasources/breaks.py:130 datasources/query.py:793
+msgid "groups"
+msgstr "grupos"
+
+#: datasources/breaks.py:146 datasources/query.py:959 datasources/query.py:1034
+msgid "Empty"
+msgstr "Vacío"
+
+#: datasources/computed.py:90
+msgid "The expression is too large."
+msgstr "La expresión es demasiado grande."
+
+#: datasources/computed.py:96
+msgid "An expression is a literal, {\"column\"} or {\"op\", \"args\"}."
+msgstr "Una expresión es un literal, {\"column\"} o {\"op\", \"args\"}."
+
+#: datasources/computed.py:100 datasources/query.py:400
+#, python-format
+msgid "Unknown operator: %s"
+msgstr "Operador desconocido: %s"
+
+#: datasources/computed.py:102
+#, python-format
+msgid "%s takes a list of arguments."
+msgstr "%s lleva una lista de argumentos."
+
+#: datasources/computed.py:109
+#, python-format
+msgid "Wrong number of arguments for %s."
+msgstr "Número de argumentos incorrecto para %s."
+
+#: datasources/computed.py:117 datasources/computed.py:125
+#: datasources/computed.py:130
+msgid "Invalid literal in an expression."
+msgstr "Literal no válido en una expresión."
+
+#: datasources/computed.py:134 datasources/query.py:168
+#, python-format
+msgid "Unknown column: %s"
+msgstr "Columna desconocida: %s"
+
+#: datasources/computed.py:137
+#, python-format
+msgid "Column %s cannot be used in an expression."
+msgstr "La columna %s no se puede usar en una expresión."
+
+#: datasources/computed.py:143
+#, python-format
+msgid "%s takes numbers."
+msgstr "%s lleva números."
+
+#: datasources/computed.py:175
+#, python-format
+msgid "round takes a number and 0 to %d decimals."
+msgstr "round lleva un número y de 0 a %d decimales."
+
+#: datasources/computed.py:188
+msgid "coalesce takes arguments of one type."
+msgstr "coalesce lleva argumentos de un mismo tipo."
+
+#: datasources/computed.py:196
+msgid "concat takes texts."
+msgstr "concat lleva textos."
+
+#: datasources/computed.py:231
+msgid "Each computed column must be an object."
+msgstr "Cada columna calculada debe ser un objeto."
+
+#: datasources/computed.py:234 datasources/query.py:1211
+#, python-format
+msgid "unknown keys: %s"
+msgstr "claves desconocidas: %s"
+
+#: datasources/computed.py:237
+#, python-format
+msgid "%r is not a name for a computed column."
+msgstr "%r no es un nombre de columna calculada."
+
+#: datasources/computed.py:239
+#, python-format
+msgid "The name %r is taken."
+msgstr "El nombre %r ya está en uso."
+
+#: datasources/computed.py:241
+#, python-format
+msgid "Unknown type: %s"
+msgstr "Tipo desconocido: %s"
+
+#: datasources/computed.py:244
+msgid "The label of a computed column is a text."
+msgstr "La etiqueta de una columna calculada es un texto."
+
+#: datasources/computed.py:247
+msgid "A computed column is not a literal."
+msgstr "Una columna calculada no es un literal."
+
+#: datasources/computed.py:249
+#, python-format
+msgid "The expression is %(found)s, not %(type)s."
+msgstr "La expresión es %(found)s, no %(type)s."
+
+#: datasources/computed.py:268 datasources/computed.py:364
+#: datasources/query.py:146 datasources/query.py:161 datasources/query.py:648
+#, python-format
+msgid "\"%s\" must be a list."
+msgstr "\"%s\" debe ser una lista."
+
+#: datasources/computed.py:270
+#, python-format
+msgid "At most %d computed columns."
+msgstr "Como mucho %d columnas calculadas."
+
+#: datasources/computed.py:309 datasources/query.py:1257 designs/computed.py:61
+msgid "Computed columns need a source over a model."
+msgstr "Las columnas calculadas necesitan una fuente sobre un modelo."
+
+#: datasources/computed.py:339 datasources/computed.py:344
+msgid "The rows of this source take no computed columns."
+msgstr "Las filas de esta fuente no admiten columnas calculadas."
+
+#: datasources/export.py:66
+msgid "Count"
+msgstr "Conteo"
+
+#: datasources/export.py:67
+msgid "Distinct"
+msgstr "Distintos"
+
+#: datasources/export.py:68
+msgid "Sum"
+msgstr "Suma"
+
+#: datasources/export.py:69
+msgid "Average"
+msgstr "Promedio"
+
+#: datasources/export.py:70
+msgid "Min"
+msgstr "Mínimo"
+
+#: datasources/export.py:71
+msgid "Max"
+msgstr "Máximo"
+
+#: datasources/export.py:162 datasources/export.py:285
+#, python-format
+msgid "The export has more than %(limit)d rows: narrow it with filters."
+msgstr "La exportación tiene más de %(limit)d filas: acótela con filtros."
+
+#: datasources/export.py:167
+#, python-format
+msgid "The export has more than %(limit)d bytes: narrow it with filters."
+msgstr "La exportación tiene más de %(limit)d bytes: acótela con filtros."
+
+#: datasources/export.py:199 datasources/export.py:232
+#, python-format
+msgid "Unknown export format: %s"
+msgstr "Formato de exportación desconocido: %s"
+
+#: datasources/export.py:397 datasources/query.py:948
+#: designs/data_components.py:611 designs/flow_kanban.py:188
+#: designs/regions.py:365 designs/templatetags/gtdesigns_tags.py:26
+#: templates/gentelella/widgets/checkyesno.html:4 widgets/core.py:803
+msgid "Yes"
+msgstr "Sí"
+
+#: datasources/export.py:397 datasources/query.py:948
+#: designs/data_components.py:611 designs/flow_kanban.py:188
+#: designs/regions.py:365 designs/templatetags/gtdesigns_tags.py:26
+#: templates/gentelella/widgets/checkyesno.html:2 widgets/core.py:804
+msgid "No"
+msgstr "No"
+
+#: datasources/export.py:669 datasources/query.py:1181
+#: datasources/query.py:1322
+msgid "Each highlight needs a \"filter\" object."
+msgstr "Cada resaltado necesita un objeto \"filter\"."
+
+#: datasources/export.py:714
+#, python-format
+msgid "Only the first %(limit)d rows are exported."
+msgstr "Solo se exportan las primeras %(limit)d filas."
+
+#: datasources/query.py:128
+#, python-format
+msgid "The query parameters are not valid JSON: %s"
+msgstr "Los parámetros de la consulta no son JSON válido: %s"
+
+#: datasources/query.py:131
+msgid "The query parameters must be a JSON object."
+msgstr "Los parámetros de la consulta deben ser un objeto JSON."
+
+#: datasources/query.py:149
+msgid "Each filter must be an object."
+msgstr "Cada filtro debe ser un objeto."
+
+#: datasources/query.py:151
+msgid "\"pivot\" must be an object."
+msgstr "\"pivot\" debe ser un objeto."
+
+#: datasources/query.py:156
+msgid "\"order_by_value\" must be true or false."
+msgstr "\"order_by_value\" debe ser true o false."
+
+#: datasources/query.py:171 datasources/query.py:644
+#, python-format
+msgid "Column %(column)s is not %(what)s."
+msgstr "La columna %(column)s no es %(what)s."
+
+#: datasources/query.py:313
+#, python-format
+msgid "%(value)r is not a valid value for %(column)s."
+msgstr "%(value)r no es un valor válido para %(column)s."
+
+#: datasources/query.py:326
+#, python-format
+msgid "date_period needs {\"period\": %s, \"date\"|\"offset\"}."
+msgstr "date_period necesita {\"period\": %s, \"date\"|\"offset\"}."
+
+#: datasources/query.py:341
+msgid "date_period: invalid date or offset."
+msgstr "date_period: fecha o desplazamiento inválido."
+
+#: datasources/query.py:402
+#, python-format
+msgid "Operator %(op)s is not allowed on %(column)s (%(kind)s)."
+msgstr "El operador %(op)s no se permite en %(column)s (%(kind)s)."
+
+#: datasources/query.py:412
+msgid "isnull takes true or false."
+msgstr "isnull recibe true o false."
+
+#: datasources/query.py:424
+msgid "between takes a list of two values."
+msgstr "between recibe una lista de dos valores."
+
+#: datasources/query.py:474
+#, python-format
+msgid "Invalid filter value: %s"
+msgstr "Valor de filtro inválido: %s"
+
+#: datasources/query.py:486
+msgid "Full-text search needs PostgreSQL and django.contrib.postgres."
+msgstr ""
+"La búsqueda de texto completo necesita PostgreSQL y django.contrib.postgres."
+
+#: datasources/query.py:540
+#, python-format
+msgid "Invalid ordering: %r"
+msgstr "Ordenamiento inválido: %r"
+
+#: datasources/query.py:594
+#, python-format
+msgid "Cannot group by %s."
+msgstr "No se puede agrupar por %s."
+
+#: datasources/query.py:598
+#, python-format
+msgid "Invalid period %(period)r for %(column)s."
+msgstr "Periodo %(period)r inválido para %(column)s."
+
+#: datasources/query.py:613
+msgid "Each aggregate must be an object."
+msgstr "Cada agregado debe ser un objeto."
+
+#: datasources/query.py:616
+#, python-format
+msgid "Unknown aggregate function: %s"
+msgstr "Función de agregación desconocida: %s"
+
+#: datasources/query.py:622 datasources/query.py:626 datasources/query.py:654
+#, python-format
+msgid "%(fn)s is not allowed on %(column)s."
+msgstr "%(fn)s no se permite en %(column)s."
+
+#: datasources/query.py:640
+msgid "Each break must be an object."
+msgstr "Cada quiebre debe ser un objeto."
+
+#: datasources/query.py:664 datasources/query.py:1303
+#, python-format
+msgid "At most %d breaks."
+msgstr "Como mucho %d quiebres."
+
+#: datasources/query.py:773
 msgid ""
 "An aggregate over a column with several values per row goes alone in a group "
 "by."
@@ -1309,46 +1427,33 @@ msgstr ""
 "Un agregado sobre una columna con varios valores por fila va solo en un "
 "group by."
 
-#: datasources/query.py:739
-msgid "groups"
-msgstr "grupos"
-
-#: datasources/query.py:777
+#: datasources/query.py:831
 msgid "\"pivot\" is required."
 msgstr "\"pivot\" es obligatorio."
 
-#: datasources/query.py:813 datasources/query.py:825
+#: datasources/query.py:867 datasources/query.py:879
 msgid "rows"
 msgstr "filas"
 
-#: datasources/query.py:827
+#: datasources/query.py:881
 msgid "columns"
 msgstr "columnas"
 
-#: datasources/query.py:905 datasources/query.py:980
-msgid "Empty"
-msgstr "Vacío"
-
-#: datasources/query.py:964
+#: datasources/query.py:1018
 #, python-format
 msgid "Cannot facet on %s."
 msgstr "No se puede usar %s como faceta."
 
-#: datasources/query.py:1156
-#, python-format
-msgid "unknown keys: %s"
-msgstr "claves desconocidas: %s"
-
-#: datasources/query.py:1216
+#: datasources/query.py:1285
 #, python-format
 msgid "Column %s is listed twice."
 msgstr "La columna %s aparece dos veces."
 
-#: datasources/query.py:1236
+#: datasources/query.py:1312
 msgid "\"pivot\" needs \"rows\" and \"columns\"."
 msgstr "\"pivot\" necesita \"rows\" y \"columns\"."
 
-#: datasources/query.py:1256
+#: datasources/query.py:1332
 #, python-format
 msgid "%r is not a list of CSS classes."
 msgstr "%r no es una lista de clases CSS."
@@ -1367,14 +1472,14 @@ msgstr "Diseños"
 
 #: designs/builtin.py:34 models.py:762
 #: templates/gentelella/cruds/pagination/prev_next.html:12
-#: templates/gentelella/datasources/export_pdf.html:61
+#: templates/gentelella/datasources/export_pdf.html:63
 #: templates/gentelella/feedback/detail.html:17
 #: templates/gentelella/feedback/inbox.html:24
 #: templates/gentelella/widgets/digital_signature.html:197
 msgid "Page"
 msgstr "Página"
 
-#: designs/builtin.py:61 designs/regions.py:707
+#: designs/builtin.py:61 designs/regions.py:721
 msgid "Row"
 msgstr "Fila"
 
@@ -1519,46 +1624,51 @@ msgstr ""
 "la página de diseño %(page)r no es una página de un %(model)s (su "
 "meta.parent)"
 
-#: designs/data_components.py:700
+#: designs/data_components.py:703
 msgid "Object management (CRUD table)"
 msgstr "Gestión de objetos (tabla CRUD)"
 
-#: designs/data_components.py:775
+#: designs/data_components.py:781
 #, python-format
 msgid "%s is required (or a \"datasource\", to only list its rows)"
 msgstr "%s es obligatorio (o un \"datasource\", para solo listar sus filas)"
 
-#: designs/data_components.py:788
+#: designs/data_components.py:787
+#, python-format
+msgid "%r goes with a \"datasource\""
+msgstr "%r va con una \"datasource\""
+
+#: designs/data_components.py:798
 #, python-format
 msgid "a list over a data source only reads: it has no %r"
 msgstr "una lista sobre una fuente de datos solo lee: no tiene %r"
 
-#: designs/data_components.py:792
+#: designs/data_components.py:802
 msgid "a list over a data source only reads: there is nothing to lock"
 msgstr "una lista sobre una fuente de datos solo lee: no hay nada que bloquear"
 
-#: designs/data_components.py:802 designs/regions.py:514
+#: designs/data_components.py:812 designs/regions.py:526
 msgid "row links need a data source over a model"
 msgstr "los enlaces por fila necesitan una fuente de datos sobre un modelo"
 
-#: designs/data_components.py:840
+#: designs/data_components.py:850
 #, python-format
 msgid "%r cannot be a table column"
 msgstr "%r no puede ser una columna de la tabla"
 
-#: designs/data_components.py:850 designs/data_components.py:1529
+#: designs/data_components.py:860 designs/data_components.py:1545
 #: designs/grid.py:375
 #, python-format
 msgid "%(field)r is not a text field of %(model)s"
 msgstr "%(field)r no es un campo de texto de %(model)s"
 
-#: designs/data_components.py:857 designs/flow_kanban.py:414
-#: designs/grid.py:382 designs/regions.py:661 designs/source_tables.py:134
+#: designs/data_components.py:867 designs/flow_kanban.py:414
+#: designs/grid.py:382 designs/regions.py:675 designs/source_tables.py:140
 #, python-format
 msgid "unknown field %r"
 msgstr "campo desconocido %r"
 
-#: designs/data_components.py:865
+#: designs/data_components.py:875
 #, python-format
 msgid ""
 "%s has a field \"id\" that is not its primary key: the table needs \"id\" "
@@ -1567,34 +1677,34 @@ msgstr ""
 "%s tiene un campo \"id\" que no es su clave primaria: la tabla necesita "
 "\"id\" para la fila"
 
-#: designs/data_components.py:873 designs/data_components.py:1539
-#: designs/grid.py:404 designs/source_tables.py:145
+#: designs/data_components.py:883 designs/data_components.py:1555
+#: designs/grid.py:404 designs/source_tables.py:151
 msgid "column"
 msgstr "columna"
 
-#: designs/data_components.py:876 designs/grid.py:410
+#: designs/data_components.py:886 designs/grid.py:410
 msgid "action"
 msgstr "acción"
 
-#: designs/data_components.py:1040
+#: designs/data_components.py:1050
 msgid "Inline CRUD table (children of the page parent)"
 msgstr "Tabla CRUD en línea (hijos del padre de la página)"
 
-#: designs/data_components.py:1059
+#: designs/data_components.py:1069
 msgid "an inline table needs a page with a parent (meta.parent)"
 msgstr "una tabla en línea necesita una página con padre (meta.parent)"
 
-#: designs/data_components.py:1071
+#: designs/data_components.py:1081
 #, python-format
 msgid "%(field)r is not a foreign key of %(model)s to %(parent)s"
 msgstr "%(field)r no es una clave foránea de %(model)s hacia %(parent)s"
 
-#: designs/data_components.py:1079
+#: designs/data_components.py:1089
 #, python-format
 msgid "remove %r from the form: the parent comes from the URL"
 msgstr "quita %r del formulario: el padre viene de la URL"
 
-#: designs/data_components.py:1101
+#: designs/data_components.py:1111
 msgid ""
 "say which permissions can see it: neither the data source nor the page has "
 "any"
@@ -1602,39 +1712,43 @@ msgstr ""
 "indica qué permisos pueden verlo: ni la fuente de datos ni la página tienen "
 "ninguno"
 
-#: designs/data_components.py:1119 designs/grid.py:455 designs/regions.py:571
+#: designs/data_components.py:1129 designs/grid.py:455 designs/regions.py:583
 msgid "give a \"model\" or a \"datasource\", not both"
 msgstr "indica un \"model\" o un \"datasource\", no los dos"
 
-#: designs/data_components.py:1156
+#: designs/data_components.py:1153
+msgid "computed columns go with a \"datasource\""
+msgstr "las columnas calculadas van con una \"datasource\""
+
+#: designs/data_components.py:1170
 #, python-format
 msgid "%s needs a value_field"
 msgstr "%s necesita un value_field"
 
-#: designs/data_components.py:1160
+#: designs/data_components.py:1174
 #, python-format
 msgid "%(aggregate)s needs a numeric value_field; %(field)r is not one"
 msgstr "%(aggregate)s necesita un value_field numérico; %(field)r no lo es"
 
-#: designs/data_components.py:1178
+#: designs/data_components.py:1192
 msgid "Chart"
 msgstr "Gráfico"
 
-#: designs/data_components.py:1221
+#: designs/data_components.py:1236
 #, python-format
 msgid "%r cannot be grouped by"
 msgstr "no se puede agrupar por %r"
 
-#: designs/data_components.py:1229
+#: designs/data_components.py:1244
 msgid "a period needs a date group_by"
 msgstr "un periodo necesita un group_by de fecha"
 
-#: designs/data_components.py:1247 designs/regions.py:536
+#: designs/data_components.py:1262 designs/regions.py:548
 #, python-format
 msgid "%r is not the id of a facets panel of this page"
 msgstr "%r no es el id de un panel de facetas de esta página"
 
-#: designs/data_components.py:1262
+#: designs/data_components.py:1277
 #, python-format
 msgid ""
 "facets panel %(panel)r does not filter data source %(source)r, the one of "
@@ -1643,7 +1757,7 @@ msgstr ""
 "el panel de facetas %(panel)r no filtra la fuente de datos %(source)r, la "
 "del gráfico"
 
-#: designs/data_components.py:1267
+#: designs/data_components.py:1282
 #, python-format
 msgid ""
 "facets panel %r filters the rows of one parent (an inline table): a chart "
@@ -1652,7 +1766,7 @@ msgstr ""
 "el panel de facetas %r filtra las filas de un padre (una tabla en línea): un "
 "gráfico no puede seguirlo"
 
-#: designs/data_components.py:1275
+#: designs/data_components.py:1290
 #, python-format
 msgid ""
 "facets panel %(panel)r does not filter rows of %(model)s, the model of the "
@@ -1661,29 +1775,29 @@ msgstr ""
 "el panel de facetas %(panel)r no filtra filas de %(model)s, el modelo del "
 "gráfico"
 
-#: designs/data_components.py:1283
+#: designs/data_components.py:1298
 #, python-format
 msgid "facet %r is not a column the chart can filter"
 msgstr "la faceta %r no es una columna que el gráfico pueda filtrar"
 
-#: designs/data_components.py:1345
+#: designs/data_components.py:1360
 msgid "The value could not be computed."
 msgstr "No se pudo calcular el valor."
 
-#: designs/data_components.py:1357
+#: designs/data_components.py:1372
 msgid "Stat tile"
 msgstr "Indicador"
 
-#: designs/data_components.py:1398
+#: designs/data_components.py:1414
 #, python-format
 msgid "%r is not a date"
 msgstr "%r no es una fecha"
 
-#: designs/data_components.py:1437
+#: designs/data_components.py:1453
 msgid "Classic CRUD (separate pages)"
 msgstr "CRUD clásico (páginas separadas)"
 
-#: designs/data_components.py:1506
+#: designs/data_components.py:1522
 msgid ""
 "the default form (every field the model exposes) does not work: give a "
 "\"form\""
@@ -1691,36 +1805,36 @@ msgstr ""
 "el formulario por defecto (todos los campos que expone el modelo) no "
 "funciona: indica un \"form\""
 
-#: designs/data_components.py:1544
+#: designs/data_components.py:1560
 msgid "page"
 msgstr "página"
 
-#: designs/data_components.py:1713
+#: designs/data_components.py:1729
 msgid "Facets"
 msgstr "Facetas"
 
-#: designs/data_components.py:1770
+#: designs/data_components.py:1786
 #, python-format
 msgid "%(target)r is not the id of a table (%(types)s) of this page"
 msgstr "%(target)r no es el id de una tabla (%(types)s) de esta página"
 
-#: designs/data_components.py:1784 designs/data_components.py:1815
+#: designs/data_components.py:1800 designs/data_components.py:1831
 #, python-format
 msgid "%r cannot have a facet"
 msgstr "%r no puede tener una faceta"
 
-#: designs/data_components.py:1790 designs/data_components.py:1821
+#: designs/data_components.py:1806 designs/data_components.py:1837
 #: templates/gentelella/cruds/list.html:58
 msgid "Filters"
 msgstr "Filtros"
 
-#: designs/data_components.py:1803
+#: designs/data_components.py:1819
 #, python-format
 msgid "node %r has no data source to filter"
 msgstr "el nodo %r no tiene una fuente de datos que filtrar"
 
-#: designs/data_components.py:1834 designs/data_components.py:1861
-#: designs/regions.py:710 models.py:869
+#: designs/data_components.py:1850 designs/data_components.py:1877
+#: designs/regions.py:724 models.py:869
 #: templates/gentelella/cruds/detail.html:41
 msgid "Value"
 msgstr "Valor"
@@ -1763,28 +1877,28 @@ msgstr "un %r no puede tener hijos"
 msgid "only \"page\" designs can be served"
 msgstr "solo se pueden servir diseños \"page\""
 
-#: designs/factories.py:499 designs/source_tables.py:259
+#: designs/factories.py:500 designs/source_tables.py:273
 msgid "not valid JSON"
 msgstr "no es JSON válido"
 
-#: designs/factories.py:502
+#: designs/factories.py:503
 msgid "must be a list of filter objects"
 msgstr "debe ser una lista de objetos de filtro"
 
-#: designs/factories.py:908
+#: designs/factories.py:909
 msgid "this chart follows no facets"
 msgstr "este gráfico no sigue ninguna faceta"
 
-#: designs/factories.py:924
+#: designs/factories.py:925
 #, python-format
 msgid "%r is not a facet of this chart"
 msgstr "%r no es una faceta de este gráfico"
 
-#: designs/factories.py:1147
+#: designs/factories.py:1148
 msgid "unknown facet column"
 msgstr "columna de faceta desconocida"
 
-#: designs/factories.py:1361
+#: designs/factories.py:1362
 msgid "No such object"
 msgstr "No existe el objeto"
 
@@ -1928,7 +2042,7 @@ msgstr "un formulario debe ser un objeto"
 msgid "%r is not editable"
 msgstr "%r no es editable"
 
-#: designs/forms.py:260 designs/pipeline.py:575 designs/regions.py:650
+#: designs/forms.py:260 designs/pipeline.py:575 designs/regions.py:664
 msgid "a field is listed twice"
 msgstr "un campo aparece dos veces"
 
@@ -1975,7 +2089,7 @@ msgstr ""
 "el nodo %r edita filas: un panel de facetas filtra una grilla de solo "
 "lectura sobre un \"datasource\""
 
-#: designs/grid.py:321 designs/grid.py:344 designs/source_tables.py:114
+#: designs/grid.py:321 designs/grid.py:344 designs/source_tables.py:118
 msgid "a column is listed twice"
 msgstr "una columna aparece dos veces"
 
@@ -1984,7 +2098,7 @@ msgstr "una columna aparece dos veces"
 msgid "%r cannot be a grid column"
 msgstr "%r no puede ser una columna de la cuadrícula"
 
-#: designs/grid.py:340 designs/source_tables.py:72
+#: designs/grid.py:340 designs/source_tables.py:74
 #, python-format
 msgid "%r is not one of the columns"
 msgstr "%r no es una de las columnas"
@@ -1994,7 +2108,7 @@ msgstr "%r no es una de las columnas"
 msgid "%r cannot be edited in a grid"
 msgstr "%r no se puede editar en una cuadrícula"
 
-#: designs/grid.py:349 designs/regions.py:576
+#: designs/grid.py:349 designs/regions.py:588
 msgid "a data source applies its own Site rule: site_field goes with a model"
 msgstr ""
 "una fuente de datos aplica su propia regla de Site: site_field va con un "
@@ -2443,11 +2557,15 @@ msgstr "una lista de \"app_label.codename\""
 msgid "no permission %s"
 msgstr "no existe el permiso %s"
 
-#: designs/regions.py:304 designs/tree_timeline_metrics.py:846
+#: designs/regions.py:306
+msgid "the design defines its computed columns and breaks"
+msgstr "el diseño define sus columnas calculadas y quiebres"
+
+#: designs/regions.py:315 designs/tree_timeline_metrics.py:847
 msgid "unknown column"
 msgstr "columna desconocida"
 
-#: designs/regions.py:494
+#: designs/regions.py:506
 #, python-format
 msgid ""
 "node %r reads a model: a facets panel filters a component over a "
@@ -2456,76 +2574,76 @@ msgstr ""
 "el nodo %r lee un modelo: un panel de facetas filtra un componente sobre un "
 "\"datasource\""
 
-#: designs/regions.py:519
+#: designs/regions.py:531
 msgid "shown field"
 msgstr "campo mostrado"
 
-#: designs/regions.py:548
+#: designs/regions.py:560
 #, python-format
 msgid "facets panel %(panel)r filters other rows than those of %(model)r"
 msgstr "el panel de facetas %(panel)r filtra otras filas que las de %(model)r"
 
-#: designs/regions.py:553
+#: designs/regions.py:565
 #, python-format
 msgid "facets panel %(panel)r filters another data source than %(source)r"
 msgstr ""
 "el panel de facetas %(panel)r filtra otra fuente de datos que %(source)r"
 
-#: designs/regions.py:590 designs/source_tables.py:107
+#: designs/regions.py:603 designs/source_tables.py:110
 #, python-format
 msgid "the columns of data source %r cannot be read"
 msgstr "no se pueden leer las columnas de la fuente de datos %r"
 
-#: designs/regions.py:616
+#: designs/regions.py:630
 #, python-format
 msgid "%r is not a column of the rows this component may show"
 msgstr "%r no es una columna de las filas que este componente puede mostrar"
 
-#: designs/regions.py:620
+#: designs/regions.py:634
 #, python-format
 msgid "%(column)r is not a %(what)s column"
 msgstr "%(column)r no es una columna %(what)s"
 
-#: designs/regions.py:644
+#: designs/regions.py:658
 #, python-format
 msgid "%s is required"
 msgstr "%s es obligatorio"
 
-#: designs/regions.py:995
+#: designs/regions.py:1050
 msgid "start and end (ISO dates) are required"
 msgstr "se necesitan start y end (fechas ISO)"
 
-#: designs/regions.py:997
+#: designs/regions.py:1052
 #, python-format
 msgid "the range must go forward and span at most %d days"
 msgstr "el rango debe ir hacia adelante y abarcar como mucho %d días"
 
-#: designs/regions.py:1036
+#: designs/regions.py:1091
 msgid "colors needs a color_field"
 msgstr "colors necesita un color_field"
 
-#: designs/regions.py:1042 designs/tree_timeline_metrics.py:978
+#: designs/regions.py:1097 designs/tree_timeline_metrics.py:979
 #, python-format
 msgid "unknown column %r"
 msgstr "columna desconocida %r"
 
-#: designs/regions.py:1137 designs/regions.py:1139
+#: designs/regions.py:1192 designs/regions.py:1194
 msgid "bbox is west,south,east,north"
 msgstr "bbox es oeste,sur,este,norte"
 
-#: designs/regions.py:1205
+#: designs/regions.py:1260
 msgid "Cards"
 msgstr "Tarjetas"
 
-#: designs/regions.py:1254
+#: designs/regions.py:1311
 msgid "Calendar"
 msgstr "Calendario"
 
-#: designs/regions.py:1310
+#: designs/regions.py:1367
 msgid "Map"
 msgstr "Mapa"
 
-#: designs/regions.py:1347
+#: designs/regions.py:1404
 #, python-format
 msgid "%r is not a GTPointField (\"lat,lng\")"
 msgstr "%r no es un GTPointField (\"lat,lng\")"
@@ -2547,23 +2665,23 @@ msgstr "un enlace no lleva parámetros"
 msgid "Done."
 msgstr "Hecho."
 
-#: designs/source_tables.py:117
+#: designs/source_tables.py:121
 #, python-format
 msgid "%(column)r is not a column data source %(source)r can show"
 msgstr ""
 "%(column)r no es una columna que la fuente de datos %(source)r pueda mostrar"
 
-#: designs/source_tables.py:127
+#: designs/source_tables.py:133
 #, python-format
 msgid "%(column)r is not a text column of data source %(source)r"
 msgstr "%(column)r no es una columna de texto de la fuente de datos %(source)r"
 
-#: designs/source_tables.py:139
+#: designs/source_tables.py:145
 #, python-format
 msgid "a list over a data source only reads: it has no %r permissions"
 msgstr "una lista sobre una fuente de datos solo lee: no tiene permisos %r"
 
-#: designs/source_tables.py:262
+#: designs/source_tables.py:276
 msgid "must be a list of filters"
 msgstr "debe ser una lista de filtros"
 
@@ -2603,20 +2721,20 @@ msgstr "Solo se listan los primeros %(count)s."
 msgid "Search"
 msgstr "Buscar"
 
-#: designs/templates/gtdesigns/components/cards_list.html:24
+#: designs/templates/gtdesigns/components/cards_list.html:25
 msgid "Nothing to show."
 msgstr "Nada que mostrar."
 
-#: designs/templates/gtdesigns/components/cards_list.html:26
+#: designs/templates/gtdesigns/components/cards_list.html:27
 msgid "in total"
 msgstr "en total"
 
-#: designs/templates/gtdesigns/components/cards_list.html:28
+#: designs/templates/gtdesigns/components/cards_list.html:29
 #: templates/gentelella/search/results.html:44
 msgid "Pages"
 msgstr "Páginas"
 
-#: designs/templates/gtdesigns/components/cards_list.html:34
+#: designs/templates/gtdesigns/components/cards_list.html:35
 msgid "Cards per page"
 msgstr "Tarjetas por página"
 
@@ -2817,108 +2935,108 @@ msgstr "el documento no tiene el texto traducible %s"
 msgid "a translation is a text"
 msgstr "una traducción es un texto"
 
-#: designs/tree_timeline_metrics.py:116
+#: designs/tree_timeline_metrics.py:117
 msgid "Today"
 msgstr "Hoy"
 
-#: designs/tree_timeline_metrics.py:116
+#: designs/tree_timeline_metrics.py:117
 msgid "vs. the previous day"
 msgstr "frente al día anterior"
 
-#: designs/tree_timeline_metrics.py:117
+#: designs/tree_timeline_metrics.py:118
 msgid "This week"
 msgstr "Esta semana"
 
-#: designs/tree_timeline_metrics.py:117
+#: designs/tree_timeline_metrics.py:118
 msgid "vs. the previous week"
 msgstr "frente a la semana anterior"
 
-#: designs/tree_timeline_metrics.py:118
+#: designs/tree_timeline_metrics.py:119
 msgid "This month"
 msgstr "Este mes"
 
-#: designs/tree_timeline_metrics.py:118
+#: designs/tree_timeline_metrics.py:119
 msgid "vs. the previous month"
 msgstr "frente al mes anterior"
 
-#: designs/tree_timeline_metrics.py:119
+#: designs/tree_timeline_metrics.py:120
 msgid "This quarter"
 msgstr "Este trimestre"
 
-#: designs/tree_timeline_metrics.py:120
+#: designs/tree_timeline_metrics.py:121
 msgid "vs. the previous quarter"
 msgstr "frente al trimestre anterior"
 
-#: designs/tree_timeline_metrics.py:121
+#: designs/tree_timeline_metrics.py:122
 msgid "This year"
 msgstr "Este año"
 
-#: designs/tree_timeline_metrics.py:121
+#: designs/tree_timeline_metrics.py:122
 msgid "vs. the previous year"
 msgstr "frente al año anterior"
 
-#: designs/tree_timeline_metrics.py:137
+#: designs/tree_timeline_metrics.py:138
 #, python-format
 msgid "%s must be a whole number"
 msgstr "%s debe ser un número entero"
 
-#: designs/tree_timeline_metrics.py:140
+#: designs/tree_timeline_metrics.py:141
 #, python-format
 msgid "%s is out of range"
 msgstr "%s está fuera de rango"
 
-#: designs/tree_timeline_metrics.py:282
+#: designs/tree_timeline_metrics.py:283
 msgid "parent is not an id of this tree"
 msgstr "parent no es un id de este árbol"
 
-#: designs/tree_timeline_metrics.py:397
+#: designs/tree_timeline_metrics.py:398
 msgid "Tree"
 msgstr "Árbol"
 
-#: designs/tree_timeline_metrics.py:443
+#: designs/tree_timeline_metrics.py:444
 msgid "a foreign key parent names the primary key: leave id_field empty"
 msgstr ""
 "un padre que es llave foránea nombra la llave primaria: deje id_field vacío"
 
-#: designs/tree_timeline_metrics.py:448
+#: designs/tree_timeline_metrics.py:449
 #, python-format
 msgid "%(field)r is not a foreign key to %(model)s"
 msgstr "%(field)r no es una llave foránea a %(model)s"
 
-#: designs/tree_timeline_metrics.py:451
+#: designs/tree_timeline_metrics.py:452
 #, python-format
 msgid "the parent (%(parent)s) and the id (%(id)s) are not of the same kind"
 msgstr "el padre (%(parent)s) y el id (%(id)s) no son del mismo tipo"
 
-#: designs/tree_timeline_metrics.py:506 designs/tree_timeline_metrics.py:509
-#: designs/tree_timeline_metrics.py:534
+#: designs/tree_timeline_metrics.py:507 designs/tree_timeline_metrics.py:510
+#: designs/tree_timeline_metrics.py:535
 msgid "invalid cursor"
 msgstr "cursor inválido"
 
-#: designs/tree_timeline_metrics.py:604
+#: designs/tree_timeline_metrics.py:605
 #, python-format
 msgid "%s is not an ISO date"
 msgstr "%s no es una fecha ISO"
 
-#: designs/tree_timeline_metrics.py:613
+#: designs/tree_timeline_metrics.py:614
 msgid "Timeline"
 msgstr "Línea de tiempo"
 
-#: designs/tree_timeline_metrics.py:928
+#: designs/tree_timeline_metrics.py:929
 msgid "Metric cards"
 msgstr "Tarjetas de métricas"
 
-#: designs/tree_timeline_metrics.py:981
+#: designs/tree_timeline_metrics.py:982
 #, python-format
 msgid "%(fn)s needs a numeric column; %(column)r is not one"
 msgstr "%(fn)s necesita una columna numérica; %(column)r no lo es"
 
-#: designs/tree_timeline_metrics.py:988
+#: designs/tree_timeline_metrics.py:989
 #, python-format
 msgid "%s needs a column"
 msgstr "%s necesita una columna"
 
-#: designs/tree_timeline_metrics.py:1003
+#: designs/tree_timeline_metrics.py:1004
 msgid "a card has a period only when the node has a date_field"
 msgstr "una tarjeta tiene periodo solo si el nodo tiene date_field"
 
@@ -4378,11 +4496,11 @@ msgstr "Traducciones de LOV"
 msgid "This is a html email, please use a visor with HTML support"
 msgstr "Este es un correo HTML, por favor use un cliente con soporte HTML"
 
-#: parents.py:32 parents.py:35 parents.py:97
+#: parents.py:32 parents.py:35 parents.py:100
 msgid "No such parent"
 msgstr "No existe el objeto padre"
 
-#: parents.py:86
+#: parents.py:89
 #, python-format
 msgid "No %(parameter)s given for the inline objects"
 msgstr "No se indicó %(parameter)s para los objetos en línea"
@@ -4605,23 +4723,23 @@ msgid "Clean filter"
 msgstr "Limpiar filtros"
 
 #: templates/gentelella/cruds/pagination/prev_next.html:12
-#: templates/gentelella/datasources/export_pdf.html:61
+#: templates/gentelella/datasources/export_pdf.html:63
 msgid "of"
 msgstr "de"
 
-#: templates/gentelella/datasources/export_pdf.html:37
+#: templates/gentelella/datasources/export_pdf.html:38
 #, python-format
 msgid "%(count)s row · generated %(date)s"
 msgid_plural "%(count)s rows · generated %(date)s"
 msgstr[0] "%(count)s fila · generada el %(date)s"
 msgstr[1] "%(count)s filas · generadas el %(date)s"
 
-#: templates/gentelella/datasources/export_pdf.html:38
+#: templates/gentelella/datasources/export_pdf.html:39
 #, python-format
 msgid "only the first %(limit)s rows"
 msgstr "solo las primeras %(limit)s filas"
 
-#: templates/gentelella/datasources/export_pdf.html:50
+#: templates/gentelella/datasources/export_pdf.html:52
 msgid "No data"
 msgstr "Sin datos"
 

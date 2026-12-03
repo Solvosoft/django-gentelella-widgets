@@ -29,6 +29,8 @@ from django.utils.text import slugify
 from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _, gettext_lazy
 
+from .breaks import break_columns, break_groups
+from .computed import with_computed
 from .query import (
     aggregate_expr, apply_params, coerce_value, highlight_classes,
     parse_params, selected_columns, serialize_rows, validate_params,
@@ -151,6 +153,7 @@ def _smallest(*values):
 def _run_exporter(exporter, source, request, params, max_rows, max_bytes):
     """The response of ``exporter`` within the limits given and its own
     (``exporter.max_rows``, ``exporter.max_bytes``): the smallest counts."""
+    source = with_computed(source, parse_params(params))
     max_rows = _smallest(max_rows, getattr(exporter, 'max_rows', None))
     max_bytes = _smallest(max_bytes, getattr(exporter, 'max_bytes', None))
     if max_rows is not None:
@@ -227,6 +230,7 @@ def handle_export(source, request, params, fmt, *, use_handler=True):
     exporters = available_exporters(request)
     if not isinstance(fmt, str) or fmt not in exporters:
         raise ValidationError(_('Unknown export format: %s') % (fmt,))
+    source = with_computed(source, parse_params(params))
     check_row_limit(source, request, params, fmt)
     handler = export_handler() if use_handler else None
     if handler is not None:
@@ -354,6 +358,37 @@ def totals_by_column(columns, total_list):
     return footer
 
 
+def grouped(source, request, params, queryset):
+    """The break groups of every row of ``queryset`` (already cut to the limit
+    of the export), or ``None`` without breaks: :func:`~.breaks.break_groups`,
+    whose ``rows`` follow the order of the queryset."""
+    columns = break_columns(source, request, params)
+    if not columns:
+        return None
+    rows = list(iter_rows(source, request, queryset, columns, display=False))
+    return break_groups(source, request, params, rows)
+
+
+def opened_groups(groups, index):
+    """The groups that start at the row ``index``, the outer ones first."""
+    here = groups['rows'][index]
+    before = groups['rows'][index - 1] if index else []
+    return [groups['groups'][position] for depth, position in enumerate(here)
+            if before[:depth + 1] != here[:depth + 1]]
+
+
+def group_title(groups, group):
+    """``Category: Food (3)``."""
+    return '%s: %s (%d)' % (groups['levels'][group['level']]['label'],
+                            group['display'], group['count'])
+
+
+def group_totals(group):
+    """``[(column, fn, value)]`` of a group, as :func:`totals`."""
+    return [(key.rpartition('__')[0], key.rpartition('__')[2], value)
+            for key, value in group['aggregates'].items()]
+
+
 def format_value(value, column=None):
     """A cell as text, localized, for CSV and PDF."""
     if value is None:
@@ -451,6 +486,9 @@ def export_json(source, request, params):
                        for name, fn, value in totals(source, request, params,
                                                      queryset)],
     }
+    groups = grouped(source, request, params, rows)
+    if groups is not None:
+        body['break'] = groups
     response = HttpResponse(json.dumps(body, cls=DjangoJSONEncoder),
                             content_type='application/json')
     return attachment(response, source, 'json')
@@ -481,6 +519,29 @@ def _xlsx_text_cells(sheet, row_number):
     for cell in sheet[row_number]:
         if cell.data_type == 'f':
             cell.data_type = 's'
+
+
+def _xlsx_group(sheet, groups, group, names, font):
+    """The row of a break group: its title in the first column, or before a
+    subtotal there, and each subtotal under its column."""
+    cells = {0: [group_title(groups, group)]}
+    single = {}
+    for name, fn, value in group_totals(group):
+        position = names.index(name) if name in names else 0
+        single[position] = None if position in single else value
+        cells.setdefault(position, []).append('%s: %s' % (
+            FUNCTION_LABELS.get(fn, fn), format_value(value)))
+    values = []
+    for position in range(max(1, len(names))):
+        found = cells.get(position, [])
+        if position and len(found) == 1 and single.get(position) is not None:
+            values.append(_xlsx_value(single[position]))
+        else:
+            values.append(_xlsx_text(neutralize_formula(' · '.join(found))))
+    sheet.append(values)
+    for cell in sheet[sheet.max_row]:
+        cell.font = font
+    _xlsx_text_cells(sheet, sheet.max_row)
 
 
 def _excel_literal(column, value):
@@ -584,13 +645,20 @@ def export_xlsx(source, request, params):
 
     pks = []
     rows, truncated = limited(queryset, export_limit())
+    groups = grouped(source, request, params, rows)
+    names = [c.name for c in columns]
+    sheet_rows = {}  # pk -> row of the sheet
     for row in iter_rows(source, request, rows, columns):
+        if groups is not None:
+            for group in opened_groups(groups, len(pks)):
+                _xlsx_group(sheet, groups, group, names, Font(bold=True))
         pks.append(row['pk'])
         values = [_xlsx_value(row[c.name]) for c in columns]
         sheet.append(values)
         if any(isinstance(v, str) and v.startswith('=') for v in values):
             _xlsx_text_cells(sheet, sheet.max_row)
-    last_row = len(pks) + 1
+        sheet_rows[row['pk']] = sheet.max_row
+    last_row = sheet.max_row
     last_col = get_column_letter(max(1, len(columns)))
     positions = {c.name: i + 1 for i, c in enumerate(columns)}
 
@@ -605,7 +673,8 @@ def export_xlsx(source, request, params):
         if name in positions and name in colmap:
             cell = '$%s2' % get_column_letter(positions[name])
             formula = highlight_formula(colmap[name], cell, flt)
-        if formula and pks:
+        # A formula over the range would paint the rows of the groups too.
+        if formula and pks and groups is None:
             sheet.conditional_formatting.add(
                 'A2:%s%d' % (last_col, last_row),
                 FormulaRule(formula=[formula], stopIfTrue=False,
@@ -614,7 +683,7 @@ def export_xlsx(source, request, params):
         else:
             static_rules.append((rule, color))
     if static_rules and pks:
-        index = {pk: i + 2 for i, pk in enumerate(pks)}
+        index = sheet_rows
         for rule, color in static_rules:
             fill = PatternFill(start_color=color, end_color=color,
                                fill_type='solid')
@@ -673,6 +742,7 @@ def pdf_context(source, request, params):
     columns = selected_columns(source, request, params)
     limit = getattr(settings, 'GT_DATASOURCE_PDF_MAX_ROWS', 5000)
     rows = list(iter_rows(source, request, queryset[:limit], columns))
+    groups = grouped(source, request, params, queryset[:limit])
     pks = [row['pk'] for row in rows]
     css = highlight_classes(source, request, queryset, pks, params['highlights'])
     total_list = totals(source, request, params, queryset)
@@ -686,7 +756,10 @@ def pdf_context(source, request, params):
                        'numeric': c.kind in ('integer', 'decimal')}
                       for c in columns],
             'color': highlight_color(css[row['pk']]) if row['pk'] in css else '',
-        } for row in rows],
+            'groups': [] if groups is None else [
+                _pdf_group(groups, group, columns)
+                for group in opened_groups(groups, index)],
+        } for index, row in enumerate(rows)],
         'truncated': queryset.count() > limit,
         'limit': limit,
         'footer': [{'text': footer.get(c.name, ''),
@@ -696,6 +769,16 @@ def pdf_context(source, request, params):
         else datetime.datetime.now(),
         'params': params,
     }
+
+
+def _pdf_group(groups, group, columns):
+    footer = totals_by_column(columns, group_totals(group))
+    title = group_title(groups, group)
+    return {'level': group['level'], 'cells': [
+        {'text': ' · '.join(text for text in (
+            title if index == 0 else '', footer.get(c.name, '')) if text),
+         'numeric': index > 0 and c.kind in ('integer', 'decimal')}
+        for index, c in enumerate(columns)]}
 
 
 def render_pdf(html):

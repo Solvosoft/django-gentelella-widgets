@@ -57,6 +57,7 @@ from djgentelella.authorization import evaluate_condition
 from djgentelella.cruds.base import CRUDMixin, CRUDView
 from djgentelella.datasources import query
 from djgentelella.datasources.base import ModelDataSource, api_error, get_datasource
+from djgentelella.designs.computed import computed_source
 from djgentelella.designs import notifications, pipeline, row_buttons
 from djgentelella.designs.builds import TABLE_ACTIONS
 from djgentelella.designs.exposure import (
@@ -881,7 +882,7 @@ def source_for(build, request):
             raise PermissionDenied()
         if not source.has_permission(request):
             raise PermissionDenied()
-        return source
+        return computed_source(build, source, request)[0]
     return DesignDataSource(build.model, build.columns)
 
 

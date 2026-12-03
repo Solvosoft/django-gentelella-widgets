@@ -43,6 +43,7 @@ from django.utils.translation import gettext as _
 from djgentelella.jsonutils import loads as json_loads
 from djgentelella.designs.jsonschema import Error
 
+from .computed import ComputedDataSource, compile_columns, with_computed
 from .base import (
     DATE_KINDS, NUMERIC_KINDS, TEXT_KINDS, DataSourceUnavailable, project_model_of,
     takes_params,
@@ -97,7 +98,8 @@ _LOOKUPS = {
 }
 
 _PARAM_KEYS = ('search', 'filters', 'ordering', 'columns', 'group_by',
-               'aggregates', 'pivot', 'highlights', 'order_by_value')
+               'aggregates', 'pivot', 'highlights', 'order_by_value', 'computed',
+               'break')
 
 _WORD = re.compile(r'\w+')
 _SEARCH_SYNTAX = re.compile(r'"|(^|\s)-|\bor\b', re.IGNORECASE)
@@ -153,6 +155,11 @@ def parse_params(params):
         if not isinstance(order_by_value, bool):
             raise ValidationError(_('"order_by_value" must be true or false.'))
         result['order_by_value'] = order_by_value
+    for key in ('computed', 'break'):
+        if params.get(key):
+            if not isinstance(params[key], list):
+                raise ValidationError(_('"%s" must be a list.') % key)
+            result[key] = params[key]
     return result
 
 
@@ -487,7 +494,8 @@ def apply_search(source, request, queryset, text, colmap=None):
     if not text:
         return queryset
     colmap = colmap if colmap is not None else source.column_map(request)
-    names = [c.name for c in colmap.values() if c.kind in TEXT_KINDS]
+    names = [c.name for c in colmap.values()
+             if c.kind in TEXT_KINDS and not c.extra.get('computed')]
     if not names:
         return queryset
     if use_fulltext(source, queryset):
@@ -620,6 +628,50 @@ def aggregate_expr(colmap, spec):
     return '%s__%s' % (name, fn), FUNCTIONS[fn](name)
 
 
+#: How many levels of ``break``.
+MAX_BREAKS = 3
+
+
+def check_break(colmap, item, index=0):
+    """``(group, [(output key, aggregate expression)])`` of one entry of
+    ``break`` -- ``{"column", "period", "aggregates"}`` --, with ``group`` as
+    :func:`group_expr` gives it; ValidationError when it cannot be one."""
+    if not isinstance(item, dict):
+        raise ValidationError(_('Each break must be an object.'))
+    group = group_expr(colmap, {'column': item.get('column'),
+                                'period': item.get('period')}, index)
+    if not group[3].sortable:
+        raise ValidationError(_('Column %(column)s is not %(what)s.') % {
+            'column': group[1], 'what': 'sortable'})
+    specs = item.get('aggregates') or []
+    if not isinstance(specs, list):
+        raise ValidationError(_('"%s" must be a list.') % 'aggregates')
+    found = []
+    for spec in specs:
+        key, expr = aggregate_expr(colmap, spec)
+        name = spec.get('column')
+        if name in colmap and colmap[name].kind == 'm2m':
+            raise ValidationError(_('%(fn)s is not allowed on %(column)s.') % {
+                'fn': spec.get('fn'), 'column': name})
+        found.append((key, expr))
+    return group, found
+
+
+def break_ordering(colmap, breaks, ordering):
+    """``ordering`` with the columns of ``breaks`` first, in the direction
+    ``ordering`` has for them."""
+    if len(breaks) > MAX_BREAKS:
+        raise ValidationError(_('At most %d breaks.') % MAX_BREAKS)
+    first = []
+    for index, item in enumerate(breaks):
+        name = check_break(colmap, item, index)[0][1]
+        if name not in [found.lstrip('-') for found in first]:
+            first.append('-' + name if '-' + name in ordering else name)
+    names = {found.lstrip('-') for found in first}
+    return first + [item for item in ordering
+                    if not isinstance(item, str) or item.lstrip('-') not in names]
+
+
 # Private aliases kept for callers that import them under these names.
 _group_expr = group_expr
 _aggregate_expr = aggregate_expr
@@ -665,9 +717,11 @@ def apply_params_over(source, request, params, colmap, *, searched=None):
     def is_pk(item):
         return isinstance(item, str) and item.lstrip('-') == 'pk'
 
-    order = ordering_args(colmap, [item for item in params['ordering']
-                                   if not is_pk(item)])
-    order += [item for item in params['ordering'] if is_pk(item)]
+    ordering = params['ordering']
+    if params.get('break'):
+        ordering = break_ordering(colmap, params['break'], ordering)
+    order = ordering_args(colmap, [item for item in ordering if not is_pk(item)])
+    order += [item for item in ordering if is_pk(item)]
     if not any(is_pk(item) for item in order):
         # Stable pages: without a unique last key a row can show up twice.
         order.append('pk')
@@ -1142,6 +1196,7 @@ CSS_CLASSES = re.compile(r'^-?[A-Za-z_][\w-]*( -?[A-Za-z_][\w-]*)*$')
 #: highlight that :func:`validate_params` takes with ``strict``.
 _GROUP_KEYS = ('column', 'period')
 _AGGREGATE_KEYS = ('column', 'fn')
+_BREAK_KEYS = ('column', 'period', 'aggregates')
 _PIVOT_KEYS = ('rows', 'columns', 'value')
 _HIGHLIGHT_KEYS = ('filter', 'css', 'target', 'label')
 
@@ -1190,6 +1245,20 @@ def validate_params(source, request, params, *, strict=False, build=True):
         return None, [Error('$', message) for message in _messages(error)]
     if strict and isinstance(params, dict):
         _unknown_keys(params, _PARAM_KEYS, '$', errors)
+    if clean.get('computed'):
+        _found, problems = compile_columns(
+            clean['computed'], source.column_map(request)
+            if not isinstance(source, ComputedDataSource)
+            else source.source.column_map(request), project_model_of(source))
+        errors.extend(Error('$.computed' if index is None
+                            else '$.computed[%d]' % index, message)
+                      for index, message in problems)
+        if project_model_of(source) is None:
+            errors.append(Error('$.computed', _('Computed columns need a source over '
+                                                'a model.')))
+        if errors:
+            return None, errors
+        source = with_computed(source, clean)
     colmap = source.column_map(request)
     model = project_model_of(source)
 
@@ -1225,6 +1294,13 @@ def validate_params(source, request, params, *, strict=False, build=True):
         if strict and isinstance(spec, dict):
             _unknown_keys(spec, _AGGREGATE_KEYS, path, errors)
         check(path, aggregate_expr, colmap, spec)
+    for index, item in enumerate(clean.get('break') or []):
+        path = '$.break[%d]' % index
+        if strict and isinstance(item, dict):
+            _unknown_keys(item, _BREAK_KEYS, path, errors)
+        check(path, check_break, colmap, item, index)
+    if len(clean.get('break') or []) > MAX_BREAKS:
+        errors.append(Error('$.break', _('At most %d breaks.') % MAX_BREAKS))
     pivot_spec = clean['pivot']
     if pivot_spec is not None:
         if strict:

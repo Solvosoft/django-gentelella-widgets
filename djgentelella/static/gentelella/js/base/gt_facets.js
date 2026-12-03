@@ -466,6 +466,60 @@ function gt_datasource_columns(info, names) {
    options: columns (names to show; all by default), group, params (base
    parameter document), formats (export formats; [] for no button), and any
    gtCreateDataTable option. Returns a Promise of the DataTable. */
+/* The rows of the groups of a control break ("break" of the answer), before the
+   first row of each, and the total after the last. Only text is written. */
+function gt_datasource_break_rows(api) {
+    var json = api.ajax.json();
+    var found = json && json['break'];
+    $(api.table().body()).children('tr.gt-break').remove();
+    if (!found || !found.rows) { return; }
+    var columns = api.settings()[0].aoColumns;
+    var visible = columns.map(function (c, i) { return {name: c.name || c.data, index: i}; })
+        .filter(function (c) { return api.column(c.index).visible(); });
+
+    function line(title, group, level) {
+        var row = document.createElement('tr');
+        row.className = 'gt-break table-secondary gt-break-' + level;
+        visible.forEach(function (column, position) {
+            var cell = document.createElement('td');
+            var texts = position === 0 ? [title] : [];
+            Object.keys(group.aggregates).forEach(function (key) {
+                var at = key.lastIndexOf('__');
+                var name = at > 0 ? key.slice(0, at) : '';
+                var shown = visible.some(function (c) { return c.name === name; });
+                if (shown ? column.name === name : position === 0) {
+                    var value = group.aggregates[key];
+                    texts.push((at > 0 ? key.slice(at + 2) : key) + ': ' + (value === null ? '—' : value));
+                }
+            });
+            cell.textContent = texts.join(' · ');
+            cell.style.fontWeight = 'bold';
+            if (position === 0) { cell.style.paddingLeft = (0.5 + level) + 'rem'; }
+            row.appendChild(cell);
+        });
+        return row;
+    }
+
+    var before = [];
+    var last = null;
+    api.rows({page: 'current'}).every(function (_index, _tables, position) {
+        var node = this.node();
+        var here = found.rows[position];
+        if (!node || !here) { return; }
+        here.forEach(function (index, depth) {
+            if (before[depth] === index && before.slice(0, depth).join() === here.slice(0, depth).join()) { return; }
+            var group = found.groups[index];
+            var title = found.levels[depth].label + ': ' + group.display + ' (' + group.count + ')';
+            node.parentNode.insertBefore(line(title, group, depth), node);
+        });
+        before = here;
+        last = node;
+    });
+    if (last) {
+        last.parentNode.appendChild(line(gettext('Total') + ' (' + found.total.count + ')', found.total, 0));
+    }
+}
+
 function gtCreateDataSourceTable(id, url, options) {
     options = Object.assign({}, options || {});
     var state = gt_datasource_state(url, options.group, options.params);
@@ -473,6 +527,12 @@ function gtCreateDataSourceTable(id, url, options) {
     var formats = options.formats;
     delete options.columns; delete options.group; delete options.params; delete options.formats;
     return state.info().then(function (info) {
+        // The computed columns of the page's own params are columns too.
+        info = Object.assign({}, info, {columns: info.columns.concat(
+            (state.base.computed || []).map(function (c) {
+                return {name: c.name, label: c.label || c.name, kind: c.type, filterable: true,
+                        sortable: true, choices: null, extra: {computed: true}};
+            }))});
         var columns = gt_datasource_columns(info, names);
         // Without formats, the ones the source offers this request.
         if (formats === undefined && Array.isArray(info.formats)) { formats = gt_datasource_menu_formats(info.formats); }
@@ -486,6 +546,11 @@ function gtCreateDataSourceTable(id, url, options) {
         if (!formats || formats.length) {
             buttons.push(gt_datasource_export_button(state, formats));
         }
+        var drawn = options.drawCallback;
+        options.drawCallback = function (settings) {
+            gt_datasource_break_rows(this.api());
+            if (drawn) { drawn.call(this, settings); }
+        };
         var table = gtCreateDataTable(id, state.url + 'rows', Object.assign({
             columns: columns,
             buttons: buttons,

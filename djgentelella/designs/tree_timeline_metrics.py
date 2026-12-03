@@ -70,6 +70,7 @@ from djgentelella.jsonutils import loads as json_loads
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.datasources import query
 from djgentelella.datasources.base import api_error
+from djgentelella.designs.computed import computed_source
 from djgentelella.designs.data_components import endpoint_url, no_permission
 from djgentelella.designs.regions import (
     COLOR_PROPS, DATE_KINDS, RegionBuild, RegionComponent, RegionMixin, bound,
@@ -1039,8 +1040,9 @@ class MetricsComponent(RegionComponent):
         context = super().page_context(build, rctx, url)
         if context is None:
             return None
-        source = region_source(build, rctx.request)
         try:
+            source, _hidden = computed_source(
+                build, region_source(build, rctx.request), rctx.request)
             cards = metric_values(build, source, rctx.request,
                                   query.apply_params(source, rctx.request, {}))
             unavailable = False

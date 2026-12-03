@@ -85,7 +85,11 @@ from djgentelella.datasources.base import (
     resolve_field_path,
 )
 from djgentelella.authorization import evaluate_condition
-from djgentelella.designs import row_buttons
+from djgentelella.datasources.breaks import break_columns, break_groups
+from djgentelella.datasources.export import (
+    FUNCTION_LABELS, format_value, group_title, group_totals, opened_groups,
+)
+from djgentelella.designs import computed, row_buttons
 from djgentelella.designs.builds import DataBuild
 from djgentelella.designs.components import (
     Endpoint, RuntimeComponent, default_context_class,
@@ -189,6 +193,8 @@ class RegionBuild(DataBuild):
     #: The data source state of the page it follows (``gtdesign:<node>``):
     #: its own, or that of the target of the facets panel ``filtered_by``.
     group: str = ''
+    #: Computed columns (:mod:`djgentelella.designs.computed`), dicts.
+    computed: list = field(default_factory=list)
 
     def read_columns(self):
         """Every column a row is read with, each once."""
@@ -205,6 +211,8 @@ class CardsBuild(RegionBuild):
     search: bool = True
     #: :class:`~djgentelella.designs.builds.RowButton` list.
     row_buttons: list = field(default_factory=list)
+    #: The ``break`` of the document.
+    break_by: list = field(default_factory=list)
 
     def read_columns(self):
         names = super().read_columns()
@@ -294,6 +302,9 @@ def request_params(build, request, hidden=()):
         params = query.parse_params(request.query_params.get('params'))
     except DjangoValidationError as error:
         raise ValidationError({'detail': error.messages})
+    if params.get('computed') or params.get('break'):
+        raise ValidationError({'detail': _('the design defines its computed columns '
+                                           'and breaks')})
     search = (request.query_params.get('search') or '').replace('\0', '')
     if search and not params['search']:
         params['search'] = search
@@ -463,6 +474,7 @@ def common_properties():
         'ordering': {'type': 'array', 'items': {'type': 'string'},
                      'title': 'Ordering (e.g. -pk)'},
         'row_links': ROW_LINKS_SCHEMA,
+        'computed': computed.COMPUTED_SCHEMA,
         'column_conditions': conditions_schema('Fields shown only when (by field)'),
         'filtered_by': {'type': 'string', 'x-widget': 'node', 'x-filter': 'facets',
                         'title': 'Also filtered by this facets panel (over the '
@@ -584,6 +596,7 @@ class RegionComponent(RuntimeComponent):
                 rctx.check_permissions(path + '.props.perms', props['perms'])
                 build.perms = list(props['perms'])
             build.title = props.get('title') or str(source.get_label())
+            source = computed.resolve_computed(rctx, path, props, build, source)
             columns = source_columns(source, rctx, path)
             if columns is None:
                 rctx.error(path + '.props.datasource',
@@ -607,6 +620,7 @@ class RegionComponent(RuntimeComponent):
         build.title = props.get('title') or plural(model)
         source = ModelDataSource(model, name='gtdesign.%s' % build.id, fields=names,
                                  perms=[])
+        source = computed.resolve_computed(rctx, path, props, build, source)
         return source.column_map(None)
 
     def check_column(self, build, rctx, where, columns, name, kinds=None):
@@ -807,14 +821,31 @@ class RegionMixin(SafeParsersMixin):
         if self.build.preview:
             raise Http404()
         self.source = check_access(self.build, request)
-        #: The columns of the source, read once for the request.
-        self.colmap = self.source.column_map(request)
-        self.hidden = hidden_columns(self.build, request)
+        try:
+            self.source, self.hidden = computed.computed_source(
+                self.build, self.source, request, hidden_columns(self.build, request))
+            #: The columns of the source, read once for the request.
+            self.colmap = self.source.column_map(request)
+        except DjangoValidationError as error:
+            raise api_error(error)  # a computed column the source takes no more
         self.params = request_params(self.build, request, self.hidden)
+        breaks = computed.visible_breaks(self.build, {
+            name: column for name, column in self.colmap.items()
+            if name not in self.hidden})
+        if breaks:
+            self.params['break'] = breaks
 
     def rows_queryset(self):
         return region_queryset(self.build, self.source, self.request, self.params,
                                self.hidden, self.colmap)
+
+
+def break_totals(colmap, group):
+    """The subtotals of a break group as texts."""
+    return ['%s%s: %s' % (
+        '%s, ' % colmap[name].label if name in colmap else '',
+        FUNCTION_LABELS.get(fn, fn), format_value(value))
+        for name, fn, value in group_totals(group)]
 
 
 class CardsPagination(PageListPagination):
@@ -890,9 +921,33 @@ class CardsViewSet(row_buttons.RowButtonsMixin, RegionMixin, ListAreaViewset):
                                      value)
                 card['image'] = safe_url(value)
             cards.append(card)
+        groups = self.page_groups(pks)
+        if groups is not None:
+            for index, card in enumerate(cards):
+                opened = opened_groups(groups, index)
+                card['groups'] = [{
+                    'title': group_title(groups, group),
+                    'totals': break_totals(self.colmap, group)} for group in opened]
         data = self.get_paginated_response(cards).data
+        if groups is not None:
+            data['break'] = groups
         data.update(self.template_response(request))
         return Response(data)
+
+    def page_groups(self, pks):
+        """The break groups of the page, or ``None``."""
+        if not self.params.get('break'):
+            return None
+        try:
+            columns = break_columns(self.source, self.request, self.params)
+            page = query.source_queryset(self.source, self.request, self.params).filter(
+                pk__in=list(pks))
+            by_pk = {row['pk']: row for row in query.serialize_rows(
+                self.source, self.request, page, columns)}
+            return break_groups(self.source, self.request, self.params,
+                                [by_pk[pk] for pk in pks if pk in by_pk])
+        except DjangoValidationError as error:
+            raise api_error(error)
 
     def get_row_buttons(self):
         return getattr(self.build, 'row_buttons', ())
@@ -1225,6 +1280,7 @@ class CardsComponent(RegionComponent):
             'search': {'type': 'boolean', 'default': True,
                        'title': 'Show a search box'},
             'row_buttons': row_buttons.ROW_BUTTONS_SCHEMA,
+            'break': computed.BREAK_SCHEMA,
         },
     }
 
@@ -1232,6 +1288,7 @@ class CardsComponent(RegionComponent):
         build.page_size = props.get('page_size', CARDS_PAGE_SIZE)
         build.per_row = props.get('per_row', 3)
         build.search = props.get('search', True)
+        computed.resolve_break(rctx, path, props, build, columns)
         build.row_buttons = row_buttons.resolve_row_buttons(
             rctx, path, build.model, props.get('row_buttons'))
 

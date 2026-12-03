@@ -210,6 +210,10 @@ class ObjectManagementBuild(DataBuild):
     column_labels: dict = field(default_factory=dict)
     #: :class:`RowButton` list.
     row_buttons: list = field(default_factory=list)
+    #: List mode: ``computed`` and ``break`` of the document
+    #: (:mod:`djgentelella.designs.computed`), as plain dicts.
+    computed: list = field(default_factory=list)
+    break_by: list = field(default_factory=list)
     #: The actions on one row, whose conditions about the object are
     #: evaluated with each row (:func:`~djgentelella.designs.conditions.
     #: row_conditions`). A class attribute, not a field.
@@ -254,6 +258,8 @@ class ChartBuild(DataBuild):
     #: a column it hides for the request is refused. Copied when the page is
     #: resolved, so code generated from it needs no published page.
     facet_conditions: dict = field(default_factory=dict)
+    #: Computed columns of its data source (dicts).
+    computed: list = field(default_factory=list)
 
     @property
     def circular(self):
@@ -274,6 +280,8 @@ class StatBuild(DataBuild):
     compare_field: str = None
     period: str = 'month'
     perms: list = field(default_factory=list)
+    #: Computed columns of its data source (dicts).
+    computed: list = field(default_factory=list)
 
 
 @dataclass

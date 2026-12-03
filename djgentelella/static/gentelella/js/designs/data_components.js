@@ -232,6 +232,10 @@
                       title: gettext('Actions'), className: 'no-export-col'},
             datatable_inits: {
                 columns: columns(config),
+                drawCallback: function () {
+                    // The groups of a control break (gt_facets.js).
+                    if (typeof gt_datasource_break_rows === 'function') { gt_datasource_break_rows(this.api()); }
+                },
                 // A list over a data source (list mode) has no column filters:
                 // its search, its ordering and the facets filter it.
                 addfilter: !config.readonly,

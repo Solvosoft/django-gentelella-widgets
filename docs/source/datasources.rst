@@ -481,6 +481,55 @@ Every endpoint calls ``has_permission`` and answers **403** when it says no;
 an unknown source is a 404, bad parameters a 400 and a source that cannot read
 its rows now (``DataSourceUnavailable``) a 503 -- or the 502/504 it carries.
 
+Computed columns
+----------------
+
+.. code:: json
+
+    {"computed": [{"name": "total", "label": "Total", "type": "decimal",
+                   "expr": {"op": "mul", "args": [{"column": "price"},
+                                                  {"column": "quantity"}]}}]}
+
+An expression is data: a column the source exposes to the request, a literal, or
+``add``, ``sub``, ``mul``, ``div``, ``round`` (with 0 to 6 literal decimals),
+``coalesce`` or ``concat``; at most 50 nodes, 8 levels and 20 columns, and none
+uses another. The ``type`` is ``string``, ``integer``, ``decimal``, ``boolean``,
+``date`` or ``datetime``. Numbers are decimals with 6 places, the same in every
+database; a division by zero is null, and ``concat`` takes a null as empty. The
+column is filtered, ordered, grouped, aggregated, faceted and exported as any
+other; it is not searched. The source needs a model.
+
+The endpoints apply them. Code that runs a document itself does it with
+``computed.with_computed(source, params)``, which wraps the source (its rows,
+permission and columns are the source's), and ``validate_params`` checks them
+(``$.computed[0]``).
+
+Control breaks
+--------------
+
+.. code:: json
+
+    {"break": [{"column": "category",
+                "aggregates": [{"column": "total", "fn": "sum"}]},
+               {"column": "date", "period": "month"}]}
+
+Up to 3 levels. The rows come ordered by them, then by ``ordering`` and the pk,
+and ``rows`` answers besides ``break``: ``{"levels", "groups", "rows", "total"}``.
+Each of ``groups`` has its ``level``, ``key``, ``display``, ``count`` and
+``aggregates`` (``{"total__sum": ...}``) of the **whole group** under the filters
+and the search, not of the page; ``rows`` says the groups of each row and ``total``
+is of every row. They cost a query per level and one more. Only the groups of the
+page are read, at most ``GT_DATASOURCE_MAX_GROUPS``. ``breaks.break_groups(source,
+request, params, rows)`` is the same for code. XLSX and PDF draw a row per group,
+JSON carries ``break`` and CSV stays as rows. ``gtCreateDataSourceTable`` draws them.
+
+In a design, ``computed`` goes in the regions, the charts and stats over a
+``datasource`` and the list mode of ``object_management``; ``break`` in ``cards``
+and that list. The document defines them and a request cannot (400). A computed
+column that uses a column hidden from the request is hidden too, and the breaks
+and aggregates over it are left out. The builds name them ``computed`` and
+``break_by``.
+
 Exports
 -------
 
