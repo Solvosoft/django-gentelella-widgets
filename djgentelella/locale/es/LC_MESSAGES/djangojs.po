@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 20:11-0600\n"
+"POT-Creation-Date: 2026-12-02 20:48-0600\n"
 "PO-Revision-Date: 2026-10-29 12:00-0600\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -20,6 +20,7 @@ msgstr ""
 
 #: async_notification/templates/async_notification/email_notification.html:56
 #: static/gentelella/js/base/dynamic_actions.js:92
+#: static/gentelella/js/base/gt_api.js:175
 #: static/gentelella/js/datatables.js:166
 #: static/gentelella/js/designs/interactive_grid.js:61
 msgid "Yes"
@@ -100,7 +101,7 @@ msgstr "Usuario"
 #: async_notification/templates/async_notification/newsletter_template.html:78
 #: static/gentelella/js/designs/data_components.js:116
 #: static/gentelella/js/designs/data_components.js:232
-#: static/gentelella/js/obj_api_management.js:453
+#: static/gentelella/js/obj_api_management.js:469
 msgid "Actions"
 msgstr "Acciones"
 
@@ -125,8 +126,8 @@ msgstr "No hay notificaciones seleccionadas"
 #: async_notification/templates/async_notification/newsletter_task.html:113
 #: static/gentelella/js/base/digital_signature.js:964
 #: static/gentelella/js/base/digital_signature.js:1015
-#: static/gentelella/js/obj_api_management.js:114
-#: static/gentelella/js/obj_api_management.js:562
+#: static/gentelella/js/obj_api_management.js:123
+#: static/gentelella/js/obj_api_management.js:578
 msgid "Success"
 msgstr "Éxito"
 
@@ -172,13 +173,13 @@ msgstr "Aceptar"
 #: static/gentelella/js/base/digital_signature.js:939
 #: static/gentelella/js/designs/data_components.js:216
 #: static/gentelella/js/designs/row_buttons.js:24
-#: static/gentelella/js/obj_api_management.js:123
 #: static/gentelella/js/obj_api_management.js:132
-#: static/gentelella/js/obj_api_management.js:160
-#: static/gentelella/js/obj_api_management.js:430
-#: static/gentelella/js/obj_api_management.js:433
-#: static/gentelella/js/obj_api_management.js:809
-#: static/gentelella/js/obj_api_management.js:813
+#: static/gentelella/js/obj_api_management.js:148
+#: static/gentelella/js/obj_api_management.js:176
+#: static/gentelella/js/obj_api_management.js:446
+#: static/gentelella/js/obj_api_management.js:449
+#: static/gentelella/js/obj_api_management.js:864
+#: static/gentelella/js/obj_api_management.js:868
 msgid "Error"
 msgstr "Error"
 
@@ -249,7 +250,7 @@ msgstr "Previsualizar destinatarios"
 
 #: async_notification/templates/async_notification/newsletter.html:109
 #: async_notification/templates/async_notification/newsletter.html:209
-#: static/gentelella/js/base/gt_facets.js:519
+#: static/gentelella/js/base/gt_facets.js:520
 msgid "Total"
 msgstr "Total"
 
@@ -308,6 +309,8 @@ msgstr "Enviar"
 #: async_notification/templates/async_notification/newsletter_task.html:106
 #: static/gentelella/js/base/digital_signature.js:1138
 #: static/gentelella/js/base/dynamic_actions.js:93
+#: static/gentelella/js/base/gt_api.js:176
+#: static/gentelella/js/base/gt_api.js:187
 #: static/gentelella/js/designs/row_buttons.js:31
 msgid "Cancel"
 msgstr "Cancelar"
@@ -477,6 +480,24 @@ msgstr "El texto es demasiado largo para un código QR."
 msgid "The camera could not be opened."
 msgstr "No se pudo abrir la cámara."
 
+#: static/gentelella/js/base/gt_api.js:104
+msgid "The server could not be reached."
+msgstr "No se pudo contactar al servidor."
+
+#: static/gentelella/js/base/gt_api.js:184
+#: static/gentelella/js/base/gt_api.js:185
+msgid "Reason"
+msgstr "Motivo"
+
+#: static/gentelella/js/base/gt_api.js:186
+#: static/gentelella/js/base/mediarecord.js:79
+msgid "Save"
+msgstr "Guardar"
+
+#: static/gentelella/js/base/gt_api.js:189
+msgid "Write at least 10 characters."
+msgstr "Escriba al menos 10 caracteres."
+
 #: static/gentelella/js/base/gt_facets.js:174
 msgid "From"
 msgstr "Desde"
@@ -511,14 +532,15 @@ msgstr "Vacío"
 msgid "Remove"
 msgstr "Quitar"
 
-#: static/gentelella/js/base/gt_facets.js:368
-#: static/gentelella/js/base/gt_facets.js:390
+#: static/gentelella/js/base/gt_facets.js:369
+#: static/gentelella/js/base/gt_facets.js:391
+#: static/gentelella/js/obj_api_management.js:623
 msgid "Export"
 msgstr "Exportar"
 
-#: static/gentelella/js/base/gt_facets.js:543
+#: static/gentelella/js/base/gt_facets.js:544
 #: static/gentelella/js/datatables.js:254
-#: static/gentelella/js/obj_api_management.js:598
+#: static/gentelella/js/obj_api_management.js:614
 msgid "Clear Filters"
 msgstr "Limpiar filtros"
 
@@ -598,10 +620,6 @@ msgstr "Iniciar"
 #: static/gentelella/js/base/mediarecord.js:75
 msgid "Capture"
 msgstr "Capturar"
-
-#: static/gentelella/js/base/mediarecord.js:79
-msgid "Save"
-msgstr "Guardar"
 
 #: static/gentelella/js/base/mediarecord.js:183
 #: static/gentelella/js/base/mediarecord.js:287
@@ -760,7 +778,7 @@ msgid "Edit"
 msgstr "Editar"
 
 #: static/gentelella/js/designs/interactive_grid.js:391
-#: static/gentelella/js/obj_api_management.js:632
+#: static/gentelella/js/obj_api_management.js:661
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -884,35 +902,35 @@ msgstr "No se pudieron calcular las métricas."
 msgid "The feedback could not be sent."
 msgstr "No se pudo enviar el comentario."
 
-#: static/gentelella/js/obj_api_management.js:143
+#: static/gentelella/js/obj_api_management.js:159
 msgid "This record has changed"
 msgstr "Este registro cambió"
 
-#: static/gentelella/js/obj_api_management.js:149
+#: static/gentelella/js/obj_api_management.js:165
 msgid "Reload the form with the current data"
 msgstr "Recargar el formulario con los datos actuales"
 
-#: static/gentelella/js/obj_api_management.js:150
+#: static/gentelella/js/obj_api_management.js:166
 msgid "Keep my changes on screen"
 msgstr "Mantener mis cambios en pantalla"
 
-#: static/gentelella/js/obj_api_management.js:472
+#: static/gentelella/js/obj_api_management.js:488
 msgid "This Object"
 msgstr "Este objeto"
 
-#: static/gentelella/js/obj_api_management.js:588
+#: static/gentelella/js/obj_api_management.js:604
 msgid "Create"
 msgstr "Crear"
 
-#: static/gentelella/js/obj_api_management.js:610
+#: static/gentelella/js/obj_api_management.js:639
 msgid "Detail"
 msgstr "Detalles"
 
-#: static/gentelella/js/obj_api_management.js:621
+#: static/gentelella/js/obj_api_management.js:650
 msgid "Update"
 msgstr "Actualizar"
 
-#: static/gentelella/js/obj_api_management.js:819
+#: static/gentelella/js/obj_api_management.js:874
 msgid ""
 "There was a problem performing your request. Please try again later or "
 "contact the administrator."

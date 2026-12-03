@@ -3,6 +3,9 @@ from django.contrib.contenttypes.models import ContentType
 from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
+from djgentelella.history.diffs import (
+    DIFFS_KEY, JUSTIFICATION_KEY, public_extra, visible_diff_fields,
+)
 from djgentelella.history.utils import ACTIONS
 from djgentelella.serializers import (
     DataTableSerializer,
@@ -76,7 +79,17 @@ class HistoryRelationsMixin(serializers.Serializer):
 
     def get_extra(self, obj):
         row = obj.gt_relations.filter(content_type__isnull=True).first()
-        return row.data if row else None
+        if row is None:
+            return None
+        if not isinstance(row.data, dict) or not (
+                DIFFS_KEY in row.data or JUSTIFICATION_KEY in row.data):
+            return row.data
+        return public_extra(row.data, self.visible_diff_fields(obj))
+
+    def visible_diff_fields(self, obj):
+        """The fields whose values are shown of entry ``obj`` (``None``: all):
+        :func:`djgentelella.history.diffs.visible_diff_fields`."""
+        return visible_diff_fields(self.context.get('request'), obj)
 
 
 class HistoryDataTableSerializer(DataTableSerializer):

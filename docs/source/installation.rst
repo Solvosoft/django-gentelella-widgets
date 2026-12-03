@@ -101,6 +101,7 @@ Add the following to your ``INSTALLED_APPS`` in ``settings.py``:
         'djgentelella.async_notification',
         'djgentelella.flows',       # flows and the task inbox: docs/flows
         'djgentelella.designs',     # design documents served as pages: docs/designs
+        'djgentelella.export_jobs', # exports in the background: docs/datasources
         'djgentelella.datasources', # data sources and their API: docs/datasources
 
         # Your apps...

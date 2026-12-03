@@ -338,6 +338,7 @@ class GTFacetChips {
 var GT_EXPORT_FORMATS = {
     csv: {label: 'CSV', icon: 'fa fa-file-text-o'},
     xlsx: {label: 'Excel', icon: 'fa fa-file-excel-o'},
+    ods: {label: 'ODS', icon: 'fa fa-file-excel-o'},
     json: {label: 'JSON', icon: 'fa fa-file-code-o'},
     pdf: {label: 'PDF', icon: 'fa fa-file-pdf-o'}
 };

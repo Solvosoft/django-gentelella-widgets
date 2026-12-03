@@ -186,7 +186,8 @@ markdown = [
 # Exports of djgentelella.datasources. Without them the csv and json formats
 # still work; xlsx needs openpyxl and pdf needs xhtml2pdf.
 export = [
-    "openpyxl>=3.1"
+    "openpyxl>=3.1",
+    "odfpy>=1.4.1"
 ]
 pdf = [
     "xhtml2pdf>=0.2.28"

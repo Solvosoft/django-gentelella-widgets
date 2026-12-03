@@ -48,6 +48,7 @@ class Command(BaseCommand):
             # them at load time -- pages instantiate them on ready.
             'positionsgrid.js',
             'breadcrumbnav.js',
+            'gt_api.js',
             'gt_facets.js',
             'lovselect.js',
             'dynamic_actions.js',

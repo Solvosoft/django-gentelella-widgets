@@ -5,6 +5,8 @@ from django.conf import settings
 from django.core import checks
 from django.urls import get_resolver
 
+from djgentelella.objectexport import ExportMixin
+
 
 @checks.register(checks.Tags.compatibility)
 def check_sites_installed(app_configs=None, **kwargs):
@@ -65,7 +67,8 @@ def check_view_perms(app_configs=None, **kwargs):
     A view with ``perms`` whose ``permission_classes`` do not read them (no
     ``reads_perms = True``) is W001; an ``@action`` of the project without an
     entry in ``perms``, which :class:`AllPermissionByAction` always refuses,
-    is W002."""
+    is W002. An ``ExportMixin`` whose ``list()`` the project wrote, without its
+    ``get_export_queryset()``, may export rows the list does not show: W005."""
     if not getattr(settings, 'ROOT_URLCONF', None):
         return []
     try:
@@ -81,6 +84,13 @@ def check_view_perms(app_configs=None, **kwargs):
             readers = _permission_classes(type('', (), {'permission_classes': classes}))
         perms = initkwargs.get('perms', getattr(view, 'perms', None))
         name = '%s.%s' % (view.__module__, view.__qualname__)
+        if getattr(view, 'export_formats', ()) and 'export_filtered' in actions \
+                and not view.list.__module__.startswith(('djgentelella.', 'rest_')) \
+                and view.get_export_queryset is ExportMixin.get_export_queryset:
+            found[name + ':export'] = checks.Warning(
+                '%s writes its list(): the export does not call it.' % name,
+                hint='Write get_export_queryset() with the same rows.',
+                obj=view, id='djgentelella.W005')
         if not any(getattr(item, 'reads_perms', False) for item in readers):
             if _declares(perms):
                 found[name] = checks.Warning(

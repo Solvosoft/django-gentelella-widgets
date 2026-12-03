@@ -38,6 +38,7 @@ from djgentelella.flows.actions import ActionContext, Notify
 from djgentelella.models import GentelellaSettings, Notification, SiteTheme
 from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement, \
     BaseInlineObjectManagement
+from djgentelella.objectexport import ExportMixin
 from djgentelella.parents import ParentObjectMixin
 from djgentelella.permission_management import AllPermissionByAction
 from djgentelella.tests.Designs_Test import design, node
@@ -479,11 +480,29 @@ class Nothing(Unread):
     perms = {'list': []}
 
 
+class Exported(ExportMixin, AuthAllPermBaseObjectManagement):
+    perms = {'list': ['demoapp.view_country']}
+    export_formats = ('csv',)
+
+    def list(self, request, *args, **kwargs):
+        return Response([])
+
+
+class SafeExported(Exported):
+    def list(self, request, *args, **kwargs):
+        return Response([])
+
+    def get_export_queryset(self):
+        return Country.objects.none()
+
+
 urlpatterns = [
     path('unread/', Unread.as_view({'get': 'list'})),
     path('reading/', Reading.as_view({'get': 'list'})),
     path('lost/', Reading.as_view({'get': 'lost'})),
     path('nothing/', Nothing.as_view({'get': 'list'})),
+    path('exported/', Exported.as_view({'get': 'export_filtered'})),
+    path('safe/', SafeExported.as_view({'get': 'export_filtered'})),
 ]
 
 
@@ -492,10 +511,16 @@ class PermsCheckTests(SimpleTestCase):
         with override_settings(ROOT_URLCONF=__name__):
             # The views of this module stand for a project's.
             with mock.patch.object(Reading, '__module__', 'project.views'), \
-                    mock.patch.object(Reading.lost, '__module__', 'project.views'):
+                    mock.patch.object(Reading.lost, '__module__', 'project.views'), \
+                    mock.patch.object(Exported.list, '__module__', 'project.views'), \
+                    mock.patch.object(SafeExported.list, '__module__', 'project.v'):
                 found = gt_checks.check_view_perms()
         self.assertEqual([item.id for item in found],
-                         ['djgentelella.W001', 'djgentelella.W002'])
+                         ['djgentelella.W005', 'djgentelella.W001',
+                          'djgentelella.W002'])
+        self.assertIn('Exported', found[0].msg)
+        self.assertNotIn('SafeExported', found[0].msg)
+        found = found[1:]
         self.assertIn('Unread', found[0].msg)
         self.assertIn('lost', found[1].msg)
 

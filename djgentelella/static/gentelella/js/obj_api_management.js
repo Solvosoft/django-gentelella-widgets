@@ -76,17 +76,26 @@ function GTBaseFormModal(modal_id, datatable_element, form_config) {
             })
         },
         "add_btn_form": function (instance) {
-            return function (event) {
-                let extras = instance.config.events.form_submit(instance);
+            return function (event) { instance.send({}); };
+        },
+        "send": function (more) {
+            let instance = this;
+            {
+                let extras = Object.assign({}, instance.config.events.form_submit(instance), more);
                 if (instance.version !== null && instance.version !== undefined) {
                     extras = Object.assign({}, extras, {'_version': instance.version});
                 }
                 convertToStringJson(instance.form, prefix = instance.prefix,
                     extras = extras).then((result) => {
+                    let headers = {'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/json'};
+                    if (more._justification && instance.type === 'DELETE') {
+                        // The body of a DELETE may be lost on its way.
+                        headers['X-GT-Justification'] = encodeURIComponent(more._justification);
+                    }
                     fetch(instance.url, {
                             method: instance.type,
                             body: result,
-                            headers: {'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/json'}
+                            headers: headers
                         }
                     ).then(response_manage_type_data(instance, instance.error, instance.error_text))
                         .then(instance.fn_success(instance))
@@ -125,6 +134,13 @@ function GTBaseFormModal(modal_id, datatable_element, form_config) {
         "error": function (instance, errors) {
             if (errors && (errors.code === 'version_conflict' || errors.code === 'version_required')) {
                 instance.version_conflict(instance, errors);
+                return;
+            }
+            if (errors && errors._justification && window.GT && GT.justification) {
+                // The change takes a reason: ask for it and send it again as it was.
+                GT.justification([].concat(errors._justification).join(' ')).then(function (text) {
+                    if (text !== null) { instance.send({'_justification': text}); }
+                });
                 return;
             }
             instance.config.events.error_form(errors)
@@ -599,6 +615,19 @@ function ObjectCRUD(uniqueid, objconfig = {}) {
                     className: this.config.btn_class.clear_filters
                 })
             }
+            if (config.export_formats && config.export_formats.length) {
+                // Every row as it is filtered (objectexport.ExportMixin), not the page.
+                this.table_actions.push({
+                    extend: 'collection',
+                    text: '<i class="fa fa-download" aria-hidden="true"></i>',
+                    titleAttr: gettext('Export'),
+                    className: 'btn-outline-secondary',
+                    buttons: config.export_formats.map(function (fmt) {
+                        return {text: String(fmt).toUpperCase().replace(/[^A-Z0-9:_-]/g, ''),
+                                action: function () { instance.export_rows(fmt); }};
+                    })
+                });
+            }
             if (!config.datatable_inits.hasOwnProperty("buttons")) {
                 config.datatable_inits['buttons'] = this.table_actions;
             }
@@ -767,6 +796,10 @@ function ObjectCRUD(uniqueid, objconfig = {}) {
         },
         'do_action': function (data, action) {
             var instance = this;
+            if (action.modal) {
+                this.show_action_modal(data, action);
+                return;
+            }
             // An action with its own javascript.
             if (typeof action.run === 'function') {
                 action.run(data, instance);
@@ -795,6 +828,28 @@ function ObjectCRUD(uniqueid, objconfig = {}) {
                     .then(instance.success(instance))
                     .catch(error => instance.handle_error(instance, error));
             }
+        },
+        'export_rows': function (fmt) {
+            let params = Object.assign({}, this.datatable ? this.datatable.ajax.params() : {});
+            ['limit', 'offset', 'draw', 'start', 'length'].forEach(function (key) { delete params[key]; });
+            params.fmt = fmt;
+            let url = this.config.urls.export_url || this.config.urls.list_url.replace(/\?.*$/, '') + 'export/';
+            window.location.assign(url + '?' + $.param(params, true));
+        },
+        // An action with a form in a modal, sent to an @action (approve, move...).
+        'show_action_modal': function (data, action) {
+            let instance = this;
+            this.action_modals = this.action_modals || {};
+            if (!this.action_modals[action.name]) {
+                let modal = GTBaseFormModal(action.modal, this.datatable, {type: action.method || 'POST'});
+                modal.init();
+                modal.gt_node = this.uniqueid;
+                this.action_modals[action.name] = modal;
+            }
+            let modal = this.action_modals[action.name];
+            modal.url = action.url_fn ? action.url_fn(data) : action.url;
+            if (action.fill_fn) { modal.fill_form(action.fill_fn(data)); }
+            modal.show_modal();
         },
         'retrieve_data': function (url, method, success) {
             var instance = this;

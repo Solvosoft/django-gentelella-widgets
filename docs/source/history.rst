@@ -287,3 +287,32 @@ universe (never from the global table).
                 gt_relations__content_type=org_ct,
                 gt_relations__object_id=self.kwargs['org_pk'],
             ).distinct()
+
+The values before and after
+---------------------------
+
+.. code:: python
+
+    class SampleViewSet(BaseViewSetWithLogs):
+        log_diffs = True              # or the names of the fields
+        log_diffs_exclude = ('notes',)
+
+An update keeps in ``extra['diffs']`` what the serializer and ``get_save_kwargs()``
+changed: ``{field: {"old", "new"}}``, a relation as ``{"id", "text"}``, a many to many as
+``{"added", "removed"}`` and a text past 2,000 characters cut (``truncated``). Never an
+encrypted or write only field, nor one whose name looks like a secret (``password``,
+``token``... and those of ``GT_HISTORY_SENSITIVE``); a ``JSONField`` only when it is named,
+without the secrets inside. The change and its entry are one transaction.
+
+The history API gives ``diffs`` and ``justification`` only to who may see the object, and
+does not filter by them. ``history.diffs.snapshot()`` and ``diff()`` are for an update of
+your own.
+
+The reason of a change
+----------------------
+
+``justification_required(instance, action, validated_data=None)`` says whether a change
+takes one (``update``, ``partial_update``, ``destroy``; an ``@action`` calls
+``check_justification()``). Without ``_justification`` in the body, of 10 to 1,000
+characters, it is a 400; a DELETE may send it percent encoded in ``X-GT-Justification``.
+It is kept in ``extra['justification']``. ObjectCRUD asks for it and sends the change again.

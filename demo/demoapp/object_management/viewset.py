@@ -8,11 +8,14 @@ from rest_framework.response import Response
 
 from djgentelella.objectmanagement import BaseObjectManagement, \
     BaseInlineObjectManagement
+from djgentelella.objectexport import ExportMixin
 from . import serializer
 from ..models import ObjectManagerDemoModel, ObjectManagerDemoNote
 
 
-class ObjectManagerDemoModelManagement(BaseObjectManagement):
+class ObjectManagerDemoModelManagement(ExportMixin, BaseObjectManagement):
+    export_formats = ('csv', 'xlsx', 'ods', 'json')
+    export_fields = ('name', 'float_number', 'born_date', 'last_time')
     serializer_class = {
         'list': serializer.ObjectManagerDemoModelTableSerializer,
         'create': serializer.ObjectManagerDemoModelCreateSerializer,

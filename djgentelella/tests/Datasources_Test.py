@@ -3,6 +3,7 @@ import csv
 import datetime
 import io
 import json
+from importlib.util import find_spec
 from unittest import mock, skipUnless
 
 from django.apps import apps
@@ -49,6 +50,10 @@ OBJECT_FIELDS = ['id', 'name', 'float_number', 'knob_number', 'born_date',
 
 def aware(*args):
     return timezone.make_aware(datetime.datetime(*args))
+
+
+EXPORT_FORMATS = sorted(['csv', 'json', 'pdf', 'xlsx'] + (
+    ['ods'] if find_spec('odf') else []))
 
 
 class DataSourceFixture:
@@ -1077,7 +1082,7 @@ class DataSourceAPITest(DataSourceFixture, TestCase):
     def test_info(self):
         body = self.client.get(self.url(None)).json()
         self.assertEqual(body['name'], 'test.objects')
-        self.assertEqual(body['formats'], ['csv', 'json', 'pdf', 'xlsx'])
+        self.assertEqual(body['formats'], EXPORT_FORMATS)
         self.assertEqual(body['columns'][7]['choices'][0], [1, 'A'])
 
     def test_rows_in_datatables_format(self):

@@ -17,6 +17,14 @@ New features
   ``parent_perms`` (a list or by action), ``parent_site_field`` and
   ``has_parent_permission()``; overriding ``get_parent_queryset()`` skips none.
   ``BaseInlineObjectManagement`` has it.
+* History: ``log_diffs`` (the values before and after, shown to who may see the
+  object), ``justification_required()`` and a ``perform_update`` in one transaction.
+* ``djgentelella.objectexport.ExportMixin``: every row of a list as it is filtered;
+  ``export_formats`` in ObjectCRUD is its button. ODS exports (``odfpy``).
+* ``djgentelella.export_jobs`` (optional app): the large exports of the data sources in
+  the background.
+* ``window.GT`` (``api``, ``formErrors``, ``confirm``, ``justification``) and the actions
+  of ObjectCRUD with a ``modal``.
 * ``scope_field`` in ``ModelDataSource``, and the URLs of the data sources under a
   prefix (``GT_DATASOURCE_URL_KWARGS``).
 * Permissions on a context object (``djgentelella.scoped``): the project says what a

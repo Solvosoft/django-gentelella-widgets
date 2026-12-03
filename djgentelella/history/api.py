@@ -1,3 +1,5 @@
+from urllib.parse import unquote
+
 from django.conf import settings
 from django.contrib.admin.models import LogEntry, ADDITION, CHANGE, DELETION
 from django.db import router, transaction
@@ -5,9 +7,14 @@ from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.filters import SearchFilter, OrderingFilter
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from djgentelella.pagination import GTLimitOffsetPagination
+from djgentelella.history.diffs import (
+    DIFFS_KEY, JUSTIFICATION_FIELD, JUSTIFICATION_KEY, MAX_JUSTIFICATION,
+    MIN_JUSTIFICATION, diff, snapshot,
+)
 from djgentelella.history.filterset import HistoryFilterSet
 from djgentelella.history.serializers import HistoryDataTableSerializer
 from djgentelella.history.utils import add_log
@@ -29,6 +36,11 @@ class BaseViewSetWithLogs(AuthAllPermBaseObjectManagement):
 
     models_log = None
     log_request_metadata = True
+    #: The values before and after of an update, in ``extra['diffs']``
+    #: (:mod:`djgentelella.history.diffs`): ``True`` for what the serializer and
+    #: ``get_save_kwargs()`` change, or the names of the fields.
+    log_diffs = False
+    log_diffs_exclude = ()
 
     def should_log(self, instance):
         allowed = getattr(self, 'models_log', None)
@@ -58,7 +70,55 @@ class BaseViewSetWithLogs(AuthAllPermBaseObjectManagement):
             )
             extra.setdefault('method', self.request.method)
             extra.setdefault('path', self.request.path)
+        if getattr(self, '_gt_diffs', None):
+            extra[DIFFS_KEY] = self._gt_diffs
+        justification = self.get_justification()
+        if justification:
+            extra[JUSTIFICATION_KEY] = justification
         return extra or None
+
+    # -- why --------------------------------------------------------------------------
+
+    def justification_required(self, instance, action, validated_data=None):
+        """Whether changing or deleting ``instance`` takes a reason."""
+        return False
+
+    def get_justification(self):
+        """The reason sent: ``_justification`` of the body or, for a DELETE whose
+        body may be lost, the ``X-GT-Justification`` header (percent encoded)."""
+        request = getattr(self, 'request', None)
+        data = getattr(request, 'data', None)
+        found = data.get(JUSTIFICATION_FIELD) if hasattr(data, 'get') else None
+        if not found:
+            found = unquote(getattr(request, 'META', {}).get(
+                'HTTP_X_GT_JUSTIFICATION', ''))
+        return found.strip() if isinstance(found, str) else ''
+
+    def check_justification(self, instance, action, validated_data=None):
+        """400 without the reason :meth:`justification_required` asks for. An
+        ``@action`` that changes the row calls it too."""
+        if not self.justification_required(instance, action, validated_data):
+            return
+        text = self.get_justification()
+        if not MIN_JUSTIFICATION <= len(text) <= MAX_JUSTIFICATION or '\0' in text:
+            raise ValidationError({JUSTIFICATION_FIELD: [
+                _('Write the reason, with %(min)d to %(max)d characters.') % {
+                    'min': MIN_JUSTIFICATION, 'max': MAX_JUSTIFICATION}]})
+
+    def diff_names(self, serializer):
+        """The fields whose values an update keeps."""
+        if not self.log_diffs:
+            return []
+        if self.log_diffs is not True:
+            names = list(self.log_diffs)
+        else:
+            names = [field.source for name, field in serializer.fields.items()
+                     if not field.read_only and not field.write_only
+                     and field.style.get('input_type') != 'password'
+                     and field.source in serializer.validated_data]
+            names += list(self.get_save_kwargs(serializer, 'update'))
+        return [name for name in dict.fromkeys(names)
+                if name not in self.log_diffs_exclude]
 
     def _add_log(self, instance, action_flag, changed_data, change_message):
         add_log(
@@ -96,8 +156,19 @@ class BaseViewSetWithLogs(AuthAllPermBaseObjectManagement):
             name: getattr(instance, source) for name, source in sources.items()
         }
 
-        super().perform_update(serializer)
+        self.check_justification(instance, getattr(self, 'action', None) or 'update',
+                                 serializer.validated_data)
+        names = self.diff_names(serializer)
+        wanted = () if self.log_diffs is True else names
+        with transaction.atomic(using=router.db_for_write(type(instance))):
+            before = snapshot(instance, names, wanted)
+            super().perform_update(serializer)
+            if before:
+                saved = type(instance)._base_manager.get(pk=serializer.instance.pk)
+                self._gt_diffs = diff(before, snapshot(saved, names, wanted))
+            self._log_update(serializer, sources, old_values)
 
+    def _log_update(self, serializer, sources, old_values):
         new_instance = serializer.instance
         changed_fields = []
         for name, source in sources.items():
@@ -113,6 +184,7 @@ class BaseViewSetWithLogs(AuthAllPermBaseObjectManagement):
 
     def perform_destroy(self, instance):
         instance = self.get_object()
+        self.check_justification(instance, 'destroy')
         # Both or neither: an entry of a deletion that failed is a lie.
         with transaction.atomic(using=router.db_for_write(type(instance))):
             if self.should_log(instance):

@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'django.contrib.sites',
     'djgentelella.designs',
     'djgentelella.datasources',
+    'djgentelella.export_jobs',
     'djgentelella.flows',
 ]
 # django.contrib.sites: djgentelella's menus and settings may belong to a Site

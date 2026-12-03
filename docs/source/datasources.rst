@@ -20,7 +20,7 @@ Data sources live in ``djgentelella.datasources``, an app with no models:
         'djgentelella.datasources',   # app label: gtdatasources
     ]
 
-The XLSX export needs ``openpyxl`` and the PDF export ``xhtml2pdf`` (0.2.28 or
+The XLSX export needs ``openpyxl``, the ODS one ``odfpy`` (without it, there is none) and the PDF export ``xhtml2pdf`` (0.2.28 or
 later); install them with the extras ``pip install "djgentelella[export,pdf]"``.
 CSV and JSON need nothing.
 
@@ -673,6 +673,53 @@ Before the handler, ``handle_export`` checks the parameters with
 A subclass of ``DataSourceExportView`` with ``use_export_handler = False``
 (``handle_export(..., use_handler=False)``) always answers the file itself,
 without the handler.
+
+.. _export-jobs:
+
+Exports in the background
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``djgentelella.export_jobs`` is an optional app with such a handler:
+
+.. code:: python
+
+    INSTALLED_APPS += ['djgentelella.export_jobs']   # and migrate
+    GT_DATASOURCE_EXPORT_HANDLER = 'djgentelella.export_jobs.handler'
+
+An export of more than ``GT_EXPORT_JOB_MIN_ROWS`` rows answers 202 with
+``{"job": pk, "url": state}``, or a 303 to the list of exports for a browser. Celery
+does it when there is a ``CELERY_BROKER_URL`` (``clean_export_jobs`` is for the beat);
+otherwise ``manage.py process_export_jobs``, from cron, which also gives up those that
+stopped. ``manage.py delete_expired_exports`` deletes the old ones.
+
+* It runs as whoever asked, read again (an inactive user fails), in the Site, the scope
+  (:doc:`scoped_permissions`), the URL, the language and the time zone of the request.
+  What a middleware of the project adds to the request, or to the context, is for
+  ``GT_EXPORT_JOB_PREPARE``, ``(user, request)``.
+* The permissions count when it runs and when it is downloaded, both in the scope of the
+  job. Only its owner downloads it. The files have no public URL.
+* Only the sources ``get_datasource(name, request)`` gives, and a scope that is a saved
+  object: anything else is exported at once.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Setting
+     - Default
+   * - ``GT_EXPORT_JOB_MIN_ROWS``
+     - 5000
+   * - ``GT_EXPORT_JOB_MAX_ACTIVE``
+     - 3 per user, the rest are a 400
+   * - ``GT_EXPORT_JOB_MAX_ROWS``, ``GT_EXPORT_JOB_MAX_BYTES``
+     - None: those of the exporter
+   * - ``GT_EXPORT_JOB_DAYS``
+     - 7
+   * - ``GT_EXPORT_JOB_STALE_MINUTES``
+     - 30 without a sign of life
+   * - ``GT_EXPORT_JOB_ROOT``
+     - ``gt_exports`` beside ``MEDIA_ROOT``
+   * - ``GT_EXPORT_JOB_PREPARE``
+     - None
 
 Refusing instead of cutting
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~

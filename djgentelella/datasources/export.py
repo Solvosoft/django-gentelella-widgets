@@ -17,6 +17,7 @@ import json
 import logging
 import re
 from decimal import Decimal
+from importlib.util import find_spec
 from io import BytesIO
 
 from django.conf import settings
@@ -120,7 +121,7 @@ def available_exporters(request):
 
 #: The order the export menus list the built-in formats in; the others
 #: follow, by name.
-FORMAT_ORDER = ('csv', 'xlsx', 'json', 'pdf')
+FORMAT_ORDER = ('csv', 'xlsx', 'ods', 'json', 'pdf')
 
 
 def available_formats(request):
@@ -726,6 +727,77 @@ def export_xlsx(source, request, params):
         content_type='application/vnd.openxmlformats-officedocument.'
                      'spreadsheetml.sheet')
     return attachment(response, source, 'xlsx')
+
+
+# -- ODS -------------------------------------------------------------------
+
+def _ods_cell(table, value, style=None):
+    # Optional dependency: the `export` extra.
+    from odf.table import TableCell  # noqa: PLC0415
+    from odf.text import P  # noqa: PLC0415
+    if isinstance(value, bool) or value is None:
+        value = format_value(value)
+    if isinstance(value, (int, float, Decimal)):
+        cell = TableCell(valuetype='float', value=str(value))
+        text = format_value(value)
+    else:
+        # Always a text: a value is never run as a formula.
+        cell = TableCell(valuetype='string')
+        text = neutralize_formula(_xlsx_text(
+            value if isinstance(value, str) else format_value(value)))
+    if style is not None:
+        cell.setAttribute('stylename', style)
+    cell.addElement(P(text=text))
+    table.addElement(cell)
+
+
+def export_ods(source, request, params):
+    """One sheet: header, rows (with the rows of the groups of a ``break``) and the
+    totals."""
+    # Optional dependency: the `export` extra.
+    from odf.opendocument import OpenDocumentSpreadsheet  # noqa: PLC0415
+    from odf.style import Style, TextProperties  # noqa: PLC0415
+    from odf.table import Table, TableRow  # noqa: PLC0415
+    params = parse_params(params)
+    queryset = apply_params(source, request, params)
+    columns = selected_columns(source, request, params)
+    document = OpenDocumentSpreadsheet()
+    bold = Style(name='bold', family='table-cell')
+    bold.addElement(TextProperties(fontweight='bold'))
+    document.automaticstyles.addElement(bold)
+    table = Table(name=(slugify(str(source.get_label())) or 'data')[:31])
+
+    def line(values, style=None):
+        row = TableRow()
+        for value in values:
+            _ods_cell(row, value, style)
+        table.addElement(row)
+
+    line([str(c.label) for c in columns], bold)
+    rows, truncated = limited(queryset, export_limit())
+    groups = grouped(source, request, params, rows)
+    for index, row in enumerate(iter_rows(source, request, rows, columns)):
+        if groups is not None:
+            for group in opened_groups(groups, index):
+                line([cell['text'] for cell in
+                      _pdf_group(groups, group, columns)['cells']], bold)
+        line([row[c.name] for c in columns])
+    footer = totals_by_column(columns, totals(source, request, params, queryset))
+    if footer:
+        line([footer.get(c.name, '') for c in columns], bold)
+    if truncated:
+        line([_('Only the first %(limit)d rows are exported.') % {
+            'limit': export_limit()}])
+    document.spreadsheet.addElement(table)
+    out = BytesIO()
+    document.save(out)
+    response = HttpResponse(
+        out.getvalue(), content_type='application/vnd.oasis.opendocument.spreadsheet')
+    return attachment(response, source, 'ods')
+
+
+if find_spec('odf') is not None:
+    register_exporter('ods')(export_ods)
 
 
 # -- PDF --------------------------------------------------------------------

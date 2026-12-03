@@ -415,3 +415,43 @@ A complete example lives in ``demo/demoapp/object_management/`` and
 
 .. note:: Objects unrelated to the parent are invisible to the viewset: retrieving,
    updating or deleting them answers ``404``, so no extra scoping check is needed.
+
+Exporting the rows as they are filtered
+---------------------------------------
+
+.. code:: python
+
+    class OrderViewSet(ExportMixin, AuthAllPermBaseObjectManagement):
+        export_formats = ('csv', 'xlsx', 'ods')
+        export_fields = ('number', ('customer__name', _('Customer')))
+
+``djgentelella.objectexport.ExportMixin`` adds ``GET export/?fmt=``: every row, with the
+filters, the search and the order of the list, at most ``export_max_rows`` (50,000; past
+it, a 413). It takes the ``perms`` of ``export_filtered`` or those of ``list``. Without
+``export_fields`` the columns are the model fields of a row, and those a condition hides
+are left out -- in both cases. It does not call ``list()``: write in
+``get_export_queryset()`` what yours narrows (the check ``djgentelella.W005`` warns).
+``export_formats: [...]`` in the configuration of ObjectCRUD is the button;
+``urls.export_url``, its address when it is not ``export/`` under ``list_url``.
+
+An action with a form
+---------------------
+
+An object action with ``modal`` opens it and sends its form: ``{name: 'move', title:
+'Move', modal: '#move_modal', url_fn: data => ..., method: 'POST', fill_fn: data =>
+({...})}``. The errors go to their fields with the modal open, and the table is loaded
+again at the end.
+
+window.GT
+---------
+
+``GT.api(url, {method, data, headers})``
+    A promise of the answer. The CSRF token goes only to this origin. It rejects with
+    ``{status, errors, detail, conflict}``, ``errors`` always ``{field: [texts]}``.
+``GT.formErrors(form, errors, {prefix})``
+    The errors in their fields, as text; those of a hidden field or of none, above.
+``GT.confirm(text)``
+    A promise of a boolean.
+
+.. note:: The row buttons of ObjectCRUD are ``onclick`` attributes: a
+   ``Content-Security-Policy`` needs ``'unsafe-inline'`` for its scripts.

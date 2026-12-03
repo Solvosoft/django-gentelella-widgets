@@ -722,6 +722,10 @@ def apply_params_over(source, request, params, colmap, *, searched=None):
         ordering = break_ordering(colmap, params['break'], ordering)
     order = ordering_args(colmap, [item for item in ordering if not is_pk(item)])
     order += [item for item in ordering if is_pk(item)]
+    if not order and getattr(source, 'keep_ordering', False):
+        # A queryset that comes ordered (the rows of a viewset).
+        order = list(queryset.query.order_by
+                     or queryset.model._meta.ordering)
     if not any(is_pk(item) for item in order):
         # Stable pages: without a unique last key a row can show up twice.
         order.append('pk')

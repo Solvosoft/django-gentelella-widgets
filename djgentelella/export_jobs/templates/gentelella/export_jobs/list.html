@@ -1,0 +1,27 @@
+{% extends 'gentelella/base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'My exports' %}{% endblock %}
+{% block content %}
+<div class="x_panel gt-export-jobs">
+  <div class="x_title"><h2>{% trans 'My exports' %}</h2><div class="clearfix"></div></div>
+  <div class="x_content">
+    <table class="table table-sm table-striped">
+      <thead><tr><th>{% trans 'What' %}</th><th>{% trans 'Format' %}</th><th>{% trans 'Asked' %}</th><th>{% trans 'State' %}</th><th>{% trans 'Expires' %}</th><th></th></tr></thead>
+      <tbody>
+      {% for job in jobs %}
+      <tr>
+        <td>{{ job.label|default:job.source }}</td><td>{{ job.fmt }}</td><td>{{ job.created_at }}</td>
+        <td>{{ job.get_state_display }}{% if job.error %} <small class="text-muted">{{ job.error }}</small>{% endif %}</td>
+        <td>{{ job.expires_at|default_if_none:'' }}</td>
+        <td class="text-end">
+          {% if job.is_ready %}<a class="btn btn-sm btn-outline-primary" href="{% url 'gt_export_job_file' job.pk %}"><i class="fa fa-download" aria-hidden="true"></i> {% trans 'Download' %}</a>{% endif %}
+          <form method="post" action="{% url 'gt_export_job_delete' job.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">{% trans 'Delete' %}</button></form>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="6" class="text-muted">{% trans 'There are no exports.' %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
