@@ -69,7 +69,8 @@ class StoredLovTest(SeleniumTestCase):
         self.js("var s = jQuery('[name=products_' + arguments[1] + '-' + arguments[0]"
                 " + ']'); s.select2('close'); s.select2('open');", field, prefix)
         self.wait_js("return document.querySelectorAll('.select2-results__option"
-                     ":not(.loading-results)').length > 0")
+                     ":not(.loading-results)').length > 0 && "
+                     "!document.querySelector('.select2-results .loading-results')")
         found = self.js("return [...document.querySelectorAll("
                         "'.select2-results__option')].map(e => e.textContent)")
         self.js("jQuery('[name=products_' + arguments[1] + '-' + arguments[0] + ']')"
@@ -90,6 +91,8 @@ class StoredLovTest(SeleniumTestCase):
             self.close()
         self.edit('cr')
         self.assertEqual(self.offered('head'), ['San José'])
+        self.js("jQuery('[name=products_update-name]').trigger('change')")
+        self.assertEqual(self.value('head'), 'sj')  # the same value empties nothing
         self.choose('name', 'mx')
         self.assertFalse(self.value('head'))
         self.assertEqual(self.offered('head'), ['Guadalajara'])
