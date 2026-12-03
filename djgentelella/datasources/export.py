@@ -449,9 +449,14 @@ def format_value(value, column=None):
     return str(value)
 
 
-def _csv_value(value):
+def _csv_value(value, column=None):
     if value is None:
         return ''
+    if isinstance(value, Decimal) and (getattr(column, 'extra', None) or {}).get(
+            'computed'):
+        # Each database gives an expression its own zeros at the right.
+        number = format(value, 'f')
+        return number.rstrip('0').rstrip('.') if '.' in number else number
     if isinstance(value, datetime.datetime):
         if timezone.is_aware(value):
             value = timezone.localtime(value)
@@ -495,7 +500,7 @@ def export_csv(source, request, params):
         yield writer.writerow([neutralize_formula(str(c.label)) for c in columns])
         try:
             for row in iter_rows(source, request, queryset, columns, first=first):
-                yield writer.writerow([_csv_value(row[c.name]) for c in columns])
+                yield writer.writerow([_csv_value(row[c.name], c) for c in columns])
         except Exception:
             # The status is gone already: all that is left is to say why the
             # file is cut.

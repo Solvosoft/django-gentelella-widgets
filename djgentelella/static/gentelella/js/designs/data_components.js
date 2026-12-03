@@ -251,7 +251,7 @@
             },
             add_filter: !config.readonly,
             relation_render: {},
-            delete_display: function (data) { return escape(data[config.delete_display]); },
+            delete_display: function (data) { return data[config.delete_display]; },
             gt_form_modals: {create: {events: pipelineEvents()},
                              update: {events: pipelineEvents()}, detail: {}, destroy: {}}
         };

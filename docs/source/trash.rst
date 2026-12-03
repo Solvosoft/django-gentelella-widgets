@@ -207,9 +207,10 @@ JavaScript Initialization
         datatable_inits: datatable_trash_inits,
         add_filter: true,
         relation_render: {'field_autocomplete': 'text'},
+        delete_display_html: true,
         delete_display: data => {
             return `${gettext("Registration ID")}: ${data['id']} <br>
-                    ${gettext('Model')}: ${data["model_name"]} <br>
+                    ${gettext('Model')}: ${gtEscapeHtml(data["model_name"])} <br>
                     <span class="text-danger">
                         ${gettext("This action will permanently delete the register, as well as all related data.")}
                     </span>`;

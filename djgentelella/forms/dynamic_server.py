@@ -280,7 +280,7 @@ class DynamicActionsSerializerMixin:
         if not rules or not hasattr(data, 'get'):
             return super().to_internal_value(data)
         instance = self.instance
-        kept, values = {}, {}
+        kept, sent, values = {}, {}, {}
         for name in names:
             field = self.fields[name]
             if instance is not None:
@@ -290,8 +290,14 @@ class DynamicActionsSerializerMixin:
                     else current
             else:
                 kept[name] = _default_of(self, field)
-            values[name] = _sent(field, data, name) if name in data else (
+            sent[name] = _sent(field, data, name) if name in data else (
                 kept.get(name) if self.partial else None)
+            values[name] = sent[name]
+            if name not in data:
+                # A rule sees what it will have: what DRF takes for it in a form
+                # (False, an unticked box), or what it keeps.
+                found = field.get_value(data)
+                values[name] = kept.get(name) if found is serializers.empty else found
         for name in {name for rule in rules for name in rule['when']} & set(names):
             # As the field reads it: "true" and 1 are True.
             values[name] = _read(self.fields[name], values[name])
@@ -306,7 +312,7 @@ class DynamicActionsSerializerMixin:
                 taken.pop(name, None)
                 field.required = False
             elif state.get('required'):
-                value = plain(_read(field, values.get(name)))
+                value = plain(_read(field, sent.get(name)))
                 if value in (None, '') or value == [] or \
                         isinstance(field, serializers.BooleanField) and not value:
                     errors[name] = [_('This field is required.')]

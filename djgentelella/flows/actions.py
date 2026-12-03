@@ -28,6 +28,7 @@ async_notification identifier such as ``'editors@group.local'``.
 
 import logging
 import re
+from html import unescape
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -467,7 +468,8 @@ class Notify(Action):
         self.message_type = message_type
 
     def run(self, context):
-        message = render(self.message, context)
+        # The bell and its table escape: a notice is kept as text.
+        message = unescape(render(self.message, context))
         for user in users(self.to, context):
             create_notification(message, user, self.message_type,
                                 link=detail_url(context))

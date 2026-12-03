@@ -112,6 +112,35 @@ Bugs fixed
 * The calls to the signer have a timeout (``FIRMADOR_TIMEOUT``, ``(10, 120)``) and its
   network errors are answered; ``get_site_url`` without arguments, the time of a
   ``datetime`` in a TimeLine and an upload of the editor without a file.
+* **Security**: the subjects and titles in the tables of ``async_notification``, the
+  text and the link of a notification (its table and the bell), ``delete_display`` in
+  the modal of ``ObjectCRUD`` and the cells of ``emptyprint``, ``selectobjprint``,
+  ``listobjprint``, ``gt_print_list_object`` and ``objshowlink`` were put as HTML.
+* A dynamic action of a serializer sees the value a field not sent will have, and not
+  ``None``: leaving the field out skipped the rule.
+* The row buttons of a row whose key is 0, and the URL of one whose key has a ``/``,
+  ``?``, ``#`` or ``%``.
+* A computed decimal in a CSV is the same text in every database.
+* The notice of an export links with the script prefix of the request that asked for it.
+
+Backwards incompatible
+""""""""""""""""""""""""
+
+* **Run** ``migrate``: ``0030_list_of_values`` and, with ``djgentelella.export_jobs``,
+  its migrations. The ``gt-lovs/`` screens are in the URLs of the package.
+* The description of a notification is text: HTML in it is shown as it was written.
+  ``flows.Notify`` and ``notify_owners`` no longer escape theirs, so a template of the
+  project that prints it as HTML has to escape it.
+* ``delete_display`` is text; ``delete_display_html: true`` takes HTML again. The cells of
+  ``emptyprint``, ``selectobjprint``, ``listobjprint``, ``gt_print_list_object`` and
+  ``objshowlink`` are text too.
+* ``/gtapis/userbase/`` and ``/gtapis/groupbase/`` answer 403 without their permissions.
+* The permission classes of ``djgentelella.permission_management`` call ``super()``.
+* ``BaseViewSetWithLogs`` deletes and writes the log in one transaction, and the related
+  objects of ``get_log_related_objects()`` go to the trash.
+* A resolved design page expires after ``GT_DESIGNS_RESOLVE_TTL`` (300 seconds).
+* JSON with ``NaN``, ``Infinity`` or numbers out of range is a 400.
+* ``manage.py check`` may warn with ``djgentelella.W001`` and ``W002``.
 
 0.8.0 (2026-11-26)
 --------------------

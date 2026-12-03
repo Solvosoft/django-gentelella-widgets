@@ -19,6 +19,8 @@ twice. What a rollback cannot undo -- an email, an HTTP call -- goes in
 ``transaction.on_commit``. SQLite has no row locks.
 """
 
+from urllib.parse import quote
+
 from django.core.exceptions import ValidationError
 from django.db import router, transaction
 from django.http import Http404
@@ -194,7 +196,8 @@ def row_buttons_of(buttons, request, obj, url, base=None):
     if base is None:
         base = row_buttons_context(buttons, request, url=url, model=type(obj))
     by_key = {button.key: button for button in buttons}
-    return [{**item, 'url': item['url'].replace(item['placeholder'], str(obj.pk))}
+    return [{**item, 'url': item['url'].replace(
+                item['placeholder'], quote(str(obj.pk), safe=''))}
             for item in base
             if button_allowed(by_key[item['key']], request, obj)]
 
@@ -301,7 +304,8 @@ class RowButtonsMixin:
             return response
         pks = [row.get('id', row.get('pk')) for row in rows]
         objects = {str(pk): obj for pk, obj in
-                   self.get_queryset().in_bulk([pk for pk in pks if pk]).items()}
+                   self.get_queryset().in_bulk(
+                       [pk for pk in pks if pk is not None]).items()}
         denied = {button.key for button in buttons
                   if self.row_button_parent_denied(button, self.get_queryset().model)}
         for pk, row in zip(pks, rows, strict=True):

@@ -164,13 +164,24 @@ function clearDataTableFilters(dataTable, tableId){
     $(tableId).find('.tableselect').val(null).trigger('change');
 }
 function yesnoprint(data, type, row, meta){ return data ? "<i class=\"fa fa-check-circle\"></i> "+gettext("Yes") : "<i class=\"fa fa-times-circle\"></i> "+gettext("No"); };
-function emptyprint(data, type, row, meta){ return data ? data : "--"; };
+// Text for the markup of a cell: what the database holds is never HTML.
+function gtEscapeHtml(value){
+    return String(value === null || value === undefined ? '' : value)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+// The same for an href, without the schemes that run code.
+function gtSafeUrl(value){
+    var url = String(value === null || value === undefined ? '' : value);
+    return /^(javascript|data|vbscript):/i.test(url.replace(/[\u0000-\u0020]/g, '')) ? '#' : gtEscapeHtml(url);
+}
+function emptyprint(data, type, row, meta){ return data ? gtEscapeHtml(data) : "--"; };
 // hacer que se pueda definir el tipo el objeto ej data.name
 
 function selectobjprint(config={}){
-    default_display_name = config.display_name || 'display_name'
+    const default_display_name = config.display_name || 'display_name';
     return (data, type, row, meta)=>{
-        return data ? data[default_display_name] : "---";
+        return data ? gtEscapeHtml(data[default_display_name]) : "---";
     }
 }
 
@@ -178,7 +189,7 @@ function listobjprint(data, type, row, meta){
     var txt = "";
     if(data != null ){
         for(var x=0; x<data.length; x++){
-            txt += data[x].display_name + "<br>"
+            txt += gtEscapeHtml(data[x].display_name) + "<br>"
         }
     }
     return txt != "" ? txt : "---";
@@ -190,19 +201,19 @@ function gt_print_list_object(display_name){
             if(data != null ){
                 if(Array.isArray(data) ){
                     for(var x=0; x<data.length; x++){
-                        txt += data[x][display_name] + "<br>"
+                        txt += gtEscapeHtml(data[x][display_name]) + "<br>"
                     }
                 }else{
-                    txt += data[display_name] + "<br>"
+                    txt += gtEscapeHtml(data[display_name]) + "<br>"
                 }
             }
             return txt != "" ? txt : "---";
     }
 }
 
-function showlink(data, type, row, meta){ return data ? '<a href="'+data+'" target="_blank" class="btn btn-xs btn-success"> '+gettext('More')+' </a>': ''; };
-function downloadlink(data, type, row, meta){ return data ? '<a href="'+data+'" target="_blank" class="btn btn-xs btn-success"> '+gettext('Download')+' </a>': ''; };
-function objshowlink(data, type, row, meta){ return data ? '<a href="'+data.url+'" target="_blank" class="'+(data.class!=undefined ? data.class : 'link')+'"> '+data.display_name+ '</a>': ''; };
+function showlink(data, type, row, meta){ return data ? '<a href="'+gtSafeUrl(data)+'" target="_blank" class="btn btn-xs btn-success"> '+gettext('More')+' </a>': ''; };
+function downloadlink(data, type, row, meta){ return data ? '<a href="'+gtSafeUrl(data)+'" target="_blank" class="btn btn-xs btn-success"> '+gettext('Download')+' </a>': ''; };
+function objshowlink(data, type, row, meta){ return data ? '<a href="'+gtSafeUrl(data.url)+'" target="_blank" class="'+(data.class!=undefined ? data.class : 'link')+'"> '+gtEscapeHtml(data.display_name)+ '</a>': ''; };
 function objnode(data, type, row, meta){ return data ? '<'+data.tagName+' href="'+data.url+'" '+data.extraattr+' class="'+(data.class!=undefined ? data.class : 'link')+'"> '+data.display_name+ '</'+data.tagName+'>': ''; };
 /* A Markdown column: shows <data>_html of the row, the HTML the server
    cleaned (GTMarkdownHTMLField); without it, the text escaped. */

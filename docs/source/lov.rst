@@ -164,3 +164,6 @@ translations), and the commands ``gtlovs_export`` and ``gtlovs_import``. With
 lists of the Site of the request. The global ones are edited in a request without a
 Site, by a superuser or with ``djgentelella.change_global_lov``, and in the admin.
 MySQL has no conditional unique indexes: there two global lists could share a name.
+
+The lists are of a Site, not of an organization inside it: in a project with several
+organizations in one Site, ``change_listofvalues`` edits the lists of all of them.

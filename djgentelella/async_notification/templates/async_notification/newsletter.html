@@ -56,7 +56,7 @@ var object_urls = {
 
 var datatable_inits = {
 	columns: [
-		{data: "subject", name: "subject", title: gettext("Subject"), type: "string", visible: true},
+		{data: "subject", name: "subject", render: $.fn.dataTable.render.text(), title: gettext("Subject"), type: "string", visible: true},
 		{data: "template", name: "template__title", title: gettext("Template"), render:  selectobjprint({display_name: "text"}), visible: true},
 		{data: "created_by", name: "created_by", title: gettext("Created By"), visible: true,  render:  selectobjprint({display_name: "text"})},
 		{data: "created_at", name: "created_at", title: gettext("Created"), type: "date",

@@ -74,6 +74,7 @@ def start(request, source, params, fmt):
         scope_id=str(scope.pk) if stored else '', source=source.name,
         label=str(source.get_label())[:255], params=params, fmt=fmt,
         path=raw.path_info[:2000], query=raw.META.get('QUERY_STRING', ''),
+        page=reverse('gt_export_jobs')[:2000],
         host=raw.META.get('HTTP_HOST', '')[:255],
         language=translation.get_language() or '',
         timezone=timezone.get_current_timezone_name())
@@ -275,7 +276,7 @@ def _tell(job, kind, message, about):
     try:
         with for_job_locale(job):
             create_notification(_(message) % about, job.user, kind,
-                                link=reverse('gt_export_jobs'))
+                                link=job.page or reverse('gt_export_jobs'))
     except Exception:
         logger.exception('The notice of the export %s failed', job.pk)
 

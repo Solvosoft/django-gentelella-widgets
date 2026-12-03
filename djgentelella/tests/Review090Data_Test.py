@@ -14,7 +14,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.sites.models import Site
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import connection
+from django.db import connection, transaction
 from django.test import (
     RequestFactory,
     SimpleTestCase,
@@ -59,8 +59,9 @@ class HostileInputTests(computed_test.ComputedBase):
 
     def test_numbers_out_of_range(self):
         self.assertEqual(self.post('{"limit": 1e400}'), 200)
-        self.assertEqual(self.post({'filters': [
-            {'column': 'id', 'op': 'in', 'value': [10 ** 30]}]}), 400)
+        # PostgreSQL compares it and finds none; SQLite cannot take it.
+        self.assertIn(self.post({'filters': [
+            {'column': 'id', 'op': 'in', 'value': [10 ** 30]}]}), (200, 400))
         self.assertEqual(self.post('{"filters": [{"column": "price", "op": "gte", '
                                    '"value": 0, "x": 1e400}]}'), 400)
 
@@ -70,8 +71,12 @@ class HostileInputTests(computed_test.ComputedBase):
             expr = op('mul', expr, 1e17, 1e17, 1e17, 1e17)
         spec = {'computed': [{'name': 'x', 'type': 'decimal', 'expr': expr}],
                 'columns': ['x']}
-        self.assertEqual(self.post(spec), 400)
-        self.assertEqual(self.post(spec, api.DataSourceFacetsView, columns='x'), 400)
+        for view, query in ((api.DataSourceRowsView, {}),
+                            (api.DataSourceFacetsView, {'columns': 'x'})):
+            # PostgreSQL aborts the transaction, here the one of the test.
+            before = transaction.savepoint()
+            self.assertEqual(self.post(spec, view, **query), 400)
+            transaction.savepoint_rollback(before)
 
     def test_parameters_of_another_type(self):
         self.assertEqual(self.post({'facets': 5}, api.DataSourceFacetsView), 400)

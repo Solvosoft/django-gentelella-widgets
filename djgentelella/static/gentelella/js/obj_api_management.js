@@ -491,6 +491,7 @@ function ObjectCRUD(uniqueid, objconfig = {}) {
         delete_display: function (data) {
             return gettext("This Object");
         },
+        delete_display_html: false,
         gt_form_modals: {
             'create': {},
             'detail': {},
@@ -592,7 +593,9 @@ function ObjectCRUD(uniqueid, objconfig = {}) {
             let url = this.config.urls.destroy_url.replace('/0/', '/' + data.id + '/');
             let text = this.config.delete_display(data)
             this.destroy_form.url = url;
-            this.destroy_form.instance.find(".objtext").html(text)
+            // Text, unless the project says that it wrote (and escaped) HTML.
+            this.destroy_form.instance.find(".objtext")[
+                this.config.delete_display_html ? 'html' : 'text'](text)
             this.destroy_form.show_modal();
         },
         "list": function () {
@@ -720,7 +723,7 @@ function ObjectCRUD(uniqueid, objconfig = {}) {
                             className: "no-export-col",
                             orderable: false,
                             render: function (data, type, full, meta) {
-                                return '<input type="checkbox" class="gtcheckable" name="checkable" value="' + full.id + '" title="' + full.name + '"/>'
+                                return '<input type="checkbox" class="gtcheckable" name="checkable" value="' + gtEscapeHtml(full.id) + '" title="' + gtEscapeHtml(full.name) + '"/>'
                             }
                         })
 

@@ -159,8 +159,8 @@ var object_urls = {
 
 var datatable_inits = {
 	columns: [
-		{data: "code", name: "code", title: gettext("Code"), type: "string", visible: true},
-		{data: "subject", name: "subject", title: gettext("Subject"), type: "string", visible: true},
+		{data: "code", name: "code", render: $.fn.dataTable.render.text(), title: gettext("Code"), type: "string", visible: true},
+		{data: "subject", name: "subject", render: $.fn.dataTable.render.text(), title: gettext("Subject"), type: "string", visible: true},
 		{data: "created_at", name: "created_at", title: gettext("Created"), type: "date",
 			render: DataTable.render.datetime(), dateformat: document.datetime_format, visible: true},
 		{data: "actions", name: "actions", title: gettext("Actions"), type: "string", visible: true}

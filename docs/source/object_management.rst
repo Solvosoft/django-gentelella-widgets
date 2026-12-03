@@ -79,6 +79,9 @@ All these and other configurations are grouped in the configuration.
         delete_display: data => data['name']  // Function that returns an abbreviated representation of the object.
     }
 
+What ``delete_display`` returns is shown as text. With ``delete_display_html: true``
+it is HTML: escape in it the values of the row with ``gtEscapeHtml(value)``.
+
 It is worth noting that there are several configurations and events that allow customizing the information that is sent and received from the API.
 
 .. code:: javascript

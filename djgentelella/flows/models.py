@@ -586,8 +586,9 @@ class Task(models.Model):
             | Q(groups__in=self.groups.all()), is_active=True).distinct())
 
     def notify_owners(self, message, message_type='warning'):
-        message = Template(message).render(Context({'task': self,
-                                                    'object': self.content_object}))
+        # The bell and its table escape: a notice is kept as text.
+        message = Template(message).render(Context(
+            {'task': self, 'object': self.content_object}, autoescape=False))
         for user in self.owners():
             create_notification(message, user, message_type,
                                 link=self.get_absolute_url())

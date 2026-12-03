@@ -43,12 +43,24 @@ $.fn.notificationWidget = function(){
 
         }
     }
+    // What a notification holds is text, never HTML.
+    function text(value){
+        return $('<i>').text(value === null || value === undefined ? '' : value).html()
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function href(value){
+        var url = String(value === null || value === undefined ? '' : value);
+        return /^(javascript|data|vbscript):/i.test(url.replace(/[\u0000-\u0020]/g, '')) ? '#' : text(url);
+    }
     create_notification = function(instance, elem){
         var datedata =  moment(elem.creation_date, document.date_format).fromNow()
         var base = $("#temp_"+instance.attr('id')).html();
-        base = base.replace('$id', elem.id).replace('$message_type', elem.message_type);
-        base = base.replace('$link', elem.link).replace('$description', elem.description);
-        base = base.replace('$datedata', datedata);
+        // At once, and by a function: neither a value with a placeholder in it
+        // nor the "$&" of a replacement string is taken for more than text.
+        var values = {id: text(elem.id), message_type: text(elem.message_type), link: href(elem.link),
+                      description: text(elem.description), datedata: text(datedata)};
+        base = base.replace(/\$(id|message_type|link|description|datedata)/g,
+                            function(found, name){ return values[name]; });
         base = '<li class="nitem">'+base+'</li>';
         var jbase = $(base);
         var clk = jbase.find('.clk');

@@ -39,10 +39,10 @@
               return '<span style="font-size: 1.5em;" class="text-'+data+' fa fa-circle"></span>'
             }},
             {data: "creation_date", name: "creation_date", title: "{% trans 'Creation date' %}", className: "col-4", type: "date", visible: true, "dateformat":  "{% get_datetime_format %}"},
-            {data: "description", name: "description", title: "{% trans 'Description' %}", className: "col-5", type: "string", visible: true},
+            {data: "description", name: "description", render: $.fn.dataTable.render.text(), title: "{% trans 'Description' %}", className: "col-5", type: "string", visible: true},
             {data: "link", name: "link", title: "{% trans 'Link' %}", className: "col-1", type: "string", visible: true,
             render: function (data, type, row) {
-              return '<a href='+data+'>'+'Ver'+'</a>';
+              return '<a href="'+gtSafeUrl(data)+'">{% trans "Link" %}</a>';
             }},
             {data: "state", name: "state", title: "{% trans 'State' %}", className: "col-1", type: "string", visible: true,
             render: function (data, type, row) {

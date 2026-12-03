@@ -64,6 +64,9 @@ class ExportJob(models.Model):
     #: What the request was, to build one like it.
     path = models.CharField(max_length=2000, blank=True)
     query = models.TextField(blank=True)
+    #: The page of the exports as that request reached it, for the notice: a
+    #: worker does not know the script prefix nor the urlconf.
+    page = models.CharField(max_length=2000, blank=True)
     host = models.CharField(max_length=255, blank=True)
     language = models.CharField(max_length=20, blank=True)
     timezone = models.CharField(max_length=64, blank=True)

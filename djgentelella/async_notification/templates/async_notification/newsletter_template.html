@@ -53,9 +53,9 @@ var object_urls = {
 
 var datatable_inits = {
 	columns: [
-		{data: "title", name: "title", title: gettext("Title"), type: "string", visible: true},
-		{data: "slug", name: "slug", title: gettext("Slug"), type: "string", visible: true},
-		{data: "model_base", name: "model_base", title: gettext("Audience"), type: "string", visible: true},
+		{data: "title", name: "title", render: $.fn.dataTable.render.text(), title: gettext("Title"), type: "string", visible: true},
+		{data: "slug", name: "slug", render: $.fn.dataTable.render.text(), title: gettext("Slug"), type: "string", visible: true},
+		{data: "model_base", name: "model_base", render: $.fn.dataTable.render.text(), title: gettext("Audience"), type: "string", visible: true},
 		{data: "created_at", name: "created_at", title: gettext("Created"), type: "date",
 			render: DataTable.render.datetime(), dateformat: document.datetime_format, visible: true},
 		{data: "actions", name: "actions", title: gettext("Actions"), type: "string", visible: true}
