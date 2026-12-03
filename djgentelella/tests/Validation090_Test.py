@@ -4,12 +4,13 @@ failed before its fix."""
 import json
 import shutil
 import tempfile
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from types import SimpleNamespace
 from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.contrib.sites.models import Site
+from django.db import DataError, IntegrityError
 from django.http import QueryDict
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import get_script_prefix, reverse, set_script_prefix
@@ -17,12 +18,14 @@ from rest_framework import serializers
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory, force_authenticate
+from rest_framework.views import APIView
 
 from demoapp.models import Department, NewHire, Product, ProductCategory
 from djgentelella.authorization import authorization, condition_perms
 from djgentelella.datasources.export import _csv_value
-from djgentelella.designs import row_buttons
-from djgentelella.designs.builds import RowButton, RowLink
+from djgentelella.designs import factories, row_buttons
+from djgentelella.designs.builds import RowButton, RowLink, StatBuild
+from djgentelella.designs.data_components import stat_page_context
 from djgentelella.export_jobs import jobs
 from djgentelella.flows.actions import Notify
 from djgentelella.forms.dynamic import When
@@ -32,6 +35,8 @@ from djgentelella.objectmanagement import (
     BaseInlineObjectManagement,
     BaseObjectManagement,
 )
+from djgentelella.out_of_range import is_out_of_range
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.scoped import prefetch_scopes
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import DataDesignTestCase, grant
@@ -349,3 +354,44 @@ def no_scope(request):
 @authorization('tests.v090.yes')
 def yes(request, obj=None):
     return True
+
+
+class OutOfRangeTests(SimpleTestCase):
+    """MySQL answers 1690, which Django makes an IntegrityError."""
+
+    def test_which_errors_are(self):
+        for error in (DataError(), OverflowError(), InvalidOperation(),
+                      IntegrityError(1690, 'DECIMAL value is out of range')):
+            self.assertTrue(is_out_of_range(error), repr(error))
+        for error in (IntegrityError(), IntegrityError(1062, 'Duplicate entry'),
+                      IntegrityError('1690'), ValueError()):
+            self.assertFalse(is_out_of_range(error), repr(error))
+
+    def get(self, error):
+        class View(SafeParsersMixin, APIView):
+            permission_classes = authentication_classes = ()
+
+            def get(self, request):
+                raise error
+
+        return View.as_view()(APIRequestFactory().get('/')).status_code
+
+    def test_the_answer_of_a_view(self):
+        self.assertEqual(self.get(IntegrityError(1690, 'x')), 400)
+        with self.assertRaises(IntegrityError):
+            self.get(IntegrityError(1062, 'x'))
+
+
+class OutOfRangeStatTests(TestCase):
+    def test_a_stat_says_it_and_hides_no_other_error(self):
+        request = SimpleNamespace(
+            user=get_user_model().objects.create_superuser('root'))
+        build = StatBuild('n', 'stat', {}, model=Product,
+                          perms=['demoapp.view_product'])
+        with mock.patch.object(factories, 'stat_value', side_effect=IntegrityError(
+                1690, 'x')):
+            found = stat_page_context(build, request)
+        self.assertIsNone(found['stat']['value'])
+        with mock.patch.object(factories, 'stat_value', side_effect=IntegrityError(
+                1062, 'x')), self.assertRaises(IntegrityError):
+            stat_page_context(build, request)

@@ -1,12 +1,11 @@
 """Reading the body of a request."""
 
-from decimal import InvalidOperation
-
-from django.db import DataError
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import ParseError, ValidationError
 from rest_framework.parsers import JSONParser
 from rest_framework.permissions import SAFE_METHODS
+
+from djgentelella.out_of_range import is_out_of_range
 
 
 class SafeJSONParser(JSONParser):
@@ -29,8 +28,7 @@ class SafeParsersMixin:
                 for parser in super().get_parsers()]
 
     def handle_exception(self, exc):
-        if self.request.method in SAFE_METHODS and isinstance(
-                exc, (DataError, OverflowError, InvalidOperation)):
+        if self.request.method in SAFE_METHODS and is_out_of_range(exc):
             # A computed number the database cannot hold.
             exc = ValidationError({'detail': _('A value is out of range.')})
         return super().handle_exception(exc)

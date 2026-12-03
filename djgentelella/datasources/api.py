@@ -23,11 +23,9 @@ the 502/504 it carries.
 """
 
 import json
-from decimal import InvalidOperation
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import DataError
 from django.http import Http404
 from django.utils.translation import gettext as _
 from rest_framework import status
@@ -36,6 +34,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from djgentelella.jsonutils import encodable
+from djgentelella.out_of_range import is_out_of_range
 from djgentelella.pagination import MAX_NUMBER
 from djgentelella.parsers import SafeParsersMixin
 
@@ -133,7 +132,7 @@ class DataSourceView(SafeParsersMixin, APIView):
         return params
 
     def handle_exception(self, exc):
-        if isinstance(exc, (DataError, OverflowError, InvalidOperation)):
+        if is_out_of_range(exc):
             # A number the database cannot hold or its driver cannot read.
             return Response({'detail': [_('A value is out of range.')]},
                             status=status.HTTP_400_BAD_REQUEST)

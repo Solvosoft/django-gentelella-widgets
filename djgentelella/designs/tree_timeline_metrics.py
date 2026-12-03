@@ -56,7 +56,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db import DataError
+from django.db import DataError, IntegrityError
 from django.db.models import Avg, Count, F, Max, Min, Q, Sum
 from django.template.loader import render_to_string
 from django.utils import formats, timezone
@@ -95,6 +95,7 @@ from djgentelella.designs.regions import (
     rule_colors,
 )
 from djgentelella.jsonutils import loads as json_loads
+from djgentelella.out_of_range import is_out_of_range
 
 __all__ = ['ALL_TIME', 'METRIC_FORMATS', 'METRIC_FUNCTIONS', 'MetricsBuild',
            'MetricsComponent', 'MetricsViewSet', 'PERIOD_LABELS', 'render_cards',
@@ -1075,7 +1076,10 @@ class MetricsComponent(RegionComponent):
                 cards = metric_values(build, source, rctx.request,
                                       query.apply_params(source, rctx.request, {}))
             unavailable = False
-        except (APIException, PermissionDenied, DjangoValidationError, DataError):
+        except (APIException, PermissionDenied, DjangoValidationError, DataError,
+                IntegrityError) as error:
+            if isinstance(error, IntegrityError) and not is_out_of_range(error):
+                raise
             cards, unavailable = [], True
         context.update(cards=cards, unavailable=unavailable,
                        cards_html=render_cards(build, cards))

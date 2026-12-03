@@ -126,6 +126,7 @@ Bugs fixed
   actions that read none: ``detail_template`` and those of a project.
 * ``row_actions``, ``row_buttons`` and the row links ask for the permissions of a page
   together (``prefetch_scopes``), with the providers that have ``prefetch``.
+* A computed number out of range is a 400 in MySQL too, and not a 500.
 * The notice of an export links with the script prefix of the request that asked for it.
 
 Backwards incompatible

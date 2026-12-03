@@ -33,7 +33,7 @@ import copy
 
 from django.apps import apps
 from django.core.exceptions import PermissionDenied
-from django.db import DataError
+from django.db import DataError, IntegrityError
 from django.db.models import F
 from django.template.loader import render_to_string
 from django.urls import NoReverseMatch, reverse
@@ -91,6 +91,7 @@ from djgentelella.designs.introspection import (
 from djgentelella.designs.models import Page, normalize_path
 from djgentelella.designs.notifications import NOTIFY_SCHEMA, resolve_notify
 from djgentelella.forms import widgetmap
+from djgentelella.out_of_range import is_out_of_range
 from djgentelella.permission_management import all_permission
 from djgentelella.sites import site_q
 
@@ -1398,7 +1399,9 @@ def stat_page_context(build, request, url=''):
             context['stat'] = factories.stat_value(build, request)
     except (PermissionDenied, APIPermissionDenied):
         return None
-    except (APIException, DataError):
+    except (APIException, DataError, IntegrityError) as error:
+        if isinstance(error, IntegrityError) and not is_out_of_range(error):
+            raise
         context['stat'] = {'value': None, 'previous': None, 'change': None,
                            'error': _('The value could not be computed.')}
     return context
