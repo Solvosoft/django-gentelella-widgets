@@ -73,13 +73,13 @@ from djgentelella.designs.data_components import (
     data_build, endpoint_url, no_permission, plural, resolve_site_field,
 )
 from djgentelella.designs.factories import valid_pk
-from djgentelella.designs.exposure import limit_form_choices
+from djgentelella.designs.exposure import limit_form_choices, site_field_of
 from djgentelella.designs.forms import RENDERS, build_form, is_form_field, no_field
 from djgentelella.designs.models import normalize_path
 from djgentelella.forms.dynamic_server import RULES_SCHEMA
 from djgentelella.forms import widgetmap
 from djgentelella.permission_management import all_permission
-from djgentelella.scoped import global_row_denied
+from djgentelella.scoped import global_row_denied, has_global_perm
 from djgentelella.sites import get_current_site, site_pk, site_q
 from djgentelella.wizard import conf
 from djgentelella.wizard.views import GTWizardView, Step
@@ -264,8 +264,11 @@ class DesignWizardView(GTWizardView):
     def done(self, forms):
         values = self.extra_values(forms)
         if self.build.site_field and self.build.mode == 'create':
-            values[self.build.site_field + '_id'] = site_pk(
-                get_current_site(self.request))
+            site = get_current_site(self.request)
+            if site is None and not all(has_global_perm(self.request.user, perm)
+                                        for perm in self.build.perms['create']):
+                raise PermissionDenied()
+            values[self.build.site_field + '_id'] = site_pk(site)
         self.object = self.save_object(forms, **values)
         return None
 
@@ -283,7 +286,8 @@ def site_allows(build, obj, request):
     for name in fields:
         queryset = queryset.filter(site_q(get_current_site(request), field=name))
     return queryset.exists() and not global_row_denied(
-        request.user, build.perms[build.action], obj, build.site_field)
+        request.user, build.perms[build.action], obj,
+        build.site_field or build.parent_site_field or site_field_of(build.model))
 
 
 class WizardViewSet(SafeParsersMixin, viewsets.ViewSet):

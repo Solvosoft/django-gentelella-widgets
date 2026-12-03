@@ -414,6 +414,12 @@ def has_global_perm(user, perm):
     of every one -- take. A permission of a scope is not one of them."""
     if not scopes_enabled():
         return user.has_perm(perm)
+    if not getattr(settings, 'GT_SCOPE_FALLBACK', True):
+        # The caches of the user hold the roles of the URL: only a provider knows.
+        if not user.is_active or user.is_superuser:
+            return user.is_active
+        return _global_answer(list(enumerate(permission_providers())), user, perm,
+                              None, None, None) is True
     with using_scope(None):
         return user.has_perm(perm)
 
@@ -425,11 +431,14 @@ def global_row_denied(user, perms, obj, site_field):
     if not site_field or obj is None or not scopes_enabled():
         return False
     owner = obj
-    for part in site_field.split('__'):
+    *parts, last = site_field.split('__')
+    for part in parts:
         owner = getattr(owner, part, None)
-        if owner is None:
-            return not all(has_global_perm(user, perm) for perm in perms)
-    return False
+    if owner is not None:
+        # Whether there is one: the Site is not read.
+        owner = getattr(owner, last + '_id') if hasattr(owner, last + '_id') \
+            else getattr(owner, last, None)
+    return owner is None and not all(has_global_perm(user, perm) for perm in perms)
 
 
 def has_object_perms(user, perms, obj):

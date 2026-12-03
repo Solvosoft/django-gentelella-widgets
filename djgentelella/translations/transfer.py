@@ -66,6 +66,12 @@ def _only(texts, languages):
     return {code: text for code, text in texts.items() if code in languages}
 
 
+def lov_is_own(lov):
+    """Whether the translations of ``lov`` are of one Site: those of a list in code, or
+    of no Site, are of every one."""
+    return lov.translation_key != lov.name
+
+
 def _lov_site(request, site):
     """The Site whose LOVs are translated: the request's, else ``site``."""
     if request is not None:
@@ -238,7 +244,8 @@ def _plan(data, request=None, site=ALL_SITES, global_sections=SECTIONS):
         except LookupError:
             errors.append(Error(where, _('there is no LOV %s') % entry['lov']))
             continue
-        if request is not None and not lov.has_permission(request):
+        if request is not None and (not lov.has_permission(request) or (
+                'lovs' not in global_sections and not lov_is_own(lov))):
             errors.append(Error(where, _('you may not translate the LOV %s')
                                 % entry['lov']))
             continue

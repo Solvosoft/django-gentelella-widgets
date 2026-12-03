@@ -13,14 +13,17 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.sites.models import Site
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.template import Context, Template
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
+
+from rest_framework.exceptions import PermissionDenied as DRFDenied
 
 from demoapp.models import Department, Product, ProductCategory
 from djgentelella.datasources.base import Column
 from djgentelella.fields.extras import Quantity, QuantityUnitField
 from djgentelella.forms.forms import GTForm
+from djgentelella.designs import factories
 from djgentelella.designs.exposure import expose
 from djgentelella.designs.grid import GridMixin
 from djgentelella.history.api import HistoryViewSet
@@ -28,12 +31,14 @@ from djgentelella.history.sources import ObjectHistorySource
 from djgentelella.history.utils import add_log
 from djgentelella.feedback.conf import ANSWER_PERMISSION, REVIEW_PERMISSION
 from djgentelella.feedback.views import own_q, reviewer_queryset
+from djgentelella.flows.base import Flow
 from djgentelella.flows.models import FlowInstance, Task
 from djgentelella.flows.views import visible_tasks
 from djgentelella.locking import object_version
 from djgentelella.models import Feedback, MenuItem
+from djgentelella.parents import find_parent
 from djgentelella.permission_management import views as permission_views
-from djgentelella.scoped import global_row_denied, using_scope
+from djgentelella.scoped import global_row_denied, has_global_perm, using_scope
 from djgentelella.tests import Scoped_Test
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import (
@@ -52,6 +57,7 @@ __all__ = ['QuantityTests', 'DependsTests', 'GridErrorsTests', 'DesignExportTest
            'ObjectHistoryTests',
            'GlobalRowsTests', 'GlobalRowsOfDesignsTests']
 
+CHANGE_CATEGORY = 'demoapp.change_productcategory'
 VIEW_LOG, VIEW_PRODUCT = 'admin.view_logentry', 'demoapp.view_product'
 UNITS = [('g', 'grams'), ('kg', 'kilos'), ('boom', 'boom'), ('odd', 'odd')]
 
@@ -429,6 +435,52 @@ class GlobalRowsTests(ScopedBase):
         self.assertEqual(seen()[0], [])
         self.assertNotIn('one', seen()[1])
 
+    @override_settings(GT_SCOPE_FALLBACK=False)
+    def test_the_cache_of_the_user_is_not_everywhere(self):
+        user = User.objects.create_user('eva')
+        user._perm_cache = user._user_perm_cache = {'x.y'}
+        self.assertFalse(has_global_perm(user, 'x.y'))
+        self.assertTrue(has_global_perm(User.objects.create_superuser('boss'), 'x.y'))
+        with override_settings(GT_PERMISSION_PROVIDERS=[
+                'djgentelella.tests.Scoped_Test.everywhere']):
+            Scoped_Test.ROLES['eva', None, 'x.y'] = True
+            self.assertTrue(has_global_perm(user, 'x.y'))
+
+    @override_settings(GT_SCOPE_RESOLVER=None, ALLOWED_HOSTS=['*'])
+    def test_the_translations_of_a_list_of_every_site(self):
+        Scoped_Test.ROLES['eva', 'one', views.LOV_PERM] = True
+        data = {'format': transfer.FORMAT, 'version': transfer.VERSION, 'lovs': [
+            {'lov': 'demo_products', 'value': '1', 'translations': {'es': 'X'}}]}
+        self.assertTrue(transfer.import_translations(
+            data, request=self.request(user=User.objects.create_superuser('boss')),
+            global_sections=[])[1])
+        with mock.patch.object(views.lovs.LOV, 'has_permission', return_value=True):
+            self.assertEqual(self.in_site(
+                views.translate_lov, 'post', {'count': 0}, [views.LOV_PERM],
+                name='demo_products').status_code, 403)
+
+    def test_a_parent_of_another_scope(self):
+        Scoped_Test.PARENTS['A'] = [self.lab]
+        category = ProductCategory.objects.create(name='A')
+        Scoped_Test.ROLES['ana', 'a', CHANGE_CATEGORY] = True
+        with using_scope(self.a):
+            for pk in (category.pk, 999999):
+                with self.assertRaises(Http404):
+                    find_parent(self.user, ProductCategory.objects.all(), pk,
+                                [CHANGE_CATEGORY])
+        Scoped_Test.ROLES['ana', 'lab', CHANGE_CATEGORY] = False
+
+    def test_reassigning_is_asked_about_the_object(self):
+        flow = SimpleNamespace(can_reassign=lambda user: user.has_perm('x.y'))
+        category = ProductCategory.objects.create(name='A')
+        Scoped_Test.PARENTS['A'] = [self.lab]
+        Scoped_Test.ROLES['ana', 'a', 'x.y'] = True
+        Scoped_Test.ROLES['ana', 'lab', 'x.y'] = False
+        with using_scope(self.a):
+            self.assertTrue(flow.can_reassign(self.user))
+            self.assertFalse(Flow.allowed_about(flow, category, None,
+                                                flow.can_reassign, self.user))
+
     @override_settings(GT_SCOPE_RESOLVER=None, ALLOWED_HOSTS=['*'])
     def test_feedback(self):
         site = Site.objects.create(domain='one.example', name='one')
@@ -589,3 +641,38 @@ class GlobalRowsOfDesignsTests(DataDesignTestCase):
         found, actions, saved = self.statuses()
         self.assertEqual(found, [[200, 200, 200], [200, 200, 200]])
         self.assertEqual((actions['Shared'], saved), (True, 200))
+
+    def test_the_classic_crud(self):
+        page = self.publish(design(node('crud_classic', 'crud', {
+            'model': 'demoapp.Department', 'form': 'unit_form', 'site_field': 'site',
+            'list_fields': ['name']}), forms={'unit_form': {
+                'model': 'demoapp.Department', 'fields': ['name']}}), path='crud')
+        for row, status in ((self.mine, 200), (self.shared, 403)):
+            for rest in ('update', 'delete'):
+                response = self.client.get(
+                    self.api(page, 'crud') + '%d/%s/' % (row.pk, rest),
+                    headers={'host': 'a.example'})
+                self.assertEqual(response.status_code, status, (row, rest))
+        self.assertEqual(self.client.get(
+            self.api(page, 'crud') + '%d/' % self.shared.pk,
+            headers={'host': 'a.example'}).status_code, 200)
+
+    def test_the_site_field_of_the_exposure_counts_too(self):
+        expose(Department, site_field='site')
+        self.addCleanup(expose, Department)
+        page = self.publish(design(table(
+            'units', model='demoapp.Department', form='unit_form',
+            list_fields=['name']), forms={'unit_form': {
+                'model': 'demoapp.Department', 'fields': ['name']}}), path='exposed')
+        url = self.api(page, 'units') + '%d/' % self.shared.pk
+        self.assertEqual(self.call('put', url, {'name': 'x'}).status_code, 403)
+
+    def test_a_new_row_of_every_site(self):
+        build = SimpleNamespace(perms={'create': ['demoapp.add_department']})
+        request = RequestFactory().get('/', headers={'host': 'a.example'})
+        request.user, request.site = self.user, self.site
+        self.assertEqual(factories.new_row_site(build, request), self.site)
+        request.site = None
+        with mock.patch('djgentelella.designs.factories.request_site',
+                        return_value=None), self.assertRaises(DRFDenied):
+            factories.new_row_site(build, request)

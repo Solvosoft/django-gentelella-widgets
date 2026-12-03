@@ -126,9 +126,13 @@ def feedback_detail(request, pk):
     reviewer = inbox or answerer
     queryset = Feedback.objects.select_related('user', 'site', 'responded_by')
     if reviewer:
-        queryset = queryset.filter(
-            own_q(request, REVIEW_PERMISSION if inbox else ANSWER_PERMISSION,
-                  'GT_FEEDBACK_REVIEWER', 'GT_FEEDBACK_ANSWERER') | Q(user=user))
+        seen = Q(user=user)
+        if inbox:
+            seen |= own_q(request, REVIEW_PERMISSION, 'GT_FEEDBACK_REVIEWER')
+        if answerer:
+            seen |= own_q(request, ANSWER_PERMISSION, 'GT_FEEDBACK_REVIEWER',
+                          'GT_FEEDBACK_ANSWERER')
+        queryset = queryset.filter(seen)
     else:
         queryset = queryset.filter(user=user)
     feedback = get_object_or_404(queryset, pk=pk)

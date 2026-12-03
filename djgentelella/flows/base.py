@@ -1153,6 +1153,13 @@ class Flow:
         return run.finish()
 
     # -- control ------------------------------------------------------------------
+    def allowed_about(self, obj, instance, rule, user):
+        """``rule(user)`` (``can_control``, ``can_reassign``) asked about ``obj``, in
+        its scope (:mod:`djgentelella.scoped`)."""
+        with object_scope(obj, default=instance.site if instance is not None
+                          else None):
+            return rule(user)
+
     def can_control(self, user):
         return user is not None and user.is_authenticated and user.has_perms(
             self.control_perms)
@@ -1285,7 +1292,7 @@ class Flow:
             'claim': bool(group and not assigned_to
                           and group in scope_group_pks(user, obj, instance.site)),
             'release': bool(assigned_to and assigned_to == user.pk),
-            'reassign': self.can_reassign(user),
+            'reassign': self.allowed_about(obj, instance, self.can_reassign, user),
         }
 
     def _assignment(self, obj, user, action, comment, change):

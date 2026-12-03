@@ -76,7 +76,9 @@ from djgentelella.designs.data_components import (
     data_build, endpoint_url, json_config, kind_of, label, lock_props,
     lock_props_errors, no_permission, plural, resolve_site_field, sample_rows,
 )
-from djgentelella.designs.exposure import limit_form_choices, request_site
+from djgentelella.designs.exposure import (
+    limit_form_choices, request_site, row_site_field,
+)
 from djgentelella.designs.forms import build_form, is_form_field, no_field
 from djgentelella.designs.introspection import TEXT_KINDS
 from djgentelella.forms import widgetmap
@@ -202,7 +204,8 @@ class GridState:
         refused = row_denied(self.build, self.request, obj) if self.per_row else ()
         return {name: self.allowed[name] and name not in refused
                 and not global_row_denied(self.request.user, self.build.perms[name],
-                                          obj, self.build.site_field)
+                                          obj, row_site_field(
+                                              self.build, self.build.model))
                 for name in ('update', 'destroy')}
 
     def row_readonly(self, obj):
@@ -943,7 +946,7 @@ class Batch:
             elif row.op == 'create' and self.build.site_field:
                 # Not a column of the grid: a new row is of the request's Site.
                 row.serializer.validated_data[self.build.site_field] = \
-                    factories.request_site(self.view.request)
+                    factories.new_row_site(self.build, self.view.request)
 
     def read_related(self, serializer_class, writes):
         """``{field: {str(pk): object}}`` of the relations the rows name,

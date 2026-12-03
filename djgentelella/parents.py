@@ -5,7 +5,7 @@ from django.core.exceptions import ImproperlyConfigured, PermissionDenied, \
 from django.http import Http404
 from django.utils.translation import gettext as _
 
-from djgentelella.scoped import has_object_perms
+from djgentelella.scoped import has_object_perms, scopes_enabled
 from djgentelella.sites import get_current_site, site_q
 
 
@@ -28,7 +28,9 @@ def find_parent(user, queryset, pk, perms=(), denied_404=False):
     else:
         allowed = has_object_perms(user, perms, obj)
     if not allowed:
-        if denied_404:
+        # One of another scope, for who has them here: as one that is not there.
+        if denied_404 or (obj is not None and scopes_enabled()
+                          and user.has_perms(perms)):
             raise Http404(_('No such parent'))
         raise PermissionDenied
     if obj is None:

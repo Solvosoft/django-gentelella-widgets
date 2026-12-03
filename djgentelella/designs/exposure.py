@@ -161,6 +161,12 @@ def site_field_of(model):
     return exposure.site_field if exposure is not None else ''
 
 
+def row_site_field(build, model):
+    """The ``site_field`` of the rows of a node: its own, else the one their model was
+    exposed with."""
+    return getattr(build, 'site_field', '') or site_field_of(model)
+
+
 def site_choices(queryset, site):
     """``queryset`` -- the choices of a relation -- limited to the rows of
     ``site`` and the global ones when its model was exposed with a

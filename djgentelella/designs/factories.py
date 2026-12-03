@@ -30,6 +30,7 @@ from collections import OrderedDict
 from datetime import date, datetime
 from decimal import Decimal
 
+from django.core.exceptions import PermissionDenied as DjangoPermissionDenied
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import models
 from django.db.models import Q
@@ -61,7 +62,7 @@ from djgentelella.designs.computed import computed_source
 from djgentelella.designs import notifications, pipeline, row_buttons
 from djgentelella.designs.builds import TABLE_ACTIONS
 from djgentelella.designs.exposure import (
-    limit_form_choices, request_site, site_choices,
+    limit_form_choices, request_site, row_site_field, site_choices,
 )
 from djgentelella.designs.conditions import (
     condition_object, denied, hidden_columns, row_conditions, row_denied,
@@ -85,7 +86,7 @@ from djgentelella.permission_management import (
 from djgentelella.serializers import GTDateField, GTDateTimeField, GTMarkdownHTMLField
 from djgentelella.serializers.lov import LOVSerializerField
 from djgentelella.serializers.selects import GTS2SerializerBase
-from djgentelella.scoped import global_row_denied
+from djgentelella.scoped import global_row_denied, has_global_perm
 from djgentelella.sites import site_q
 
 __all__ = ['CHART_CLASSES', 'DesignDataSource', 'GTFiltersMixin', 'apply_filters',
@@ -217,6 +218,16 @@ def site_rows(queryset, build, request):
     if not site_field:
         return queryset
     return queryset.filter(site_q(request_site(request), field=site_field))
+
+
+def new_row_site(build, request):
+    """The Site of a new row: the request's. A row of every Site takes the permissions
+    everywhere."""
+    site = request_site(request)
+    if site is None and not all(has_global_perm(request.user, perm)
+                                for perm in build.perms['create']):
+        raise PermissionDenied()
+    return site
 
 
 def site_errors(obj, site_field, given):
@@ -677,7 +688,8 @@ class ManagementMixin:
         write = {'partial_update': 'update', 'get_values_for_update': 'update'}.get(
             self.action, self.action)
         if write in ('update', 'destroy') and global_row_denied(
-                self.request.user, build.perms[write], obj, build.site_field):
+                self.request.user, build.perms[write], obj,
+                row_site_field(build, build.model)):
             raise PermissionDenied()
         if row_conditions(build):
             refused = row_denied(build, self.request, obj)
@@ -746,6 +758,15 @@ class ManagementMixin:
 
     def get_parent_object(self):
         parent = super().get_parent_object()
+        build = self.gtdesign_build
+        write = {'partial_update': 'update', 'get_values_for_update': 'update'}.get(
+            self.action, self.action)
+        if write in ('create', 'update', 'destroy') and not row_site_field(
+                build, build.model) and global_row_denied(
+                    self.request.user, build.perms[write], parent,
+                    build.parent_site_field):
+            # Its rows have no Site of their own: they are those of the parent.
+            raise PermissionDenied()
         self.request.gtdesign_parent_pk = parent.pk
         return parent
 
@@ -808,7 +829,8 @@ class ManagementMixin:
         site_field = self.gtdesign_build.site_field
         if site_field:
             # Not a field of the form: the row belongs to the request's Site.
-            serializer.validated_data[site_field] = request_site(self.request)
+            serializer.validated_data[site_field] = new_row_site(
+                self.gtdesign_build, self.request)
             self.check_site_constraints(serializer)
         self.gtdesign_run_pipeline(
             serializer, lambda: super(ManagementMixin, self).perform_create(serializer))
@@ -1345,6 +1367,15 @@ class DesignCRUDMixin(CRUDMixin):
             queryset = queryset.order_by('-pk')
         return queryset
 
+    def get_object(self, *args, **kwargs):
+        obj = super().get_object(*args, **kwargs)
+        build = self.gtdesign_build
+        if self.view_type in ('update', 'delete') and global_row_denied(
+                self.request.user, build.perms[self.view_type], obj,
+                row_site_field(build, build.model)):
+            raise DjangoPermissionDenied()
+        return obj
+
     def get_form(self, *args, **kwargs):
         # The choices of a relation to a model with a site_field: the rows of
         # the request's Site and the global ones.
@@ -1363,7 +1394,8 @@ class DesignCRUDMixin(CRUDMixin):
         (``site_field``)."""
         build = self.gtdesign_build
         if build.site_field and self.view_type == 'create':
-            setattr(form.instance, build.site_field, request_site(self.request))
+            setattr(form.instance, build.site_field,
+                    new_row_site(build, self.request))
         if build.site_field:
             errors = site_errors(form.instance, build.site_field,
                                  set(form.fields) | {build.site_field})

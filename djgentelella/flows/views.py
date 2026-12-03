@@ -24,7 +24,7 @@ from djgentelella.flows.exceptions import TaskNotAllowed, TransitionNotAllowed
 from djgentelella.flows.models import FlowInstance, Task
 from djgentelella.flows.utils import json_safe
 from djgentelella.forms.forms import GTForm
-from djgentelella.scoped import has_global_perm
+from djgentelella.scoped import has_global_perm, using_scope
 from djgentelella.widgets import core as genwidgets
 
 
@@ -169,7 +169,7 @@ def flow_assign(request, flow, action, pk):
     detail = detail_url(flow, obj)
     form = None
     if action == 'reassign':
-        if not flow.can_reassign(request.user):
+        if not flow.assignment_actions(obj, request.user)['reassign']:
             return refuse(request, flow, obj, _('You cannot reassign it.'))
         form = ReassignForm(request.POST if request.method == 'POST' else None,
                             prefix='flow_assign')
@@ -260,9 +260,11 @@ CONTROL_LABELS = {'suspend': _('Suspend'), 'resume': _('Resume'),
                   'terminate': _('Terminate'), 'retry': _('Retry')}
 
 
-def control_actions(flow, instance, user):
+def control_actions(flow, instance, user, obj=None):
     """The control buttons ``user`` gets for ``instance``."""
-    if instance is None or not flow.can_control(user):
+    if instance is None or not flow.allowed_about(
+            obj if obj is not None else instance.content_object, instance,
+            flow.can_control, user):
         return []
     status = instance.status
     found = []
@@ -285,7 +287,8 @@ def flow_control(request, flow, action, pk):
     obj = object_or_404(flow, request, pk)
     if action not in CONTROL_LABELS:
         raise Http404()
-    if not flow.can_control(request.user):
+    if not flow.allowed_about(obj, flow.get_instance(obj, create=False),
+                              flow.can_control, request.user):
         return refuse(request, flow, obj, _('You cannot control this flow.'))
     try:
         getattr(flow, action)(obj, request.user,
@@ -372,8 +375,11 @@ def visible_tasks(user, request=None):
             return Task.objects.all()
         return own
     site = current_site(request) if request is not None else None
-    if site is None or not user.has_perm('gtflows.view_task'):
+    if site is None:
         return own
+    with using_scope(site):  # as Task.has_view_perm: not a part of the Site
+        if not user.has_perm('gtflows.view_task'):
+            return own
     return Task.objects.filter(Q(instance__site=site) | Q(pk__in=own.values('pk')))
 
 

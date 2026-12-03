@@ -124,7 +124,8 @@ def _site(request):
 def _global_sections(request):
     """The kinds whose global objects the user may change: those of every Site, so
     a permission of one scope is not enough."""
-    return [name for name, perm in (('pages', PAGE_PERM), ('menus', MENU_PERM))
+    return [name for name, perm in (
+                ('pages', PAGE_PERM), ('menus', MENU_PERM), ('lovs', LOV_PERM))
             if has_global_perm(request.user, perm)]
 
 
@@ -273,6 +274,8 @@ def translate_lov(request, name):
     if not lov.has_permission(request):
         raise PermissionDenied
     if request.method == 'POST':
+        if not transfer.lov_is_own(lov) and not has_global_perm(request.user, LOV_PERM):
+            raise PermissionDenied
         update = {}
         for value, texts in _rows_from_post(request, _count(request)):
             update[value] = texts

@@ -24,7 +24,8 @@ from djgentelella.flows import signals
 from djgentelella.flows.exceptions import TaskNotAllowed
 from djgentelella.notification import create_notification
 from djgentelella.scoped import (
-    groups_depend_on_scope, has_global_perm, scope_group_pks, using_scope,
+    groups_depend_on_scope, has_global_perm, has_object_perm, scope_group_pks,
+    using_scope,
 )
 from djgentelella.settings import USER_MODEL_BASE
 from djgentelella.sites import resolve_site
@@ -365,7 +366,9 @@ class Task(models.Model):
         if self.instance_id is None or self.instance.site_id is None:
             return has_global_perm(user, 'gtflows.view_task')
         with using_scope(self.instance.site):
-            return user.has_perm('gtflows.view_task')
+            return user.has_perm('gtflows.view_task') or (
+                self.instance.content_object is not None and has_object_perm(
+                    user, 'gtflows.view_task', self.instance.content_object))
 
     def can(self, user, action):
         """Whether ``user`` may ``claim``, ``release``, ``delegate``,

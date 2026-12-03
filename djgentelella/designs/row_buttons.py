@@ -127,7 +127,7 @@ def resolve_row_buttons(rctx, path, model, items):
 
 # -- which a row shows ---------------------------------------------------------------
 
-def button_allowed(button, request, obj):
+def button_allowed(button, request, obj, site_field=''):
     """Whether ``request`` may use ``button`` on ``obj``: its permissions (by
     default, changing the row; a link needs none) and its condition."""
     perms = list(button.perms)
@@ -137,7 +137,7 @@ def button_allowed(button, request, obj):
     if perms and not has_object_perms(request.user, perms, obj):
         return False
     if button.kind == 'process' and global_row_denied(
-            request.user, perms, obj, site_field_of(type(obj))):
+            request.user, perms, obj, site_field or site_field_of(type(obj))):
         return False
     return button.condition is None or bool(
         evaluate_condition(button.condition, request, obj))
@@ -196,7 +196,7 @@ def row_buttons_of(buttons, request, obj, url, base=None):
 
 # -- running one ---------------------------------------------------------------------
 
-def run_button(button, request, read, *, node=None):
+def run_button(button, request, read, *, node=None, site_field=''):
     """Run the ``process`` button on the row ``read()`` answers -- the object
     the request may reach, 404 otherwise -- and return the
     :class:`~djgentelella.designs.pipeline.PipelineResult`; 403 without its
@@ -213,7 +213,7 @@ def run_button(button, request, read, *, node=None):
             raise Http404()
         # Read again: what another request changed while this one waited.
         row = read()
-        if not button_allowed(button, request, row):
+        if not button_allowed(button, request, row, site_field):
             raise PermissionDenied()
         ctx = pipeline.PipelineContext(request, event=ROW_ACTION, node=node,
                                        instance=row, model=model)
@@ -249,6 +249,10 @@ class RowButtonsMixin:
         """The row ``pk`` the request may reach, or 404."""
         return self.get_object()
 
+    def row_button_site_field(self):
+        build = getattr(self, 'gtdesign_build', None) or getattr(self, 'build', None)
+        return getattr(build, 'site_field', '') or ''
+
     def row_button_node(self):
         build = getattr(self, 'gtdesign_build', None) or getattr(self, 'build', None)
         return getattr(build, 'id', None)
@@ -281,7 +285,9 @@ class RowButtonsMixin:
         for pk, row in zip(pks, rows):
             obj = objects.get(str(pk))
             flags = {'button_' + button.key: obj is not None
-                     and button_allowed(button, request, obj) for button in buttons}
+                     and button_allowed(button, request, obj,
+                                        self.row_button_site_field())
+                     for button in buttons}
             flags.update({'link%d' % index: obj is not None and bool(
                 evaluate_condition(link.condition, request, obj))
                 for index, link in links})
@@ -304,7 +310,8 @@ class RowButtonsMixin:
             except (ValueError, TypeError, OverflowError, ValidationError):
                 raise Http404() from None
 
-        result = run_button(button, request, read, node=self.row_button_node())
+        result = run_button(button, request, read, node=self.row_button_node(),
+                            site_field=self.row_button_site_field())
         if not result.ok:
             return Response(pipeline.serializer_errors(result), status=400)
         url = result.url if result.url and url_has_allowed_host_and_scheme(
