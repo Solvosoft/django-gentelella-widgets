@@ -120,7 +120,7 @@ class HostileRequestTests(ScenarioCase):
             for rest in RESTS:
                 try:
                     url = endpoint(page, node_id, rest)
-                except Exception:  # noqa: BLE001, S112 -- not a URL
+                except Exception:  # noqa: BLE001 -- not a URL
                     continue
                 for query in QUERIES:
                     self.check(failures, 'get', url, {

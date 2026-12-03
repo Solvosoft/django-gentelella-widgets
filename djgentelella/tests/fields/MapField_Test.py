@@ -76,7 +76,7 @@ class GTPointFieldTest(TestCase):
             zoom=8, center=(9.9327, -84.0875), search=True,
             based_fields=['#id_country'],
         )
-        name, path, args, kwargs = original.deconstruct()
+        _name, _path, args, kwargs = original.deconstruct()
         rebuilt = GTPointField(*args, **kwargs)
 
         self.assertEqual(rebuilt.zoom, 8)

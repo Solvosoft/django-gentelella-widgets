@@ -115,7 +115,7 @@ def validate_logo(upload):
         with Image.open(upload) as image:
             image_format = image.format
             image.verify()
-    except Exception as exc:  # noqa: BLE001 -- Pillow raises many kinds for a broken file
+    except Exception as exc:
         raise ValidationError(_('The logo is not an image.'),
                               code='logo_invalid') from exc
     finally:

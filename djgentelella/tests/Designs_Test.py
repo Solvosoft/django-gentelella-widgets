@@ -308,7 +308,7 @@ class EngineTests(DesignState, TestCase):
         self.assertEqual(engine.resolve(document)[1], [])
 
     def test_props_are_checked(self):
-        resolved, errors = engine.resolve(design(
+        _resolved, errors = engine.resolve(design(
             node('row', 'r', children=[node('col', 'x', {'width': 13})])))
         self.assertEqual(errors[0].path, '$.root.children[0].children[0]'
                                          '.children[0].children[0].props.width')
@@ -395,7 +395,7 @@ class EngineTests(DesignState, TestCase):
 class FormsTests(DesignState, TestCase):
     def setUp(self):
         super().setUp()
-        get_resolver().url_patterns  # imports the gtselects modules (lookups)
+        get_resolver().url_patterns  # noqa: B018 -- imports the gtselects modules (lookups)
         registry.register(FormComponent)
         expose(Person)
         expose(Country)
@@ -474,7 +474,7 @@ class FormsTests(DesignState, TestCase):
     def test_autocomplete_needs_a_lookup(self):
         expose(ObjectManagerDemoModel)
         expose('demoapp.Community')
-        resolved, errors = self.resolve_form({
+        _resolved, errors = self.resolve_form({
             'model': 'demoapp.ObjectManagerDemoModel', 'fields': ['field_select'],
             'widgets': {'field_select': 'AutocompleteSelect'}})
         self.assertEqual(errors, [])  # communitybasename exists
@@ -512,7 +512,7 @@ class FormsTests(DesignState, TestCase):
         self.assertIn("no form 'nope'", errors[0].message)
 
     def test_render(self):
-        resolved, errors = self.resolve_form({'model': 'demoapp.Person',
+        resolved, _errors = self.resolve_form({'model': 'demoapp.Person',
                                               'fields': ['name']})
         request = RequestFactory().get('/')
         request.user = User.objects.create_user('viewer')

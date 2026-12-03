@@ -121,7 +121,7 @@ class VideoTests(FilesTestCase):
 
     def test_the_view_serves_the_video_with_permissions(self):
         self.client.force_login(perm_user('author', *AUTHOR_PERMS))
-        attached, data = self.upload_video()
+        _attached, data = self.upload_video()
         response = self.client.get(data['link'])
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'video/mp4')
@@ -147,7 +147,7 @@ class VideoTests(FilesTestCase):
 
     def test_a_name_that_is_not_a_video_is_served_as_bytes(self):
         self.client.force_login(perm_user('author', *AUTHOR_PERMS))
-        attached, data = self.upload_video(name='page.html')
+        _attached, data = self.upload_video(name='page.html')
         response = self.client.get(data['link'])
         self.assertEqual(response['Content-Type'], 'application/octet-stream')
 

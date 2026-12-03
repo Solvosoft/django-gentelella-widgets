@@ -160,7 +160,7 @@ def create_expenses(ana, beto, carla):
     for flow_name in ('demoapp.ExpenseFlow', 'demoapp.expenses_json'):
         flow = get_flow(flow_name)
 
-        def expense(title, amount):
+        def expense(title, amount, flow=flow, flow_name=flow_name):
             obj = ExpenseReport.objects.create(title=title, amount=amount,
                                                requester=ana, manager=beto,
                                                flow_name=flow_name)

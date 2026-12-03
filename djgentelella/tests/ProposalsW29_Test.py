@@ -289,7 +289,7 @@ class W29DesignWidgetOptionsTests(ReadOnlyBase):
     def test_the_page_renders_the_configured_widget(self):
         self.user = User.objects.create_superuser('root', password='pw')
         self.client.force_login(self.user)
-        page, errors = publishing.publish(showcase_design({
+        _page, errors = publishing.publish(showcase_design({
             'fields': ['name', 'rating'], 'widgets': {'rating': 'StarRatingInput'},
             'widget_options': {'rating': {'stars': 7}}}), path='w29')
         self.assertEqual(errors, [])

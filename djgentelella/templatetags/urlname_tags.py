@@ -49,7 +49,7 @@ def get_or_create_permission_context(val, app, perms_code, names, category):
 @register.simple_tag(takes_context=True)
 def define_urlname_action(context, val):
     if not hasattr(context['request'], 'urlnamecontext'):
-        setattr(context['request'], 'urlnamecontext', [])
+        context['request'].urlnamecontext = []
     context['request'].urlnamecontext.append(val)
     return ''
 

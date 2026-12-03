@@ -192,7 +192,7 @@ class ValidateWithoutReadingTests(Fixture, TestCase):
             list(query.apply_params(self.source, self.request, params))
 
     def test_build_false_does_not_even_build_it(self):
-        clean, errors = query.validate_params(
+        _clean, errors = query.validate_params(
             self.source, self.request, {'ordering': ['name']}, build=False)
         self.assertEqual(errors, [])
         self.assertEqual(self.source.seen, [])

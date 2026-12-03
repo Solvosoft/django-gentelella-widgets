@@ -341,16 +341,16 @@ class SignConsumerTests(FirmadorAccessBase):
         self.assertEqual(answer['socket_id'], 's')
 
     def test_validating_needs_view(self):
-        signer, answer = self.receive(self.viewer, self.reference,
-                                      action='validate_document')
+        signer, _answer = self.receive(self.viewer, self.reference,
+                                       action='validate_document')
         self.assertEqual(signer.call_args.kwargs['instance']['value'], PDF)
-        signer, answer = self.receive(self.intruder, self.reference,
-                                      action='validate_document')
+        signer, _answer = self.receive(self.intruder, self.reference,
+                                       action='validate_document')
         signer.assert_not_called()
 
     @override_settings(FIRMADOR_ACCESS_CHECK=HOOK)
     def test_the_project_rule(self):
-        signer, answer = self.receive(self.alice, self.reference)
+        signer, _answer = self.receive(self.alice, self.reference)
         signer.assert_called_once()
         self.assertIn(('alice', self.doc, 'file', access.SIGN), CALLS)
 

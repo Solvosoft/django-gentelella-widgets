@@ -178,7 +178,7 @@ def plain(value):
         return value.pk
     if isinstance(value, dict):
         return {str(key): plain(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple, set)) or isinstance(value, models.QuerySet):
+    if isinstance(value, (list, tuple, set, models.QuerySet)):
         return [plain(item) for item in value]
     if isinstance(value, Decimal):
         return str(value)

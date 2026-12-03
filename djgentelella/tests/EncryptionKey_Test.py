@@ -71,7 +71,7 @@ class KeysTests(SimpleTestCase):
     def test_the_same_format(self):
         with override_settings(GT_ENCRYPTION_KEY=NEW_KEY):
             value = salt_encrypt('x')
-            plaintext, key = decrypt_with_key(value)
+            plaintext, _key = decrypt_with_key(value)
         self.assertEqual(plaintext, b'x')
         self.assertEqual(len(secure.b64decode(value)), 16 + 16 + 1)
 

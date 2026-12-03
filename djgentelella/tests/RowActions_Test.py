@@ -155,7 +155,7 @@ class RowActionsTests(TestCase):
     def test_no_query_per_row(self):
         self.boom.delete()
         counts = []
-        for index in range(2):
+        for _index in range(2):
             Site.objects.clear_cache()
             user = User.objects.get(pk=self.user.pk)  # its permissions, unread
             with CaptureQueriesContext(connection) as queries:

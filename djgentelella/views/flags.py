@@ -35,7 +35,7 @@ def _square_viewbox(viewbox):
     clip path's coordinates and the visible area in the same system, which is
     what lets the circle below be the inscribed one whatever the source ratio.
     """
-    min_x, min_y, width, height = (float(n) for n in viewbox.split())
+    _min_x, _min_y, width, height = (float(n) for n in viewbox.split())
     side = min(width, height)
     return (min_x + (width - side) / 2, min_y + (height - side) / 2, side)
 
@@ -106,7 +106,7 @@ class FlagIconView(View):
                  'xmlns:xlink="http://www.w3.org/1999/xlink"',
                  'viewBox="%s"' % viewbox]
         if size:
-            min_x, min_y, width, height = (float(n) for n in viewbox.split())
+            _min_x, _min_y, width, height = (float(n) for n in viewbox.split())
             attrs.append('width="%d"' % size)
             attrs.append('height="%d"' % max(1, round(size * height / width)))
 

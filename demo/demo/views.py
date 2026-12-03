@@ -56,7 +56,7 @@ def serve_static(request, path, show_indexes=False):
             response.headers['Content-Encoding'] = encoding
 
         return response
-    except Exception as exc:  # noqa: BLE001 -- the demo answers 404 to any failure
+    except Exception as exc:
         raise Http404() from exc
 
 

@@ -104,7 +104,7 @@ def field_states(rules, values, kept, names, every=None):
         found = {}
 
         def value_of(name):
-            state = states.get(name) or {}
+            state = states.get(name) or {}  # noqa: B023 -- called in this pass
             if state.get('hidden') or state.get('disabled'):
                 return None if state.get('clear') else plain(kept.get(name))
             return plain(values.get(name))

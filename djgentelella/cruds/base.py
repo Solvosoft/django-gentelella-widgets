@@ -187,10 +187,10 @@ class CRUDMixin(object):
     def get_urls_and_fields(self, context):
         include = None
         if hasattr(self, 'display_fields') and self.view_type == 'detail':
-            include = getattr(self, 'display_fields')
+            include = self.display_fields
 
         if hasattr(self, 'list_fields') and self.view_type == 'list':
-            include = getattr(self, 'list_fields')
+            include = self.list_fields
 
         context['fields'] = utils.get_fields(self.model, include=include)
         for name in self.get_hidden_columns():
@@ -792,7 +792,7 @@ class CRUDView(object):
     def check_create_perm(self, applabel, name):
         notfollow = False
         try:
-            model, created = ContentType.objects.get_or_create(
+            model, _created = ContentType.objects.get_or_create(
                 app_label=applabel, model=name)
         except Exception:  # noqa: BLE001 -- without its tables there is no permission
             notfollow = True

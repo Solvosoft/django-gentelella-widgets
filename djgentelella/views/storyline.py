@@ -1,10 +1,15 @@
 import csv
+import logging
 
 from django.http import HttpResponse, JsonResponse
 from django.urls import NoReverseMatch, reverse
+from django.utils.translation import gettext as _
+from rest_framework.exceptions import ValidationError
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from djgentelella.serializers.storyline import OptionsSerializer
+
+logger = logging.getLogger(__name__)
 
 
 class StorylineBuilder(ReadOnlyModelViewSet):
@@ -38,8 +43,13 @@ class StorylineBuilder(ReadOnlyModelViewSet):
         except TypeError as e:
             resp = {'error': e.args[0]}
             return JsonResponse(resp, status=400)
-        except Exception as e:  # noqa: BLE001 -- the widget shows what went wrong
+        except ValidationError as e:
             return JsonResponse({'error': str(e)}, status=400)
+        except Exception:
+            # The text of any other failure may tell of the server: only logged.
+            logger.exception('The options of a storyline failed')
+            return JsonResponse({'error': _('An unexpected error occurred.')},
+                                status=400)
 
     def get_csv(self):
         raise NotImplementedError('You must create get_csv method in your class')

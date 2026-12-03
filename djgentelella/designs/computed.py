@@ -68,7 +68,7 @@ def resolve_computed(rctx, path, props, build, source):
     columns = rctx.source_columns(source)
     if columns is None:
         return source
-    found, errors = compile_columns(specs, columns, model)
+    _found, errors = compile_columns(specs, columns, model)
     for index, message in errors:
         rctx.error(where if index is None else '%s[%d]' % (where, index), message)
     if errors:

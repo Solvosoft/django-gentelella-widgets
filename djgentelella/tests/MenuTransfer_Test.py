@@ -110,7 +110,7 @@ class MenuTransferTests(TestCase):
         data = export_tree(self.site)
         data[1]['title'] = 'Sales and more'
         data[1]['children'].append(node('Invoices', '/invoices', key='invoices'))
-        roots, errors = import_tree(data, self.site)
+        _roots, errors = import_tree(data, self.site)
         self.assertEqual(errors, [])
         sales = MenuItem.objects.get(site=self.site, key='sales')
         self.assertEqual(sales.pk, self.root.pk)
@@ -122,18 +122,18 @@ class MenuTransferTests(TestCase):
         self.assertEqual(MenuItem.objects.filter(site=self.site).count(), 4)
 
     def test_without_replace_the_other_items_stay(self):
-        roots, errors = import_tree([node('Reports', '/reports', key='reports')],
-                                    self.site, replace=False)
+        _roots, errors = import_tree([node('Reports', '/reports', key='reports')],
+                                     self.site, replace=False)
         self.assertEqual(errors, [])
         self.assertEqual(MenuItem.objects.filter(site=self.site).count(), 4)
-        roots, errors = import_tree([node('Reports!', '/reports', key='reports')],
-                                    self.site, replace=False)
+        _roots, errors = import_tree([node('Reports!', '/reports', key='reports')],
+                                     self.site, replace=False)
         self.assertEqual(MenuItem.objects.get(site=self.site, key='reports').title,
                          'Reports!')
         self.assertEqual(MenuItem.objects.filter(site=self.site).count(), 4)
 
     def test_replace_leaves_the_global_items(self):
-        roots, errors = import_tree([], self.site)
+        _roots, errors = import_tree([], self.site)
         self.assertEqual(errors, [])
         self.assertFalse(MenuItem.objects.filter(site=self.site).exists())
         self.assertTrue(MenuItem.objects.filter(pk=self.global_root.pk).exists())
@@ -176,7 +176,7 @@ class MenuTransferTests(TestCase):
         # The global menu hangs from nothing.
         self.assertErrors([node('A', global_parent={'key': 'apps'})],
                           '$[0].global_parent', site=None)
-        roots, errors = import_tree([node('A', global_parent={
+        roots, _errors = import_tree([node('A', global_parent={
             'key': None, 'title': 'Apps', 'url_name': '#', 'category': 'main'})],
             self.other)
         self.assertEqual(roots[0].parent, self.global_root)
@@ -192,7 +192,7 @@ class MenuTransferTests(TestCase):
         self.assertIn('deeper than 10', errors[0].message)
 
     def test_defaults_of_missing_fields(self):
-        roots, errors = import_tree([node('Plain', '/plain')], self.other)
+        roots, _errors = import_tree([node('Plain', '/plain')], self.other)
         item = roots[0]
         self.assertEqual((item.category, item.is_reversed, item.is_widget,
                           item.position, item.key, item.condition, item.site),

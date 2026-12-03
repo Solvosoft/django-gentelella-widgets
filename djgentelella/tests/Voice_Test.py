@@ -254,7 +254,7 @@ class RemoteBackendTestCase(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {'text': 'hola mundo'})
         self.assertEqual(post.call_args.args[0], self.URL)
-        name, handle, content_type = post.call_args.kwargs['files']['file']
+        name, _handle, content_type = post.call_args.kwargs['files']['file']
         self.assertEqual(name, 'dictation.wav')
         self.assertEqual(content_type, 'audio/wav')
 

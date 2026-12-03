@@ -71,16 +71,16 @@ clean-pyc:
 # a function. Both trees in one call, so a failure in the first no longer hides
 # the second.
 lint:
-	pycodestyle djgentelella demo
-	ruff check djgentelella demo
+	pycodestyle djgentelella demo scripts
+	ruff check djgentelella demo scripts
 	python scripts/check_noqa.py djgentelella demo
 
 # Apply the mechanical part of `make lint`: blank lines, trailing whitespace,
-# end-of-file, then re-wrap what is still too long. Only long strings, comments
-# and type comparisons are left for a human afterwards.
+# end-of-file, imports and quotes. Long lines, comments
+# and type comparisons are left for a human: nothing is reformatted.
 lint-fix:
-	ruff check --select E,W --line-length 88 --preview --fix djgentelella demo
-	ruff format --line-length 88 $$(pycodestyle djgentelella demo | cut -d: -f1 | sort -u)
+	ruff check --fix djgentelella demo scripts
+	ruff check --select E,W --line-length 88 --preview --fix djgentelella demo scripts
 	$(MAKE) lint
 
 # The whole suite, as the CI runs it: discovery starts in demo/ and would only

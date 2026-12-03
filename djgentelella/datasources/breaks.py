@@ -54,7 +54,7 @@ def row_key(levels, row):
     """The key of ``row`` -- one of ``serialize_rows`` or of ``values()`` --
     in the groups ``levels`` (:func:`group_expr`)."""
     key = []
-    for _alias, name, _expr, column, period in levels:
+    for _alias, name, _expr, _column, period in levels:
         value = _raw(row[name])
         if period is not None and value is not None:
             if isinstance(value, datetime.datetime):
@@ -150,7 +150,7 @@ def break_groups(source, request, params, rows, *, queryset=None):
         by_level.append({comparable(key, vendor): found for key, found in _groups(
             queryset, levels[:depth + 1], specs[depth], wanted).items()})
     labels = []
-    for depth, (_alias, name, _expr, column, period) in enumerate(levels):
+    for depth, (_alias, _name, _expr, column, period) in enumerate(levels):
         values = {row_key(levels, row)[depth] for row in rows}
         labels.append({} if period else value_labels(
             source, request, column, list(values), queryset.model))

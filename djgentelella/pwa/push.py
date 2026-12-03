@@ -216,7 +216,7 @@ def clean_subscription(data):
         raise ValidationError(_('The endpoint must be an https URL.'))
     try:
         parts = urlsplit(endpoint)
-        parts.port
+        parts.port  # noqa: B018 -- raises for an invalid port
     except ValueError:
         raise ValidationError(_('The endpoint must be an https URL.')) from None
     if parts.scheme != 'https' or not parts.hostname or '@' in parts.netloc \

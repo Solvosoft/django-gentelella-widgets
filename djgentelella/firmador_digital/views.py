@@ -10,7 +10,7 @@ from djgentelella.firmador_digital.models import UserSignatureConfig
 @login_required
 def update_signature_settings(request):
 
-    config, is_created = UserSignatureConfig.objects.get_or_create(user=request.user)
+    config, _is_created = UserSignatureConfig.objects.get_or_create(user=request.user)
 
     if request.method == 'POST':
         form = SignatureConfigForm(

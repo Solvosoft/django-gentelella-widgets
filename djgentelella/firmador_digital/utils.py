@@ -9,13 +9,19 @@ from django.core.cache import cache
 from django.core.files.base import ContentFile
 from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
-from requests import HTTPError, RequestException, Timeout
+from requests import ConnectionError, HTTPError, RequestException, Timeout
 from requests.exceptions import JSONDecodeError
 
 from djgentelella.firmador_digital.models import UserSignatureConfig
 from djgentelella.models import ChunkedUpload
 
 logger = logging.getLogger(__name__)
+
+
+def firmador_timeout():
+    """The ``(connect, read)`` seconds given to the signing service
+    (``FIRMADOR_TIMEOUT``): without one a signer that hangs holds its worker."""
+    return getattr(settings, 'FIRMADOR_TIMEOUT', (10, 120))
 
 
 def firmador_headers():
@@ -109,7 +115,8 @@ class RemoteSignerClient:
 
         try:
             response = requests.post(
-                settings.FIRMADOR_SIGN_URL, json=files, headers=firmador_headers()
+                settings.FIRMADOR_SIGN_URL, json=files, headers=firmador_headers(),
+                timeout=firmador_timeout(),
             )
             data = response.json()
             remember_signer_instance(data)
@@ -162,10 +169,25 @@ class RemoteSignerClient:
             'b64Document': b64doc,
             'DocumentExtension': '.pdf',
         }
-        response = requests.post(
-            settings.FIRMADOR_VALIDA_URL, json=files, headers=firmador_headers()
-        )
-        return response.json()
+        try:
+            response = requests.post(
+                settings.FIRMADOR_VALIDA_URL, json=files, headers=firmador_headers(),
+                timeout=firmador_timeout(),
+            )
+            return response.json()
+        except JSONDecodeError as exc:
+            logger.error('Invalid JSON validating a document', exc_info=exc)
+            return self.get_error_response(
+                _('The signing service returned an invalid response.'),
+                str(exc), 502, 2)
+        except ConnectionError as exc:
+            logger.error('ConnectionError validating a document', exc_info=exc)
+            return self.get_error_response(
+                _('Unable to connect to the signing service.'), str(exc), 503, 2)
+        except Timeout as exc:
+            logger.error('Timeout validating a document', exc_info=exc)
+            return self.get_error_response(
+                _('The request to the signing service timed out.'), str(exc), 408, 12)
 
     def _finalize_signature(self, data_to_sign, task):
         result = None
@@ -177,6 +199,7 @@ class RemoteSignerClient:
                 signer_complete_url(data_to_sign.get('documentid')),
                 json=data_to_sign,
                 headers=firmador_headers(),
+                timeout=firmador_timeout(),
             )
             response.raise_for_status()
             forget_signer_instance(data_to_sign.get('documentid'))

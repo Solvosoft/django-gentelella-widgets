@@ -52,7 +52,7 @@ def update_widget_list(context, widget_list):
         if hasattr(context['request'], 'widget_list'):
             context['request'].widget_list += widget_list
         else:
-            setattr(context['request'], 'widget_list', widget_list)
+            context['request'].widget_list = widget_list
 
 
 def validate_menu_item(item, context):

@@ -6,7 +6,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.templatetags.static import static
-from django.utils.safestring import mark_safe
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
 from djgentelella.firmador_digital.models import (
@@ -128,13 +128,13 @@ class SignatureConfigForm(GTForm, forms.ModelForm):
             if image_b64 and image_b64.startswith('data:image'):
                 src = image_b64
 
-        return mark_safe(f"""
+        return format_html("""
             <label for="image-preview"><strong>{label}:</strong></label><br>
             <div class="d-flex justify-content-center">
                 <img id="image-preview" alt="{label}" src="{src}"
                      style="max-height:100px; max-width:300px; display:block;">
             </div>
-        """)
+        """, label=label, src=src)
 
     def save(self, commit=True):
         data = get_signature_default()

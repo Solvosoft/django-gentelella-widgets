@@ -7,7 +7,7 @@ urlpatterns = [path('admin/', admin.site.urls)]
 
 if apps.is_installed('djgentelella'):
     # designs/flows/datasources hook themselves into djgentelella.urls.
-    from djgentelella.urls import urlpatterns as gt_urls  # noqa: PLC0415 -- optional
+    from djgentelella.urls import urlpatterns as gt_urls
     urlpatterns = gt_urls + urlpatterns
 if apps.is_installed('djgentelella.blog'):
     urlpatterns.append(path('blog/', include('djgentelella.blog.urls')))

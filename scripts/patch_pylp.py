@@ -29,7 +29,7 @@ import importlib
 import sys
 from pathlib import Path
 
-WAIT = "await asyncio.wait(map(lambda runner: {}, {}))"
+WAIT = 'await asyncio.wait(map(lambda runner: {}, {}))'
 
 
 def wait_patch(name):
@@ -54,16 +54,16 @@ def patch_module(module_name, patches):
             continue
         found = next((old for old in olds if old in src), None)
         if found is None:
-            print(f"patch_pylp: expected line not found in {target} -- "
-                  "pylp version may have changed, patch manually",
+            print(f'patch_pylp: expected line not found in {target} -- '
+                  'pylp version may have changed, patch manually',
                   file=sys.stderr)
             return 1
         src = src.replace(found, new)
     if src == original:
-        print(f"pylp already patched: {target}")
+        print(f'pylp already patched: {target}')
     else:
         target.write_text(src)
-        print(f"patched {target}")
+        print(f'patched {target}')
     return 0
 
 
@@ -83,5 +83,5 @@ def main():
     return result
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     sys.exit(main())

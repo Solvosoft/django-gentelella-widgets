@@ -265,7 +265,7 @@ else:
 # when it is installed (it brings a model, so importing it otherwise fails).
 if apps.is_installed('djgentelella.export_jobs'):
     # Optional app: importing its views needs its models.
-    from djgentelella.export_jobs.urls import (  # noqa: PLC0415 -- optional app
+    from djgentelella.export_jobs.urls import (
         urlpatterns as export_jobs_urls,
     )
     urlpatterns += export_jobs_urls

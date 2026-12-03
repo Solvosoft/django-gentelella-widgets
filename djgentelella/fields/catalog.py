@@ -9,7 +9,7 @@ class GTForeignKey(models.ForeignKey):
         self.key_value = kwargs.pop('key_value') if 'key_value' in kwargs else None
         self.extra_filters = kwargs.pop(
             'extra_filters') if 'extra_filters' in kwargs else {}
-        return super().__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     def formfield(self, *, using=None, **kwargs):
         if isinstance(self.remote_field.model, str):
@@ -43,7 +43,7 @@ class GTManyToManyField(models.ManyToManyField):
         self.extra_filters = kwargs.pop(
             'extra_filters') if 'extra_filters' in kwargs else {}
 
-        return super().__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     def formfield(self, *, using=None, **kwargs):
 

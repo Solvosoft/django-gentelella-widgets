@@ -456,7 +456,7 @@ class TaskFormTests(FlowCase):
         self.assertEqual(instance.variables['review_outcome'], 'approve')
 
     def test_a_task_without_a_form_is_unchanged(self):
-        _country, task = self.start()
+        _country, _task = self.start()
         loose = Task.objects.create(title='Loose', object_id='')
         loose.groups.add(self.reviewers)
         page = self.client.get(reverse('task_detail', args=[loose.pk]))

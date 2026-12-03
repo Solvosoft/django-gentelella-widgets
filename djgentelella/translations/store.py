@@ -92,7 +92,7 @@ def save_page(page, update):
     document = translations.set_translations(document, merged)
     known = {text.key for text in translations.translatable_texts(document)}
     for code, texts in update.items():
-        for key, text in texts.items():
+        for key, _text in texts.items():
             if key not in known:
                 errors.append(Error('$.%s[%r]' % (code, key), _(
                     'the document has no translatable text %s') % key))

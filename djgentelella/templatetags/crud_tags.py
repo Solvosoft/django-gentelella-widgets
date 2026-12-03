@@ -6,7 +6,7 @@ from django.db import models
 from django.db.models.fields.related import RelatedField
 from django.forms import BooleanField
 from django.urls import NoReverseMatch, reverse  # django2.0
-from django.utils.html import escape
+from django.utils.html import escape, format_html
 from django.utils.safestring import mark_safe
 
 from djgentelella.cruds import utils
@@ -62,21 +62,19 @@ def format_value(obj, field_name):
 
     if isinstance(value, models.fields.files.FieldFile):
         if value:
-            return mark_safe('<a href="%s">%s</a>' % (
-                value.url,
-                os.path.basename(value.name),
-            ))
+            return format_html('<a href="{}">{}</a>', value.url,
+                               os.path.basename(value.name))
         else:
             return ''
 
     if isinstance(value, models.Model):
         url = crud_url(value, utils.ACTION_UPDATE)
         if url:
-            return mark_safe('<a href="%s">%s</a>' % (url, escape(value)))
+            return format_html('<a href="{}">{}</a>', url, value)
         else:
             if hasattr(value, 'get_absolute_url'):
-                url = getattr(value, 'get_absolute_url')()
-                return mark_safe('<a href="%s">%s</a>' % (url, escape(value)))
+                url = value.get_absolute_url()
+                return format_html('<a href="{}">{}</a>', url, value)
     if value is None:
         value = ''
     return value
@@ -90,10 +88,10 @@ def format_many_values(obj, field_name, separator=', '):
     for v in objects:
         url = crud_url(v, utils.ACTION_UPDATE)
         if url:
-            res = mark_safe('<a href="%s">%s</a>' % (url, escape(str(v))))
+            res = format_html('<a href="{}">{}</a>', url, str(v))
         elif hasattr(v, 'get_absolute_url'):
-            url = getattr(v, 'get_absolute_url')()
-            res = mark_safe('<a href="%s">%s</a>' % (url, escape(str(v))))
+            url = v.get_absolute_url()
+            res = format_html('<a href="{}">{}</a>', url, str(v))
         else:
             res = escape(str(v))
 

@@ -940,7 +940,7 @@ class DesignConditionTests(DesignState, ConditionCase):
 
     def test_children_and_media_go_with_the_node(self):
         self.publish(node('html', 'top', {'html': '<p>top</p>'}))
-        page, errors = publishing.publish({
+        _page, errors = publishing.publish({
             **design(), 'root': node('page', 'page', children=[
                 node('row', 'main', {'condition': {'user_attr': 'is_staff'}}, [
                     node('col', 'body', {'width': 12}, [

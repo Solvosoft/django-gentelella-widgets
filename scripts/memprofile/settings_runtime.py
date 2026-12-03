@@ -1,7 +1,7 @@
 """The demo settings on a throwaway SQLite file, closer to production."""
 import os
 
-from demo.settings import *  # noqa: F401,F403
+from demo.settings import *  # noqa: F403
 
 DATABASES = {
     'default': {

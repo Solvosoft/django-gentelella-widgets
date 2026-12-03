@@ -11,7 +11,7 @@ def get_field_widget(widget_type):
             'attrs': widget_type.widget.attrs
         }
         if hasattr(widget_type.widget, 'choices'):
-            params['choices'] = getattr(widget_type.widget, 'choices')
+            params['choices'] = widget_type.widget.choices
         widget = getattr(core, name)(**params)
 
     return widget

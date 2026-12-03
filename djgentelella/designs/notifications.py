@@ -291,7 +291,7 @@ def notify(build, event, instance, user, link=None):
             kwargs = job[2] if len(job) > 2 else {}
             try:
                 function(*args, **kwargs)
-            except Exception:  # noqa: BLE001 -- a notice must not break a save
+            except Exception:
                 logger.exception('Design notification %s of %s failed', event,
                                  build.model._meta.label)
 

@@ -109,7 +109,7 @@ class CardsButtonsTests(Steps, DataDesignTestCase):
         register_process('tests_rb.activate', activate, kind='process',
                          schema={'type': 'object', 'properties': {'note': {}}},
                          choices={'note': lambda request, site=None: ['y']})
-        page, errors = publishing.publish(self.cards(row_buttons=[BUTTON]), path='x')
+        _page, errors = publishing.publish(self.cards(row_buttons=[BUTTON]), path='x')
         self.assertIn('row_buttons[0]', errors[0].path)
 
     def test_each_card_says_its_buttons(self):

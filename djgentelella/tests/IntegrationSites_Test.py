@@ -100,7 +100,7 @@ class DesignPageBySiteTests(TwoSites, DesignState, TestCase):
         super().setUp()
         self.client.force_login(User.objects.create_user('ana', password='pw'))
         for markup, site in (('global page', None), ('page of A', self.site_a)):
-            page, errors = publishing.publish(
+            _page, errors = publishing.publish(
                 design(node('html', 'x', {'html': markup})), site=site,
                 path='sites/home')
             self.assertEqual(errors, [])

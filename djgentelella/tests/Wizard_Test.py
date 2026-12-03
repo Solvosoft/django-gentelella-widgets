@@ -948,7 +948,7 @@ class WizCostTests(DesignState, WizBase):
     def test_the_pipeline_branches_to_a_page_of_the_request_site(self):
         site_a = Site.objects.create(domain='a.example', name='A')
         Site.objects.create(domain='b.example', name='B')
-        page, errors = publishing.publish(
+        _page, errors = publishing.publish(
             design(node('html', 'x', {'html': '<p>A</p>'})), site=site_a,
             path='only-in-a')
         self.assertEqual(errors, [])

@@ -197,7 +197,7 @@ class GridResolveTests(DataDesignTestCase):
         _resolved, errors = self.resolve(widgets={'owner': 'Select'})
         self.assertTrue(any("'owner' is not an editable column" in error
                             for error in errors), errors)
-        resolved, errors = self.resolve(widgets={'status': 'RadioHorizontalSelect'})
+        _resolved, errors = self.resolve(widgets={'status': 'RadioHorizontalSelect'})
         self.assertEqual(errors, [])
 
     def test_adding_rows_needs_the_required_fields(self):

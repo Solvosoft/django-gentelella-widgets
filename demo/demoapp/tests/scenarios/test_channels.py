@@ -111,7 +111,7 @@ class HiddenColumnTests(ChannelCase):
                             self.assertIn('search', json.dumps(probe))
 
     def test_the_page_does_not_either(self):
-        for page, name in self.pages():
+        for page, _name in self.pages():
             body = self.client.get(reverse('gt-design-page', args=[page.path]))
             self.assertEqual(body.status_code, 200)
             self.assertNotIn('770.31', body.content.decode())

@@ -87,7 +87,7 @@ class RoleTests(ScenarioCase):
         self.login(self.admin)
         before = fingerprint()
         for page, node_id, build in nodes():
-            pk, data = self.bodies(build)
+            pk, _data = self.bodies(build)
             self.client.delete(endpoint(page, node_id, '%s/' % pk),
                                headers={'host': HOST_A})
         after = fingerprint()

@@ -334,8 +334,8 @@ class PPValidationTests(PPTestCase):
         self.assertIn('unexpected property', ' '.join(self.errors(page)))
 
     def test_a_step_registered_later_makes_a_cached_page_resolve(self):
-        page, errors = publishing.publish(crud(stage('tests_pp.later')), path='l',
-                                          published=False)
+        _page, errors = publishing.publish(crud(stage('tests_pp.later')), path='l',
+                                           published=False)
         self.assertTrue(errors)
         register_process('tests_pp.later', check_stock, kind='validation')
         try:
@@ -642,8 +642,8 @@ class PPCodeMixinSiteTests(PPTestCase):
         super().setUp()
         Site.objects.clear_cache()
         self.here = Site.objects.create(domain='here.example', name='Here')
-        page, errors = publishing.publish(plain_page('only-here/'), site=self.here,
-                                          path='only-here')
+        _page, errors = publishing.publish(plain_page('only-here/'), site=self.here,
+                                           path='only-here')
         self.assertEqual(errors, [])
 
     def view(self, mixin, host, **attrs):

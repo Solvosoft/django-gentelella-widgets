@@ -62,7 +62,8 @@ from djgentelella.sites import get_current_site, resolve_site, site_pk
 logger = logging.getLogger(__name__)
 
 __all__ = [
-    'ConditionPermission', 'ConditionRequest', 'ConditionRequiredMixin',
+    'ConditionPermission', 'ConditionRequest',
+    'ConditionRequiredMixin',  # noqa: F822 -- module __getattr__
     'Error', 'FLAG_PREFIX', 'SAFE_USER_ATTRS', 'authorization',
     'autodiscover', 'check_authorization', 'condition_required',
     'evaluate_condition', 'flag_enabled', 'flag_names', 'get_authorizations',

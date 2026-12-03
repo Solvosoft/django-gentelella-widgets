@@ -8,7 +8,7 @@ environment variables::
 
 ``PGTESTDATABASE`` names the test database (``test_<PGDATABASE>`` by default).
 """
-from .settings import *  # noqa: F401,F403
+from .settings import *  # noqa: F403
 from .settings import INSTALLED_APPS, os
 
 # djgentelella.search.trigram: its migration creates pg_trgm, so the global

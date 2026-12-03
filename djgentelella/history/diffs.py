@@ -53,7 +53,7 @@ def diff_field(model, name, wanted):
         field = model._meta.get_field(name)
     except FieldDoesNotExist:
         return None
-    if isinstance(field, ENCRYPTED_FIELDS) or isinstance(field, models.BinaryField):
+    if isinstance(field, (ENCRYPTED_FIELDS, models.BinaryField)):
         return None
     if isinstance(field, models.JSONField) and name not in wanted:
         return None

@@ -887,7 +887,7 @@ def pivot(source, request, params):
     if not spec:
         raise ValidationError(_('"pivot" is required.'))
     colmap = source.column_map(request)
-    row_alias, row_name, row_expr, row_col, row_period = group_expr(
+    row_alias, _row_name, row_expr, row_col, row_period = group_expr(
         colmap, spec.get('rows'), 0)
     col_alias, col_name, col_expr, col_col, col_period = group_expr(
         colmap, spec.get('columns'), 1)

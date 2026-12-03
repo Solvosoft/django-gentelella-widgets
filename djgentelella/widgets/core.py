@@ -798,12 +798,14 @@ class NullBooleanSelect(RadioSelect):
     def __init__(
         self,
         attrs=None,
-        choices=(
-            ('unknown', _('Unknown')),
-            ('true', _('Yes')),
-            ('false', _('No')),
-        ),
+        choices=None,
     ):
+        if choices is None:
+            choices = (
+                ('unknown', _('Unknown')),
+                ('true', _('Yes')),
+                ('false', _('No')),
+            )
         attrs = update_kwargs(attrs, js_widget_name(self))
         super().__init__(attrs, choices=choices, extraskwargs=False)
 

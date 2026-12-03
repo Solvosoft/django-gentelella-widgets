@@ -54,7 +54,7 @@ class ApiNotificationsTestCase(TestCase):
         elif total_notifications > 1:
             user = self.second_user
 
-        for counter in range(total_notifications):
+        for _counter in range(total_notifications):
             create_notification(
                 'Test notification for users',
                 user,
