@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.filters import SearchFilter, OrderingFilter
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import APIException, ValidationError
 from rest_framework.response import Response
 
 from djgentelella.pagination import GTLimitOffsetPagination
@@ -22,6 +22,10 @@ from djgentelella.models import DeletedWithTrash
 from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
 from djgentelella.scoped import has_global_perm, scopes_enabled
 from djgentelella.utils import contenttypes_from_labels
+
+
+def valid_justification(text):
+    return MIN_JUSTIFICATION <= len(text) <= MAX_JUSTIFICATION and '\0' not in text
 
 
 class BaseViewSetWithLogs(AuthAllPermBaseObjectManagement):
@@ -74,7 +78,7 @@ class BaseViewSetWithLogs(AuthAllPermBaseObjectManagement):
         if getattr(self, '_gt_diffs', None):
             extra[DIFFS_KEY] = self._gt_diffs
         justification = self.get_justification()
-        if justification:
+        if valid_justification(justification):
             extra[JUSTIFICATION_KEY] = justification
         return extra or None
 
@@ -88,11 +92,13 @@ class BaseViewSetWithLogs(AuthAllPermBaseObjectManagement):
         """The reason sent: ``_justification`` of the body or, for a DELETE whose
         body may be lost, the ``X-GT-Justification`` header (percent encoded)."""
         request = getattr(self, 'request', None)
-        data = getattr(request, 'data', None)
-        found = data.get(JUSTIFICATION_FIELD) if hasattr(data, 'get') else None
+        found = unquote(getattr(request, 'META', {}).get('HTTP_X_GT_JUSTIFICATION', ''))
         if not found:
-            found = unquote(getattr(request, 'META', {}).get(
-                'HTTP_X_GT_JUSTIFICATION', ''))
+            try:
+                data = getattr(request, 'data', None)
+            except APIException:
+                data = None  # a body the view does not read
+            found = data.get(JUSTIFICATION_FIELD) if hasattr(data, 'get') else ''
         return found.strip() if isinstance(found, str) else ''
 
     def check_justification(self, instance, action, validated_data=None):
@@ -101,7 +107,7 @@ class BaseViewSetWithLogs(AuthAllPermBaseObjectManagement):
         if not self.justification_required(instance, action, validated_data):
             return
         text = self.get_justification()
-        if not MIN_JUSTIFICATION <= len(text) <= MAX_JUSTIFICATION or '\0' in text:
+        if not valid_justification(text):
             raise ValidationError({JUSTIFICATION_FIELD: [
                 _('Write the reason, with %(min)d to %(max)d characters.') % {
                     'min': MIN_JUSTIFICATION, 'max': MAX_JUSTIFICATION}]})
@@ -165,9 +171,13 @@ class BaseViewSetWithLogs(AuthAllPermBaseObjectManagement):
             before = snapshot(instance, names, wanted)
             super().perform_update(serializer)
             if before:
-                saved = type(instance)._base_manager.get(pk=serializer.instance.pk)
+                saved = type(instance)._base_manager.using(
+                    router.db_for_write(type(instance))).get(pk=serializer.instance.pk)
                 self._gt_diffs = diff(before, snapshot(saved, names, wanted))
-            self._log_update(serializer, sources, old_values)
+            try:
+                self._log_update(serializer, sources, old_values)
+            finally:
+                self._gt_diffs = None  # of this entry, not of the next one
 
     def _log_update(self, serializer, sources, old_values):
         new_instance = serializer.instance

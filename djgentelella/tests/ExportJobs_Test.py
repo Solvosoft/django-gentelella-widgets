@@ -1,6 +1,7 @@
 """Exports of the data sources in the background (djgentelella.export_jobs)."""
 
 import json
+import os
 import shutil
 import tempfile
 import threading
@@ -10,6 +11,7 @@ from unittest import mock, skipUnless
 
 from django.contrib.auth.models import Permission, User
 from django.contrib.sites.models import Site
+from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.db import connection
 from django.test import TestCase, TransactionTestCase, override_settings
@@ -46,6 +48,10 @@ class SeenSource(ModelDataSource):
 
 def prepare(user, request):
     request.prepared = True
+
+
+def broken(user, request):
+    raise RuntimeError('prepare')
 
 
 def strict(user, perm, scope, *, obj=None, request=None):
@@ -292,7 +298,8 @@ class ExportJobTests(ExportJobBase, TestCase):
         path = job.file.path
         ExportJob.objects.update(expires_at=timezone.now())
         self.assertEqual(self.file(job).status_code, 404)
-        call_command('delete_expired_exports', stdout=StringIO())
+        with self.captureOnCommitCallbacks(execute=True):
+            call_command('delete_expired_exports', stdout=StringIO())
         self.assertFalse(ExportJob.objects.exists())
         self.assertFalse(export_storage().exists(path))
 
@@ -301,7 +308,8 @@ class ExportJobTests(ExportJobBase, TestCase):
         jobs.run(job.pk)
         job.refresh_from_db()
         name = job.file.name
-        self.client.post(reverse('gt_export_job_delete', args=[job.pk]))
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse('gt_export_job_delete', args=[job.pk]))
         self.assertFalse(export_storage().exists(name))
 
     def test_the_command_and_the_pages(self):
@@ -329,6 +337,75 @@ class ExportJobTests(ExportJobBase, TestCase):
                                 {'djgentelella.export_jobs.tasks': None}), \
                 self.assertLogs('djgentelella.export_jobs', 'ERROR'):
             jobs.enqueue(1)
+
+    def test_the_file_goes_with_the_row(self):
+        for delete in (lambda job: job.delete(),
+                       lambda job: ExportJob.objects.filter(pk=job.pk).delete(),
+                       lambda job: User.objects.get(pk=job.user_id).delete()):
+            job = self.job()
+            jobs.run(job.pk)
+            job.refresh_from_db()
+            with self.captureOnCommitCallbacks(execute=True):
+                delete(job)
+            self.assertFalse(export_storage().exists(job.file.name))
+
+    def test_deleted_while_it_is_done(self):
+        job = self.job()
+        original = jobs._write
+
+        def write(*args):
+            original(*args)
+            ExportJob.objects.all().delete()
+
+        before = set(export_storage().listdir('')[1]) \
+            if export_storage().exists('') else set()
+        with mock.patch.object(jobs, '_write', write):
+            self.assertFalse(jobs.run(job.pk))
+        self.assertEqual(set(export_storage().listdir('')[1]), before)
+
+    def test_files_of_no_job(self):
+        name = export_storage().save('orphan', ContentFile(b'x'))
+        self.assertEqual(jobs.delete_orphans(), 0)
+        path = export_storage().path(name)
+        os.utime(path, (0, 0))
+        self.assertEqual(jobs.delete_orphans(), 1)
+        self.assertFalse(os.path.exists(path))
+
+    def test_one_nobody_takes(self):
+        job = self.job()
+        self.assertEqual(jobs.give_up_stale(), 0)
+        ExportJob.objects.update(created_at=timezone.now() - timedelta(days=2))
+        self.assertEqual(jobs.give_up_stale(), 1)
+        job.refresh_from_db()
+        self.assertEqual(job.state, ExportJob.FAILED)
+
+    def test_it_cannot_be_finished(self):
+        job = self.job()
+        with mock.patch.object(jobs, '_finish', side_effect=RuntimeError), \
+                self.assertLogs('djgentelella.export_jobs', 'ERROR'):
+            self.assertFalse(jobs.run(job.pk))
+        job.refresh_from_db()
+        self.assertEqual((job.state, bool(job.file)), (ExportJob.FAILED, False))
+
+    def test_the_source_says_whether_it_may_be_had(self):
+        job = self.job()
+        jobs.run(job.pk)
+        with mock.patch.object(SeenSource, 'may_export', return_value=False):
+            self.assertEqual(self.file(job).status_code, 403)
+        with override_settings(GT_EXPORT_JOB_PREPARE=__name__ + '.broken'), \
+                self.assertLogs('djgentelella.export_jobs', 'ERROR'):
+            self.assertEqual(self.file(job).status_code, 403)
+        job.refresh_from_db()
+        os.remove(job.file.path)
+        self.assertEqual(self.file(job).status_code, 404)
+
+    def test_the_error_is_in_the_language_of_the_job(self):
+        job = self.job()
+        ExportJob.objects.filter(pk=job.pk).update(language='en')
+        with translation.override('es'), mock.patch(
+                'djgentelella.export_jobs.jobs.export', side_effect=RuntimeError), \
+                self.assertLogs('djgentelella.export_jobs', 'ERROR'):
+            self.assertEqual(self.failed(job), 'The export failed.')
 
     def test_the_files_are_not_public(self):
         with override_settings(GT_EXPORT_JOB_ROOT=None, MEDIA_ROOT='/srv/x/media'):

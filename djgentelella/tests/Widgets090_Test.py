@@ -175,7 +175,10 @@ class DependsTests(TestCase):
     def test_none_without_a_value_or_with_a_wrong_one(self):
         for data in ({}, {'category': self.food}, {'category': None, 'state': 'active'},
                      {'category': 'x', 'state': 'active'},
-                     {'category': '9' * 30, 'state': 'active'}):
+                     {'category': '9' * 30, 'state': 'active'},
+                     {'category': '9' * 5000, 'state': 'active'},
+                     {'category': '5-', 'state': 'active'},
+                     {'category': '--5', 'state': 'active'}):
             self.assertEqual(self.names(**data), [], data)
 
     def test_the_endpoint(self):
@@ -353,6 +356,11 @@ class ObjectHistoryTests(ScopedBase):
             user = grant(User.objects.create_user('half%d' % index), perm)
             self.assertEqual(self.rows(user), [])
         self.assertEqual(self.rows(AnonymousUser()), [])
+        request = RequestFactory().get('/')
+        request.user = user
+        self.assertFalse(self.source.may_export(request))
+        request.user = self.reader
+        self.assertTrue(self.source.may_export(request))
 
     def test_both_permissions_are_of_the_object(self):
         user = User.objects.create_user('eva')

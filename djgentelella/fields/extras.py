@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils.choices import flatten_choices
 from django.utils.translation import gettext_lazy as _
 
 from djgentelella.widgets.extras import (
@@ -139,8 +140,8 @@ class QuantityUnitField(forms.MultiValueField):
             return None
         if not unit:
             raise ValidationError(self.error_messages['half'], code='half')
-        unit = next(value for value, _label in self.fields[1].choices
-                    if str(value) == unit)
+        unit = next((value for value, _label in flatten_choices(self.fields[1].choices)
+                     if str(value) == unit), unit)
         base = None
         if self.to_base is not None:
             try:

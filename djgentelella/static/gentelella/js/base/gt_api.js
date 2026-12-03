@@ -159,7 +159,7 @@
         });
         if (general.length) { form.insertBefore(list(general), form.firstChild); }
         if (first) {
-            var target = visible(first) ? first : first.closest('.gtformfield').querySelector(
+            var target = visible(first) ? first : (first.closest('.gtformfield') || first.parentNode).querySelector(
                 '.select2-selection, [tabindex], input, button');
             if (target && target.focus) { target.focus(); }
         }

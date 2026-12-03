@@ -284,6 +284,11 @@ class DataSource:
     #: without a model: the id of a record of an external API, a code...
     key_columns = ()
 
+    def may_export(self, request):
+        """Whether ``request`` may have what it exported of this source, asked when a
+        file made before is downloaded."""
+        return self.has_permission(request)
+
     def columns(self, request):
         raise NotImplementedError
 

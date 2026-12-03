@@ -46,7 +46,8 @@ class ExportMixin:
 
     export_formats = ()
     #: ``(field, label)`` pairs or names, ORM paths; empty: the model fields of the
-    #: row, with those a column condition hides left out.
+    #: row, with those a column condition hides left out. The values are those of the
+    #: model, not of the serializer: one that masks a value needs this list.
     export_fields = ()
     export_max_rows = 50000
     export_max_bytes = None
@@ -96,7 +97,8 @@ class ExportMixin:
                 field = queryset.model._meta.get_field(path.split('__')[0])
             except (FieldDoesNotExist, AttributeError):
                 continue
-            if {path, path.split('__')[0]} & hidden or field.auto_created and \
+            if {path, path.split('__')[0]} & hidden or not field.concrete and \
+                    not field.many_to_many or field.auto_created and \
                     not field.concrete:
                 continue
             found.append((path, label))

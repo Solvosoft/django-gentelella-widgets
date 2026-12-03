@@ -1,11 +1,22 @@
 
 from django.contrib.admin.models import LogEntry
+from django.db.models import Field, JSONField
 from django_filters.rest_framework import CharFilter, ChoiceFilter, FilterSet
 from django_filters import DateTimeFromToRangeFilter
 from djgentelella.jsonutils import loads as json_loads
 from djgentelella.fields.drfdatetime import DateTimeRangeTextWidget
 from djgentelella.history.diffs import DIFFS_KEY, JUSTIFICATION_KEY
 from djgentelella.history.utils import action_choices
+
+
+#: What a segment of a path must not be: a lookup reads the JSON as a whole.
+LOOKUPS = frozenset(JSONField().get_lookups()) | frozenset(Field.get_lookups())
+
+
+def plain_path(key):
+    """Whether ``key`` is the path of a value of the JSON, and nothing else."""
+    return bool(key) and '\0' not in key and all(
+        part and part not in LOOKUPS for part in key.split('__'))
 
 
 class HistoryFilterSet(FilterSet):
@@ -40,6 +51,8 @@ class HistoryFilterSet(FilterSet):
         # The values of a row are not found out by counting.
         if any(str(key).split('__')[0] in (DIFFS_KEY, JUSTIFICATION_KEY)
                for key in wanted):
+            return queryset.none()
+        if not all(plain_path(key) for key in wanted):
             return queryset.none()
         lookups = {
             'gt_relations__data__%s' % key: val for key, val in wanted.items()

@@ -218,8 +218,8 @@ class BaseSelect2View(generics.ListAPIView, viewsets.GenericViewSet):
         """The rows whose ``path`` is one of ``values``; none if one is not a value."""
         # An integer out of range is an error of the database; what no column holds,
         # no row has.
-        values = [value for value in values if not (
-            value.strip('-').isdecimal() and abs(int(value)) >= 2 ** 63)]
+        values = [value for value in values if len(value) < 19 or not (
+            value.removeprefix('-').isdecimal())]
         try:
             return queryset.filter(**{path + '__in': values})
         except (ValueError, TypeError, ValidationError):

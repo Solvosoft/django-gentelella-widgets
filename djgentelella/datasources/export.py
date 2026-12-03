@@ -262,9 +262,15 @@ def export_limit():
 
 def row_limit(fmt):
     """The most rows an export as ``fmt`` holds: ``GT_DATASOURCE_PDF_MAX_ROWS``
-    for a PDF, :func:`export_limit` for the rest (None: no limit)."""
+    for a PDF, ``GT_DATASOURCE_ODS_MAX_ROWS`` for an ODS, :func:`export_limit` for the
+    rest (None: no limit)."""
     if fmt == 'pdf':
         return getattr(settings, 'GT_DATASOURCE_PDF_MAX_ROWS', 5000)
+    if fmt == 'ods':
+        # A tree of the whole file in memory.
+        limit, most = export_limit(), getattr(
+            settings, 'GT_DATASOURCE_ODS_MAX_ROWS', 10000)
+        return limit if most is None else most if limit is None else min(limit, most)
     return export_limit()
 
 
@@ -454,7 +460,7 @@ def export_csv(source, request, params):
     def lines():
         # A BOM, so a spreadsheet opens the file as UTF-8.
         yield '﻿'
-        yield writer.writerow([str(c.label) for c in columns])
+        yield writer.writerow([neutralize_formula(str(c.label)) for c in columns])
         try:
             for row in iter_rows(source, request, queryset, columns, first=first):
                 yield writer.writerow([_csv_value(row[c.name]) for c in columns])
@@ -639,7 +645,7 @@ def export_xlsx(source, request, params):
     workbook = Workbook()
     sheet = workbook.active
     sheet.title = (slugify(str(source.get_label())) or 'data')[:31]
-    sheet.append([_xlsx_text(str(c.label)) for c in columns])
+    sheet.append([_xlsx_text(neutralize_formula(str(c.label))) for c in columns])
     for cell in sheet[1]:
         cell.font = Font(bold=True)
     sheet.freeze_panes = 'A2'
@@ -774,7 +780,7 @@ def export_ods(source, request, params):
         table.addElement(row)
 
     line([str(c.label) for c in columns], bold)
-    rows, truncated = limited(queryset, export_limit())
+    rows, truncated = limited(queryset, row_limit('ods'))
     groups = grouped(source, request, params, rows)
     for index, row in enumerate(iter_rows(source, request, rows, columns)):
         if groups is not None:
@@ -787,7 +793,7 @@ def export_ods(source, request, params):
         line([footer.get(c.name, '') for c in columns], bold)
     if truncated:
         line([_('Only the first %(limit)d rows are exported.') % {
-            'limit': export_limit()}])
+            'limit': row_limit('ods')}])
     document.spreadsheet.addElement(table)
     out = BytesIO()
     document.save(out)

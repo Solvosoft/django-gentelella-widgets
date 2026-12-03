@@ -18,12 +18,13 @@ from django.urls import Resolver404, get_script_prefix, resolve, reverse
 from django.utils import timezone, translation
 from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 
 from djgentelella.datasources.base import get_datasource
 from djgentelella.datasources.computed import ComputedDataSource
 from djgentelella.datasources.export import export
 from djgentelella.datasources.query import apply_params, parse_params
-from djgentelella.export_jobs.models import ExportJob
+from djgentelella.export_jobs.models import ExportJob, export_storage
 from djgentelella.notification import create_notification
 from djgentelella.scoped import for_request, scope_of, using_scope
 from djgentelella.sites import get_current_site, site_request
@@ -166,7 +167,7 @@ def in_context(job):
                 source = get_datasource(job.source, request)
             except LookupError:
                 raise _Failed(_('The data source does not exist any more.')) from None
-            if not source.has_permission(request):
+            if not source.may_export(request):
                 raise PermissionDenied
             yield request, source
 
@@ -197,24 +198,31 @@ def run(pk):
     except _Failed as error:
         return _fail(job, str(error))
     except PermissionDenied:
-        return _fail(job, _('You may not export it.'))
+        return _fail(job, gettext_noop('You may not export it.'))
     except ValidationError as error:
         return _fail(job, ' '.join(error.messages))
     except Exception:
         logger.exception('The export %s failed', pk)
-        return _fail(job, _('The export failed.'))
-    finished = timezone.now()
-    days = option('DAYS', 7)
-    kept = ExportJob.objects.filter(pk=pk, state=ExportJob.RUNNING).update(
-        state=ExportJob.DONE, finished_at=finished, file=job.file.name,
-        filename=job.filename, content_type=job.content_type, size=job.size,
-        expires_at=finished + timedelta(days=days))
+        return _fail(job, gettext_noop('The export failed.'))
+    try:
+        kept = _finish(job)
+    except Exception:
+        logger.exception('The export %s could not be finished', pk)
+        return _fail(job, gettext_noop('The export failed.'))
     if not kept:
         # Given up meanwhile (stale, deleted): the file is nobody's.
         job.file.delete(save=False)
         return False
-    _tell(job, _('Your export is ready: %s') % job, 'success')
+    _tell(job, 'success', gettext_noop('Your export is ready: %s'), job)
     return True
+
+
+def _finish(job):
+    finished = timezone.now()
+    return ExportJob.objects.filter(pk=job.pk, state=ExportJob.RUNNING).update(
+        state=ExportJob.DONE, finished_at=finished, file=job.file.name,
+        filename=job.filename, content_type=job.content_type, size=job.size,
+        expires_at=finished + timedelta(days=option('DAYS', 7)))
 
 
 def _write(job, response):
@@ -245,21 +253,23 @@ def _write(job, response):
                       File(target), save=False)
 
 
-def _fail(job, message):
-    if ExportJob.objects.filter(pk=job.pk, state=ExportJob.RUNNING).update(
+def _fail(job, message, state=ExportJob.RUNNING):
+    with for_job_locale(job):
+        message = _(message)
+    if ExportJob.objects.filter(pk=job.pk, state=state).update(
             state=ExportJob.FAILED, error=message[:255],
             finished_at=timezone.now(),
             expires_at=timezone.now() + timedelta(days=option('DAYS', 7))):
-        _tell(job, _('Your export failed: %s') % message, 'danger')
+        _tell(job, 'danger', gettext_noop('Your export failed: %s'), message)
     if job.file:
         job.file.delete(save=False)
     return False
 
 
-def _tell(job, message, kind):
+def _tell(job, kind, message, about):
     try:
         with for_job_locale(job):
-            create_notification(message, job.user, kind,
+            create_notification(_(message) % about, job.user, kind,
                                 link=reverse('gt_export_jobs'))
     except Exception:
         logger.exception('The notice of the export %s failed', job.pk)
@@ -270,7 +280,12 @@ def give_up_stale():
     found = 0
     for job in ExportJob.objects.filter(state=ExportJob.RUNNING).filter(
             Q(heartbeat_at__lt=_stale_before()) | Q(heartbeat_at__isnull=True)):
-        _fail(job, _('It stopped without finishing.'))
+        _fail(job, gettext_noop('It stopped without finishing.'))
+        found += 1
+    # Nobody took them: the message was lost, or nothing runs the command.
+    day = timezone.now() - timedelta(hours=option('PENDING_HOURS', 24))
+    for job in ExportJob.objects.filter(state=ExportJob.PENDING, created_at__lt=day):
+        _fail(job, gettext_noop('Nobody took it.'), state=ExportJob.PENDING)
         found += 1
     return found
 
@@ -288,10 +303,22 @@ def delete_expired():
     """The jobs past their time, with their files; how many."""
     found = 0
     for job in ExportJob.objects.filter(expires_at__lte=timezone.now()):
-        if job.file:
-            job.file.delete(save=False)
-        job.delete()
+        job.delete()  # with its file (signals)
         found += 1
+    return found
+
+
+def delete_orphans():
+    """The files no job names, older than a day; how many."""
+    storage, found = export_storage(), 0
+    if not storage.exists(''):
+        return 0
+    old = timezone.now() - timedelta(days=1)
+    for name in storage.listdir('')[1]:
+        if storage.get_modified_time(name) < old and \
+                not ExportJob.objects.filter(file=name).exists():
+            storage.delete(name)
+            found += 1
     return found
 
 
@@ -301,4 +328,8 @@ def may_download(job):
         with in_context(job):
             return True
     except (_Failed, PermissionDenied, Http404):
+        return False
+    except Exception:
+        # The hook of the project, a source that fails: it is not given.
+        logger.exception('Whether the export %s may be given is not known', job.pk)
         return False

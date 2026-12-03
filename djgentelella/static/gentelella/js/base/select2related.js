@@ -147,6 +147,7 @@ function gt_select_bind_depends(elem){
             let current = gt_select_parent_value(elem, name);
             if (last[name] === current) return;
             last[name] = current;
+            if (scope.data('gtfilling')) return;
             // Not the value itself only: what was chosen before is not an option any more.
             elem.find('option').remove();
             elem.val(null).trigger('change');

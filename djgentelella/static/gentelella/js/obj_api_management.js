@@ -195,6 +195,10 @@ function GTBaseFormModal(modal_id, datatable_element, form_config) {
             // After the select2 ones: filling a parent empties its children.
             var popups = [];
             var instance = this;
+            // What depends on another field is not emptied while the form is filled.
+            var filled = this.form;
+            filled.data('gtfilling', true);
+            setTimeout(function () { filled.data('gtfilling', false); }, 0);
             $.each(keys, function (i, e) {
                 var field = $("#id_" + instance.prefix + e);
                 if (field.data('widget') === 'LOVPopupSelect') {

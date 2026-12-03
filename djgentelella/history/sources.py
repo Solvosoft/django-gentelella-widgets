@@ -36,6 +36,9 @@ class ObjectHistorySource(ModelDataSource):
         # The permissions are of the object: without them there are no rows.
         return getattr(getattr(request, 'user', None), 'is_authenticated', False)
 
+    def may_export(self, request):
+        return self.current_object(request) is not None
+
     def current_object(self, request):
         try:
             obj = self.get_object(request)

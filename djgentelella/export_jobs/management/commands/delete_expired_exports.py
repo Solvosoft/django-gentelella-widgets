@@ -8,3 +8,4 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         self.stdout.write('%d deleted' % jobs.delete_expired())
+        jobs.delete_orphans()

@@ -4,6 +4,7 @@ from functools import wraps
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_GET, require_POST
@@ -49,7 +50,11 @@ def job_file(request, pk):
         raise Http404()
     if not jobs.may_download(job):
         raise PermissionDenied
-    response = FileResponse(job.file.open('rb'), as_attachment=True,
+    try:
+        content = job.file.open('rb')
+    except OSError:
+        raise Http404() from None
+    response = FileResponse(content, as_attachment=True,
                             filename=job.filename,
                             content_type=job.content_type or None)
     response['Cache-Control'] = 'no-store, private'
@@ -60,8 +65,7 @@ def job_file(request, pk):
 @only_enabled
 @require_POST
 def job_delete(request, pk):
-    job = get_object_or_404(own(request), pk=pk)
-    if job.file:
-        job.file.delete(save=False)
-    job.delete()
+    with transaction.atomic():
+        # Locked: one that finishes meanwhile finds no row, and drops its file.
+        get_object_or_404(own(request).select_for_update(), pk=pk).delete()
     return redirect('gt_export_jobs')

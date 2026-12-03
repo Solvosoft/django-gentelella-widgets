@@ -13,3 +13,4 @@ def clean_export_jobs():
     """For the beat: the jobs that stopped, and those past their time."""
     jobs.give_up_stale()
     jobs.delete_expired()
+    jobs.delete_orphans()

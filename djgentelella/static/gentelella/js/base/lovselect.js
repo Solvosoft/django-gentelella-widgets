@@ -82,6 +82,7 @@ function gt_lov_select(instance) {
             var current = parentValue(target.name.substring(prefix ? prefix.length + 1 : 0));
             if (last[target.name] === current) return;
             last[target.name] = current;
+            if (scope.data('gtfilling')) return;
             document.gtdynamic.refresh($el);
         });
     });

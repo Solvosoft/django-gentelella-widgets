@@ -14,10 +14,12 @@ from django.contrib.auth.models import User
 from django.db import models
 from django.test import SimpleTestCase, TestCase, override_settings
 from django_filters import FilterSet
+from openpyxl import load_workbook
 from rest_framework import serializers
 from rest_framework.test import APIRequestFactory, force_authenticate
 
 from demoapp.models import Product, ProductCategory, ProductTag
+from djgentelella.datasources.export import row_limit
 from djgentelella.history.api import BaseViewSetWithLogs, HistoryViewSet
 from djgentelella.history.diffs import (
     diff, is_sensitive, public_extra, redact, snapshot,
@@ -26,6 +28,7 @@ from djgentelella.history.serializers import (
     HistoryDataTableSerializer, HistoryRelationsMixin, HistorySerializer,
 )
 from djgentelella.history.utils import add_log
+from djgentelella.models import HistoryRelation as LogRelation
 from djgentelella.objectexport import ExportMixin
 from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
 from djgentelella.parents import ParentObjectMixin
@@ -206,7 +209,10 @@ class SeenTests(DiffBase):
         self.patch(price='9')
         for wanted in ({'diffs__price__new': '9.00'}, {'diffs': {}},
                        {'justification': 'x'}, {'method': 'PATCH',
-                                                'diffs__price__old': '2.00'}):
+                                                'diffs__price__old': '2.00'},
+                       {'icontains': '9.00'}, {'regex': '9'}, {'has_key': 'diffs'},
+                       {'contains': {'diffs': {}}}, {'isnull': 'x'}, {'': 1},
+                       {'method__icontains': 'PAT'}, {'a\0': 1}):
             data = self.list(limit=10, extra=json.dumps(wanted))
             self.assertEqual(data['recordsFiltered'], 0, wanted)
         data = self.list(limit=10, extra=json.dumps({'method': 'PATCH'}))
@@ -264,6 +270,32 @@ class JustificationTests(DiffBase):
                          204)
         self.assertEqual(self.extra()['justification'], REASON + ' ñ')
 
+    def test_one_that_was_not_asked_for(self):
+        for wrong in ('x' * 1001, 'x' * 20 + '\0', 'short'):
+            response = self.patch(self.Viewset, name=wrong[:3] + 'n',
+                                  _justification=wrong)
+            self.assertEqual(response.status_code, 200)
+            self.assertNotIn('justification', self.extra())
+        self.patch(self.Viewset, name='z', _justification=REASON)
+        self.assertEqual(self.extra()['justification'], REASON)
+
+    def test_a_body_that_is_not_read(self):
+        request = APIRequestFactory().delete('/', '<x/>', content_type='text/xml')
+        force_authenticate(request, self.user)
+        response = LoggedProducts.as_view({'delete': 'destroy'})(
+            request, pk=self.product.pk)
+        self.assertEqual(response.status_code, 204)
+
+    def test_the_diffs_are_of_one_entry(self):
+        class Two(LoggedProducts):
+            def perform_update(self, serializer):
+                super().perform_update(serializer)
+                self._add_log(self.other, 2, [], 'other')
+
+        Two.other = self.food
+        self.patch(Two, price='9')
+        self.assertNotIn('diffs', self.extra())
+
     def test_a_perform_of_the_project(self):
         """It logs without calling super()."""
         class Own(self.Viewset):
@@ -295,6 +327,17 @@ class ExportProducts(ExportMixin, AuthAllPermBaseObjectManagement):
     ordering = ('-name',)
     perms = {'list': ['demoapp.view_product']}
     export_formats = ('csv', 'json', 'ods')
+
+
+class LimitTests(SimpleTestCase):
+    def test_an_ods_holds_fewer(self):
+        with override_settings(GT_DATASOURCE_EXPORT_MAX_ROWS=50000):
+            self.assertEqual(row_limit('ods'), 10000)
+            self.assertEqual(row_limit('xlsx'), 50000)
+            with override_settings(GT_DATASOURCE_ODS_MAX_ROWS=None):
+                self.assertEqual(row_limit('ods'), 50000)
+        with override_settings(GT_DATASOURCE_EXPORT_MAX_ROWS=5):
+            self.assertEqual(row_limit('ods'), 5)
 
 
 class ExportViewsetTests(DiffBase):
@@ -368,6 +411,25 @@ class ExportViewsetTests(DiffBase):
         Child.parent_perms = {'list': ['a.b'], 'export_filtered': ['c.d']}
         self.assertEqual(Child().get_parent_perms(), ['c.d'])
 
+    def test_a_relation_that_is_no_column(self):
+        class Row(serializers.ModelSerializer):
+            content_object = serializers.CharField()
+
+            class Meta:
+                model = LogRelation
+                fields = ['object_id', 'content_object']
+
+        class Generic(ExportProducts):
+            queryset = LogRelation.objects.all()
+            serializer_class = Row
+            filterset_class = None
+            search_fields = []
+            ordering = ('pk',)
+
+        status, data = self.export(Generic)
+        self.assertEqual((status, [c['name'] for c in data['columns']]),
+                         (200, ['object_id']))
+
     def test_the_permissions(self):
         reader = User.objects.create_user('none')
         self.assertEqual(self.export(user=reader)[0], 403)
@@ -401,6 +463,19 @@ class ExportViewsetTests(DiffBase):
 
         with override_settings(GT_DATASOURCE_EXPORT_HANDLER=handler):
             self.assertEqual(self.export()[0], 200)
+
+    def test_formulas_of_the_headers(self):
+        class Named(ExportProducts):
+            export_fields = (('name', '=HYPERLINK("x")'),)
+            export_formats = ('csv', 'xlsx')
+
+        _status, text = self.export(Named, fmt='csv')
+        self.assertIn("'=HYPERLINK", text)
+        request = APIRequestFactory().get('/', {'fmt': 'xlsx'})
+        force_authenticate(request, self.user)
+        response = Named.as_view({'get': 'export_filtered'})(request)
+        sheet = load_workbook(BytesIO(response.content)).active
+        self.assertEqual(sheet['A1'].data_type, 's')
 
     def test_formulas(self):
         _status, text = self.export(fmt='csv')
