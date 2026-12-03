@@ -97,3 +97,53 @@ class Widgets090Test(SeleniumTestCase):
                 "e.dispatchEvent(new Event('change', {bubbles: true}))", cell)
         self.wait_js("return !document.querySelector(arguments[0])"
                      ".classList.contains('gtgrid-failed')", row)
+
+    def rules(self, rules, fields, server=True):
+        """A form with ``rules`` in the page, and the fields that are seen."""
+        self.go('/formwidgets/more/')
+        self.js('const box = document.createElement("form"); box.id = "ruled";'
+                'arguments[1].forEach(n => box.insertAdjacentHTML("beforeend",'
+                ' `<div class="gtformfield"><input name="${n}"></div>`));'
+                'const marker = document.createElement("div");'
+                'marker.setAttribute("data-gt-dynamic", JSON.stringify(arguments[0]));'
+                'marker.setAttribute("data-gt-dynamic-fields",'
+                ' JSON.stringify(arguments[1]));'
+                'if (arguments[2]) marker.setAttribute("data-gt-dynamic-server", "1");'
+                'box.appendChild(marker); document.body.appendChild(box);'
+                'gt_dynamic_initialize(box);', rules, fields, server)
+
+    def write(self, name, value):
+        self.js("jQuery('#ruled [name=' + arguments[0] + ']').val(arguments[1])"
+                ".trigger('change')", name, value)
+
+    def hidden(self):
+        return self.js("return jQuery('#ruled .gtformfield').filter(function () {"
+                       "return this.style.display === 'none'}).find('input').map("
+                       "function () {return this.name}).get()")
+
+    def test_the_rules_do_as_the_server(self):
+        def rule(when, value, action, field):
+            return {'when': [when], 'trigger': 'equals', 'value': value,
+                    'actions': [{'action': action, 'fields': [field]}]}
+
+        both = [rule('a', '1', 'show', 'x'), rule('b', '1', 'hide', 'x')]
+        self.rules(both, ['a', 'b', 'x'])
+        self.assertEqual(self.hidden(), [])
+        self.write('b', '1')
+        self.write('a', '1')  # the last rule wins, whichever changed
+        self.assertEqual(self.hidden(), ['x'])
+        self.write('b', '')
+        self.assertEqual(self.hidden(), [])
+        # A hidden field counts with what it keeps.
+        self.rules([rule('k', 'p', 'hide', 'b'), rule('b', 'x', 'show', 'c')],
+                   ['k', 'b', 'c'])
+        self.assertEqual(self.hidden(), ['c'])
+        self.write('b', 'x')
+        self.assertEqual(self.hidden(), [])
+        self.write('k', 'p')
+        self.assertEqual(self.hidden(), ['b', 'c'])
+        # Without the server, as in 0.8.0: only the rules of what changed.
+        self.rules(both, ['a', 'b', 'x'], server=False)
+        self.write('b', '1')
+        self.write('a', '1')
+        self.assertEqual(self.hidden(), [])
