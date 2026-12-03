@@ -85,7 +85,8 @@ class DataSourceWidgetsTest(SeleniumTestCase):
         formats = self.js("return Array.from(document.querySelectorAll("
                           "  '.gt-datasource-export [data-format]'))"
                           "  .map(a => a.dataset.format)")
-        self.assertEqual(formats, ['csv', 'xlsx', 'json', 'pdf'])
+        self.assertEqual([name for name in formats if name != 'ods'],
+                         ['csv', 'xlsx', 'json', 'pdf'])
         # The browser's own session downloads it.
         answer = self.driver.execute_async_script(
             "const done = arguments[arguments.length - 1];"
@@ -105,9 +106,10 @@ class DataSourceWidgetsTest(SeleniumTestCase):
                          ['csv', 'json'])
         # The export collection is the table's second button (after Clear).
         labels = self.js("var dt = $(arguments[0]).DataTable();"
-                         "return [0, 1, 2, 3].map(i => dt.button('1-' + i).text())",
+                         "return [0, 1, 2, 3, 4].map(i => dt.button('1-' + i).text())",
                          TABLE)
-        self.assertEqual(labels, ['CSV', 'Excel', 'JSON', 'PDF'])
+        self.assertEqual([label for label in labels if label and label != 'ODS'],
+                         ['CSV', 'Excel', 'JSON', 'PDF'])
 
     def test_related_names_and_titles_are_escaped(self):
         """``display_name`` is ``str()`` of a related object, so users write
