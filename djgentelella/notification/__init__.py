@@ -14,11 +14,8 @@ message_type_default = list(dict(Notification.MESSAGE_TYPE).keys())
 
 def get_site_url(request, name, **kwargs):
     """The absolute URL of the view ``name``; ``args`` and ``kwargs`` are its own."""
-    rev_kwargs = kwargs['kwargs'] if 'kwargs' else {}
-    rev_args = kwargs['args'] if 'args' else []
-
-    return request.build_absolute_uri(
-        reverse(name, args=rev_args, kwargs=rev_kwargs))
+    return request.build_absolute_uri(reverse(
+        name, args=kwargs.get('args') or [], kwargs=kwargs.get('kwargs') or {}))
 
 
 def create_notification(

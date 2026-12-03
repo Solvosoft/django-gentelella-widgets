@@ -1,7 +1,10 @@
 """A list of values in an API (:mod:`djgentelella.lov`)."""
 
+from django.core.exceptions import FieldDoesNotExist, ObjectDoesNotExist
+from django.db.models import ForeignKey, Model
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
+from rest_framework.fields import get_attribute
 
 from djgentelella.lov import INVALID_VALUE_ERRORS, MissingLOV, get_lov
 from djgentelella.sites import get_current_site
@@ -58,39 +61,59 @@ class LOVSerializerField(serializers.Field):
         return super().get_attribute(instance)
 
     def _parents_of(self, lov, instance):
-        return {param: _plain(getattr(instance, self.lov_parents.get(param, param),
-                                      None)) for param in lov.depends_on}
+        return {param: _kept(instance, self.lov_parents.get(param, param))
+                for param in lov.depends_on}
 
-    def _labels(self):
-        """``{(parents, value): label}`` of the page, kept in the context."""
+    def _value_of(self, instance):
+        try:
+            return get_attribute(instance, self.source_attrs)
+        except (AttributeError, KeyError, ObjectDoesNotExist):
+            return None
+
+    def _page(self):
+        """The objects whose labels are read with that of this one: those of its
+        page, when it is one of them."""
+        rows = self.context.get('gt_page')
+        if rows is None:
+            rows = getattr(getattr(self.parent, 'parent', None), 'instance', None)
+        if not isinstance(rows, (list, tuple)) or not any(
+                row is self._gt_instance for row in rows):
+            return [self._gt_instance]
+        return rows
+
+    def _label(self, value):
+        """The label of ``value`` in the row that is read. Those of the page are
+        read with it, and kept in the context."""
         cache = self.context.setdefault('_gt_lov_labels', {})
-        key = (self.lov_name, self.field_name)
+        key = (self.lov_name, type(self.parent), self.field_name)
         if key not in cache:
             lov = self.get_lov()
             request = self.context.get('request')
-            groups = {}
-            if request is None or lov.has_permission(request):
-                for instance in self.context.get('gt_page') or [self._gt_instance]:
-                    value = getattr(instance, self.source, None)
-                    if value not in (None, ''):
-                        parents = self._parents_of(lov, instance)
-                        groups.setdefault(tuple(sorted(
-                            (k, str(v)) for k, v in parents.items())),
-                            (parents, set()))[1].add(str(value))
-            labels = {}
-            for parents, (values, wanted) in groups.items():
-                for value, label in lov.labels(wanted, values, request).items():
-                    labels[parents, value] = label
-            cache[key] = (lov, labels)
-        return cache[key]
+            cache[key] = lov, request is None or lov.has_permission(request), {}
+        lov, allowed, labels = cache[key]
+        if not allowed:
+            return str(value)
+        row = _key(self._parents_of(lov, self._gt_instance)), str(value)
+        if row not in labels:
+            self._read_labels(lov, labels)
+        return labels.get(row, str(value))
+
+    def _read_labels(self, lov, labels):
+        groups = {}
+        for instance in self._page():
+            value = self._value_of(instance)
+            if value not in (None, ''):
+                parents = self._parents_of(lov, instance)
+                groups.setdefault(_key(parents), (parents, set()))[1].add(str(value))
+        for parents, (values, wanted) in groups.items():
+            found = lov.labels(wanted, values, self.context.get('request'))
+            for value in wanted:
+                labels[parents, value] = found.get(value, value)
 
     def to_representation(self, value):
         if value in (None, ''):
             return None
-        lov, labels = self._labels()
-        parents = tuple(sorted((k, str(v)) for k, v in self._parents_of(
-            lov, self._gt_instance).items()))
-        return {'id': value, 'text': labels.get((parents, str(value)), str(value))}
+        return {'id': value, 'text': self._label(value)}
 
     # -- writing ---------------------------------------------------------------------
 
@@ -125,7 +148,7 @@ class LOVSerializerField(serializers.Field):
                     instance, name):
                 parents[param] = _plain(sent.get(name))
             else:
-                parents[param] = _plain(getattr(instance, name, None))
+                parents[param] = _kept(instance, name)
         return parents
 
     def _keeps(self, instance, name):
@@ -175,6 +198,22 @@ class LOVSerializerField(serializers.Field):
     def refuse(self, value):
         raise serializers.ValidationError(
             self.error_messages['invalid_choice'] % {'value': value}, 'invalid_choice')
+
+
+def _key(parents):
+    return tuple(sorted((name, str(value)) for name, value in parents.items()))
+
+
+def _kept(instance, name):
+    """The value of ``name`` in ``instance``; the pk of a relation, not read for it."""
+    if isinstance(instance, Model):
+        try:
+            field = instance._meta.get_field(name)
+        except FieldDoesNotExist:
+            field = None
+        if isinstance(field, ForeignKey) and field.target_field.primary_key:
+            return getattr(instance, field.attname)
+    return _plain(getattr(instance, name, None))
 
 
 def _text(value):

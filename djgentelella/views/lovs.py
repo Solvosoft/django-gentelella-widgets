@@ -25,6 +25,7 @@ from djgentelella.forms.forms import GTForm
 from djgentelella.jsonutils import loads as json_loads
 from djgentelella.lov import code_lov
 from djgentelella.models import ListOfValues
+from djgentelella.scoped import has_global_perm
 from djgentelella.sites import get_current_site, site_pk
 from djgentelella.widgets import core as genwidgets
 
@@ -35,10 +36,13 @@ EXTRA_ROWS = 5
 def require(request, action):
     """403 without the permission ``action`` on the lists of this scope."""
     user = request.user
-    if not user.has_perm('djgentelella.%s_listofvalues' % action):
+    perm = 'djgentelella.%s_listofvalues' % action
+    if not user.has_perm(perm):
         raise PermissionDenied
+    # The global ones are of every Site: a permission of a scope does not reach them.
     if action != 'view' and get_current_site(request) is None and not (
-            user.is_superuser or user.has_perm('djgentelella.change_global_lov')):
+            user.is_superuser or has_global_perm(user, perm)
+            and has_global_perm(user, 'djgentelella.change_global_lov')):
         raise PermissionDenied
 
 

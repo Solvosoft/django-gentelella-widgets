@@ -93,6 +93,25 @@ Bugs fixed
   of an address; the image crop forgets the last image when the picker is
   cancelled, the form is reset or the file is not an image; the modals of LOV
   widgets that are gone are removed.
+* **Security**: the label of a row button was put as HTML in the tables and in its
+  confirmation; the values of the CRUD tables, the author of a blog post and the
+  signature form were not escaped either.
+* With permissions of a scope, a role of one Site no longer runs the row buttons of
+  an inline table whose parent is of every Site, nor edits the global lists of values.
+* A field cleared by a dynamic action keeps no old value, and one that takes no NULL
+  gets its default instead of failing.
+* A LOV field checks its value with the parent the row keeps when the form or the
+  serializer does not write it.
+* The labels of ``LOVSerializerField`` in a list without ``gt_page``, nested or with a
+  dotted ``source``; the parent of a row is not read for its pk.
+* The breaks of an export are matched by row, so one that changes while it is made is
+  not an error.
+* The deletion of orphan exports leaves any file that is not of a job.
+* The facet of a date column with rows without a date, and several inputs that were a
+  500: numbers out of range, lone surrogates, paths and terms without a limit.
+* The calls to the signer have a timeout (``FIRMADOR_TIMEOUT``, ``(10, 120)``) and its
+  network errors are answered; ``get_site_url`` without arguments, the time of a
+  ``datetime`` in a TimeLine and an upload of the editor without a file.
 
 0.8.0 (2026-11-26)
 --------------------

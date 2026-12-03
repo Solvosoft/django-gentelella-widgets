@@ -1,6 +1,7 @@
 """Making and running the exports in the background."""
 
 import logging
+import re
 import tempfile
 from contextlib import contextmanager
 from datetime import timedelta
@@ -312,14 +313,19 @@ def delete_expired():
     return found
 
 
+#: The name ``_write`` gives, and the suffix of a storage that had it already.
+JOB_FILE = re.compile(r'^\d+-\d{14}(_\w+)?$')
+
+
 def delete_orphans():
-    """The files no job names, older than a day; how many."""
+    """The files of jobs that no job names, older than a day; how many. Any other
+    file of the directory is left."""
     storage, found = export_storage(), 0
     if not storage.exists(''):
         return 0
     old = timezone.now() - timedelta(days=1)
     for name in storage.listdir('')[1]:
-        if storage.get_modified_time(name) < old and \
+        if JOB_FILE.match(name) and storage.get_modified_time(name) < old and \
                 not ExportJob.objects.filter(file=name).exists():
             storage.delete(name)
             found += 1

@@ -23,6 +23,7 @@ the 502/504 it carries.
 """
 
 import json
+from decimal import InvalidOperation
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -34,6 +35,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from djgentelella.jsonutils import encodable
 from djgentelella.pagination import MAX_NUMBER
 from djgentelella.parsers import SafeParsersMixin
 
@@ -70,7 +72,7 @@ PAGING_KEYS = ('draw', 'offset', 'limit', 'start', 'length', 'fmt', 'facets')
 def _int(value, default):
     try:
         return int(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):  # 1e400
         return default
 
 
@@ -126,12 +128,13 @@ class DataSourceView(SafeParsersMixin, APIView):
         if ordering:
             params['ordering'] = [ordering] + [
                 item for item in params['ordering']
-                if item.lstrip('-') != ordering.lstrip('-')]
+                if not isinstance(item, str)
+                or item.lstrip('-') != ordering.lstrip('-')]
         return params
 
     def handle_exception(self, exc):
-        if isinstance(exc, DataError):
-            # A computed number the database cannot hold.
+        if isinstance(exc, (DataError, OverflowError, InvalidOperation)):
+            # A number the database cannot hold or its driver cannot read.
             return Response({'detail': [_('A value is out of range.')]},
                             status=status.HTTP_400_BAD_REQUEST)
         if isinstance(exc, ExportTooLarge):
@@ -150,7 +153,12 @@ class DataSourceView(SafeParsersMixin, APIView):
         params = self.get_params(request)
         source = with_computed(source, params)
         with query_timeout(self.query_timeout):
-            return self.answer(request, source, params)
+            response = self.answer(request, source, params)
+        if params and params.get('computed') and not encodable(
+                getattr(response, 'data', None)):
+            # SQLite answers the infinity.
+            raise ValidationError(_('A value is out of range.'))
+        return response
 
     def post(self, request, name, **kwargs):
         request_body(request)
@@ -252,6 +260,8 @@ class DataSourceFacetsView(DataSourceView):
             columns = [name for name in columns.split(',') if name]
         if not columns:
             raise ValidationError(_('"columns" is required.'))
+        if not isinstance(columns, list):
+            raise ValidationError(_('"%s" must be a list.') % 'facets')
         return Response(facets(source, request, params, columns))
 
 

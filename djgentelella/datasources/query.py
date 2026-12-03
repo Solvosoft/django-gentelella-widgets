@@ -60,7 +60,7 @@ from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.translation import gettext as _
 
 from djgentelella.designs.jsonschema import Error
-from djgentelella.jsonutils import loads as json_loads
+from djgentelella.jsonutils import encodable, loads as json_loads
 
 from .base import (
     DATE_KINDS,
@@ -152,6 +152,11 @@ def parse_params(params):
                                   % e) from e
     if not isinstance(params, dict):
         raise ValidationError(_('The query parameters must be a JSON object.'))
+    # What is wrong in an expression is said of its column (compile_columns).
+    if not encodable({key: value for key, value in params.items()
+                      if key != 'computed'}):
+        raise ValidationError(_('The query parameters are not valid JSON: %s')
+                              % _('a text or a number is not valid'))
     defaults = {'search': '', 'filters': [], 'ordering': [], 'columns': [],
                 'group_by': [], 'aggregates': [], 'pivot': None,
                 'highlights': []}
@@ -1168,12 +1173,16 @@ def _date_facet(queryset, column, limit):
     period = 'year' if span > 731 else 'month' if span > 31 else 'day'
     rows = queryset.annotate(_gt_period=PERIODS[period](
         name, output_field=DateField())).values('_gt_period').annotate(
-        _gt_count=Count('pk', distinct=True)).order_by('-_gt_period')[:limit]
+        _gt_count=Count('pk', distinct=True)).order_by(
+            F('_gt_period').desc(nulls_last=True))[:limit]
     return [{
         'value': {'period': period, 'date': row['_gt_period'].isoformat()},
         'label': period_label(period, row['_gt_period']),
         'count': row['_gt_count'],
         'op': 'date_period',
+    } if row['_gt_period'] is not None else {
+        'value': None, 'label': _('Empty'), 'count': row['_gt_count'],
+        'op': 'isnull',
     } for row in rows]
 
 

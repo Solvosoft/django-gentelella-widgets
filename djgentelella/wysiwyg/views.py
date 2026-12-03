@@ -3,6 +3,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.http.response import JsonResponse
+from django.utils.translation import gettext as _
 
 
 def upload(request, folder):
@@ -23,15 +24,19 @@ def upload(request, folder):
     return default_storage.save(name, the_file)
 
 
+def _answer(path):
+    if path is None:
+        return JsonResponse({'error': _('No file was sent.')}, status=400)
+    return JsonResponse({'link': default_storage.url(path)})
+
+
 def image_upload(request):
     """Upload an image from the editor; answers its URL."""
     # Root-relative media URL (no scheme/host) so stored content is
     # domain-independent and survives a domain change / multi-site setup.
-    path = upload(request, 'images')
-    return JsonResponse({'link': default_storage.url(path)})
+    return _answer(upload(request, 'images'))
 
 
 def video_upload(request):
     """Upload a video from the editor; answers its URL."""
-    path = upload(request, 'videos')
-    return JsonResponse({'link': default_storage.url(path)})
+    return _answer(upload(request, 'videos'))

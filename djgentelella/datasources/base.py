@@ -452,6 +452,10 @@ class RestrictedDataSource(DataSource):
             return True
         return DataSource.has_permission(self, request)
 
+    def may_export(self, request):
+        return self.source.may_export(request) and (
+            self.extra_perms is None or DataSource.has_permission(self, request))
+
     def get_label(self):
         return self.label
 

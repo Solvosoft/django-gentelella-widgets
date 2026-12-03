@@ -717,7 +717,7 @@ stopped. ``manage.py delete_expired_exports`` deletes the old ones.
    * - ``GT_EXPORT_JOB_STALE_MINUTES``
      - 30 without a sign of life
    * - ``GT_EXPORT_JOB_ROOT``
-     - ``gt_exports`` beside ``MEDIA_ROOT``
+     - ``gt_exports`` beside ``MEDIA_ROOT``; one directory per project
    * - ``GT_EXPORT_JOB_PREPARE``
      - None
 

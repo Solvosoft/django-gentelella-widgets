@@ -28,6 +28,7 @@ from django.db import transaction
 from django.utils.translation import gettext as _
 
 from djgentelella.designs.jsonschema import Error, validate
+from djgentelella.jsonutils import encodable
 from djgentelella.lov import LOV, code_lov
 from djgentelella.models import ListOfValues, LOVTranslation
 from djgentelella.scoped import using_scope
@@ -83,6 +84,16 @@ SCHEMA = {
 }
 
 
+#: The columns of ``LOVTranslation``.
+MAX_KEY, MAX_VALUE = 100, 255
+
+
+def translation_key(name, site_id):
+    """The key of the translations of a list. No name has a "/": the list of a
+    Site never shares those of another."""
+    return name if site_id is None else '%d/%s' % (site_id, name)
+
+
 class LOVUnavailable(LookupError):
     """The data source of a list, or one of its columns, is not there for the
     request."""
@@ -106,10 +117,7 @@ class DBLOV(LOV):
 
     @property
     def translation_key(self):
-        # No name has a "/": the list of a Site never shares the translations
-        # of another.
-        return self.name if self.row.site_id is None else '%d/%s' % (
-            self.row.site_id, self.name)
+        return translation_key(self.name, self.row.site_id)
 
     def _options(self, request, q='', **parents):
         if self.row.kind == ListOfValues.DATASOURCE:
@@ -303,6 +311,8 @@ def lov_errors(data, path='$', site=None, user=None):
     errors = list(validate(data, SCHEMA, path))
     if not errors and '\\u0000' in json.dumps(data, default=str):
         errors.append(Error(path, _('a text has a null character')))
+    if not errors and not encodable(data):
+        errors.append(Error(path, _('a text has characters that are not valid')))
     if errors:
         return errors
     # What that user may do there, not in the Site of the request.
@@ -354,6 +364,12 @@ def _lov_errors(data, path, site, user):
                         '%r is not in "depends_on"') % (param,)))
     for language in data.get('translations') or {}:
         errors.extend(validate_language(language, path + '.translations'))
+        for value in data['translations'][language]:
+            if len(value) > MAX_VALUE:
+                errors.append(Error('%s.translations.%s' % (path, language), _(
+                    'a value has more than %d characters') % MAX_VALUE))
+    if len(translation_key(name, site_pk(site))) > MAX_KEY:
+        errors.append(Error(path + '.name', _('%r is not a name for a list') % (name,)))
     errors.extend(_perm_errors(data, path, user))
     return errors
 

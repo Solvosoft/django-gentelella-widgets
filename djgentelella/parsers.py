@@ -1,5 +1,7 @@
 """Reading the body of a request."""
 
+from decimal import InvalidOperation
+
 from django.db import DataError
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import ParseError, ValidationError
@@ -27,7 +29,8 @@ class SafeParsersMixin:
                 for parser in super().get_parsers()]
 
     def handle_exception(self, exc):
-        if isinstance(exc, DataError) and self.request.method in SAFE_METHODS:
+        if self.request.method in SAFE_METHODS and isinstance(
+                exc, (DataError, OverflowError, InvalidOperation)):
             # A computed number the database cannot hold.
             exc = ValidationError({'detail': _('A value is out of range.')})
         return super().handle_exception(exc)

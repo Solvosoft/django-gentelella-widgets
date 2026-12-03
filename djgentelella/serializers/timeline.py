@@ -27,17 +27,19 @@ class DateSerializer(serializers.BaseSerializer):
     """A date in the parts TimelineJS reads."""
 
     def to_representation(self, obj):
-        if isinstance(obj, datetime.date):
-            return {'month': obj.month,
-                    'day': obj.day,
-                    'year': obj.year}
+        # A datetime is a date too.
         if isinstance(obj, datetime.datetime):
             return {'month': obj.month,
                     'day': obj.day,
                     'year': obj.year,
+                    'hour': obj.hour,
                     'minute': obj.minute,
                     'second': obj.second,
-                    'millisecond': obj.millisecond}
+                    'millisecond': obj.microsecond // 1000}
+        if isinstance(obj, datetime.date):
+            return {'month': obj.month,
+                    'day': obj.day,
+                    'year': obj.year}
         return {'year': obj}
 
 

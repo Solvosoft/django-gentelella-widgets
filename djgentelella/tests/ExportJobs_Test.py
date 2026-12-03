@@ -368,7 +368,7 @@ class ExportJobTests(ExportJobBase, TestCase):
         self.assertEqual(set(export_storage().listdir('')[1]), before)
 
     def test_files_of_no_job(self):
-        name = export_storage().save('orphan', ContentFile(b'x'))
+        name = export_storage().save('7-20200101000000', ContentFile(b'x'))
         self.assertEqual(jobs.delete_orphans(), 0)
         path = export_storage().path(name)
         os.utime(path, (0, 0))

@@ -133,7 +133,6 @@ class BaseListElement:
 
     stats_views = []
     css_class = ''
-    css_class = ''
 
     def render(self):
         dev = """<div class="row"><div class="%s">""" % self.css_class

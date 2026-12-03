@@ -35,6 +35,8 @@ from django.db.models import (
 from django.db.models.functions import Cast, Coalesce, Concat, NullIf, Round
 from django.utils.translation import gettext as _
 
+from djgentelella.jsonutils import encodable
+
 from .base import Column, DataSource, project_model_of, takes_params
 
 MAX_COMPUTED = 20
@@ -121,7 +123,7 @@ class _Compiler:
         if isinstance(value, bool):
             return 'boolean', Value(value, output_field=BooleanField()), True
         if isinstance(value, str):
-            if '\0' in value or len(value) > 500:
+            if '\0' in value or len(value) > 500 or not encodable(value):
                 raise _invalid(_('Invalid literal in an expression.'))
             return 'string', Value(value, output_field=TextField()), True
         if isinstance(value, (int, float, Decimal)):
@@ -354,6 +356,9 @@ class ComputedDataSource(DataSource):
 
     def has_permission(self, request):
         return self.source.has_permission(request)
+
+    def may_export(self, request):
+        return self.source.may_export(request)
 
     def get_label(self):
         return self.source.get_label()

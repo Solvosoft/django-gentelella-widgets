@@ -374,21 +374,44 @@ def totals_by_column(columns, total_list):
     return footer
 
 
+class RowGroups(dict):
+    """The break groups of an export, by the pk of its rows: they are read apart
+    from the rows, and one may have come or gone in between."""
+
+    def __init__(self, groups, rows):
+        super().__init__(groups)
+        self.by_pk = {row['pk']: here for row, here in
+                      zip(rows, groups['rows'], strict=True)}
+        self.before = []
+
+    def opened(self, pk):
+        """The groups that start at the row ``pk``, the next one of the file, the
+        outer ones first. A row that was not there has none."""
+        here = self.by_pk.get(pk)
+        if here is None:
+            return []
+        before, self.before = self.before, here
+        return _opened(self, here, before)
+
+
 def grouped(source, request, params, queryset):
     """The break groups of every row of ``queryset`` (already cut to the limit
-    of the export), or ``None`` without breaks: :func:`~.breaks.break_groups`,
-    whose ``rows`` follow the order of the queryset."""
+    of the export), or ``None`` without breaks: :class:`RowGroups` of
+    :func:`~.breaks.break_groups`."""
     columns = break_columns(source, request, params)
     if not columns:
         return None
     rows = list(iter_rows(source, request, queryset, columns, display=False))
-    return break_groups(source, request, params, rows)
+    return RowGroups(break_groups(source, request, params, rows), rows)
 
 
 def opened_groups(groups, index):
     """The groups that start at the row ``index``, the outer ones first."""
     here = groups['rows'][index]
-    before = groups['rows'][index - 1] if index else []
+    return _opened(groups, here, groups['rows'][index - 1] if index else [])
+
+
+def _opened(groups, here, before):
     return [groups['groups'][position] for depth, position in enumerate(here)
             if before[:depth + 1] != here[:depth + 1]]
 
@@ -504,7 +527,9 @@ def export_json(source, request, params):
     }
     groups = grouped(source, request, params, rows)
     if groups is not None:
-        body['break'] = groups
+        # One for each row of the file.
+        body['break'] = {**groups, 'rows': [
+            groups.by_pk.get(row['pk'], []) for row in data]}
     response = HttpResponse(json.dumps(body, cls=DjangoJSONEncoder),
                             content_type='application/json')
     return attachment(response, source, 'json')
@@ -675,7 +700,7 @@ def export_xlsx(source, request, params):
     sheet_rows = {}  # pk -> row of the sheet
     for row in iter_rows(source, request, rows, columns):
         if groups is not None:
-            for group in opened_groups(groups, len(pks)):
+            for group in groups.opened(row['pk']):
                 _xlsx_group(sheet, groups, group, names, Font(bold=True))
         pks.append(row['pk'])
         values = [_xlsx_value(row[c.name]) for c in columns]
@@ -802,9 +827,9 @@ def export_ods(source, request, params):
     line([str(c.label) for c in columns], bold)
     rows, truncated = limited(queryset, row_limit('ods'))
     groups = grouped(source, request, params, rows)
-    for index, row in enumerate(iter_rows(source, request, rows, columns)):
+    for row in iter_rows(source, request, rows, columns):
         if groups is not None:
-            for group in opened_groups(groups, index):
+            for group in groups.opened(row['pk']):
                 line([cell['text'] for cell in
                       _pdf_group(groups, group, columns)['cells']], bold)
         line([row[c.name] for c in columns])
@@ -856,8 +881,8 @@ def pdf_context(source, request, params):
             'color': highlight_color(css[row['pk']]) if row['pk'] in css else '',
             'groups': [] if groups is None else [
                 _pdf_group(groups, group, columns)
-                for group in opened_groups(groups, index)],
-        } for index, row in enumerate(rows)],
+                for group in groups.opened(row['pk'])],
+        } for row in rows],
         'truncated': queryset.count() > limit,
         'limit': limit,
         'footer': [{'text': footer.get(c.name, ''),

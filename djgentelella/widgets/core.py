@@ -662,7 +662,6 @@ class CheckboxInput(DJCheckboxInput):
     def __init__(self, attrs=None):
         attrs = update_kwargs(attrs, js_widget_name(self), base_class='gt-check ')
         super().__init__(attrs)
-        self.format = format or None
 
 
 class YesNoInput(DJCheckboxInput):
@@ -682,7 +681,6 @@ class YesNoInput(DJCheckboxInput):
             attrs['data-relhidden'] = ';'.join(rel)
         attrs['data-shparent'] = shparent
         super().__init__(attrs)
-        self.format = format or None
 
 
 class Select(DJSelect):
