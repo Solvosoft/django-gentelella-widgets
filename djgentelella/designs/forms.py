@@ -21,6 +21,7 @@ named must be one the exposure allows, and a relation must point to an exposed
 model too: the GTForm never gets a model a design could not name itself.
 """
 
+import copy
 from dataclasses import dataclass, field
 from functools import cached_property
 
@@ -30,6 +31,9 @@ from django.utils.translation import gettext as _
 from djgentelella.designs.exposure import limit_form_choices, request_site
 from djgentelella.fields.lov import LOVChoiceField, LOVIntegerChoiceField
 from djgentelella.forms import widgetmap
+from djgentelella.forms.dynamic import When
+from djgentelella.forms.dynamic_server import RULES_SCHEMA, rule_errors
+from djgentelella.designs.jsonschema import validate
 from djgentelella.forms.forms import GTForm
 from djgentelella.groute import routes
 
@@ -116,6 +120,8 @@ class FormBuild:
     fields: list = field(default_factory=list)
     #: ``{field: {"title", "text"}}``: the text becomes the field's help_text.
     help: dict = field(default_factory=dict)
+    #: Its rules (:mod:`djgentelella.forms.dynamic`), as dicts.
+    dynamic_actions: list = field(default_factory=list)
 
     @property
     def model_name(self):
@@ -144,6 +150,10 @@ class FormBuild:
         meta = type('Meta', (), {'model': self.model, 'fields': self.field_names,
                                  'widgets': widgets, 'field_classes': field_classes})
         attrs = {'__module__': __name__, 'Meta': meta}
+        if self.dynamic_actions:
+            attrs.update(dynamic_actions=[When.from_data(rule) for rule
+                                          in self.dynamic_actions],
+                         dynamic_actions_server=True)
         if self.grid:
             attrs.update(default_render_type='as_grid', grid_representation=self.grid)
         elif self.render != 'as_horizontal':
@@ -331,7 +341,20 @@ def build_form(key, data, rctx, path):
     if len(rctx.errors) > errors_before:
         return None
 
-    build = FormBuild(key, model, render, grid, help=data.get('help', {}))
+    rules = data.get('dynamic_actions') or []
+    where = path + '.dynamic_actions'
+    problems = validate(rules, RULES_SCHEMA, where)
+    if problems:
+        rctx.errors.extend(problems)
+        return None
+    for at, message in rule_errors(rules, names, lambda name: bool(
+            by_name[name].null or by_name[name].blank or by_name[name].many_to_many)):
+        rctx.error(where + at, message)
+    if len(rctx.errors) > errors_before:
+        return None
+
+    build = FormBuild(key, model, render, grid, help=data.get('help', {}),
+                      dynamic_actions=copy.deepcopy(rules))
     for name in names:
         model_field = by_name[name]
         found = _widget_for(path, name, model_field, widgets, rctx)

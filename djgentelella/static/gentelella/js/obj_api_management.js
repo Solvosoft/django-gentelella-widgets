@@ -100,6 +100,11 @@ function GTBaseFormModal(modal_id, datatable_element, form_config) {
             return function (data) {
                 if (data !== false) {
                     instance.config.events.success_form(data)
+                    if (instance.gt_node) {
+                        document.dispatchEvent(new CustomEvent(
+                            instance.type === 'DELETE' ? 'gtdesign:deleted' : 'gtdesign:saved',
+                            {detail: {node: instance.gt_node}}));
+                    }
                     if (instance.reload_table) {
                         datatable_element.ajax.reload();
                     }
@@ -518,6 +523,7 @@ function ObjectCRUD(uniqueid, objconfig = {}) {
                 let create_conf = Object.assign({}, {}, this.config.gt_form_modals.create);
                 this.create_form = GTBaseFormModal(this.config.modal_ids.create, this.datatable, create_conf);
                 this.create_form.init();
+                this.create_form.gt_node = this.uniqueid;
             }
             if (this.can_update) {
                 let update_conf = Object.assign({}, {
@@ -526,6 +532,7 @@ function ObjectCRUD(uniqueid, objconfig = {}) {
                 this.update_form = GTBaseFormModal(this.config.modal_ids.update, this.datatable, update_conf);
                 this.base_update_url = this.update_form.url;
                 this.update_form.init();
+                this.update_form.gt_node = this.uniqueid;
             }
             if (this.can_detail) {
                 let detail_conf = Object.assign({}, {}, this.config.gt_form_modals.detail);
@@ -541,6 +548,7 @@ function ObjectCRUD(uniqueid, objconfig = {}) {
                 }, this.config.gt_form_modals.destroy);
                 this.destroy_form = GTBaseFormModal(this.config.modal_ids.destroy, this.datatable, destroy_conf);
                 this.destroy_form.init();
+                this.destroy_form.gt_node = this.uniqueid;
             }
         },
         "create": function (instance) {

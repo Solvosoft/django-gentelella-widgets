@@ -926,6 +926,7 @@ class MetricsComponent(RegionComponent):
     the change against the previous period."""
 
     type = 'metrics'
+    refreshable = True
     label = gettext_lazy('Metric cards')
     icon = 'fa fa-tachometer'
     build_class = MetricsBuild

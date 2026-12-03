@@ -353,6 +353,19 @@
         document.querySelectorAll('.gtdesign-chart-sample').forEach(initSample);
     }
 
+    /* Read again the data of a table or a chart (refresh.js): whether `id` is one. */
+    window.gtdesign_reload_data = function (id, node) {
+        if (node.classList.contains('gtdesign-chart')) {
+            var target = node.getAttribute('data-gtfacets-target');
+            reloadChart(node, target ? facetFilters(target) : []);
+            return true;
+        }
+        var datatable = dataTable(id);
+        if (!datatable) { return false; }
+        datatable.ajax.reload(null, false);
+        return true;
+    };
+
     window.gtdesign_escape = escape;
     // The modal events that follow the branch of an on_submit pipeline
     // (gtdesign_redirect): for an ObjectCRUD of generated code.

@@ -1257,6 +1257,7 @@ class CardsComponent(RegionComponent):
     paging, search and facets."""
 
     type = 'cards'
+    refreshable = True
     label = gettext_lazy('Cards')
     icon = 'fa fa-th-large'
     build_class = CardsBuild

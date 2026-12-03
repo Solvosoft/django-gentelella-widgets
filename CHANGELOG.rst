@@ -17,6 +17,9 @@ New features
   ``parent_perms`` (a list or by action), ``parent_site_field`` and
   ``has_parent_permission()``; overriding ``get_parent_queryset()`` skips none.
   ``BaseInlineObjectManagement`` has it.
+* Dynamic actions in the forms of a design, and checked on the server
+  (``dynamic_actions_server``, ``DynamicActionsSerializerMixin``).
+* ``refresh`` in the root of a design: regions drawn again without loading the page.
 * Lists of values in the database, by Site (``ListOfValues``, migration 0030), with
   their screen (``gt-lovs/``), transfer and commands; ``LOVSerializerField`` and the
   LOV widgets in the forms of a design. ``GTForm(request=)``.

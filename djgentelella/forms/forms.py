@@ -5,9 +5,10 @@ from django.forms.formsets import DELETION_FIELD_NAME
 from django.utils.safestring import mark_safe
 
 from djgentelella.forms.dynamic import dynamic_attrs, dynamic_marker, flatatt
+from djgentelella.forms.dynamic_server import DynamicActionsFormMixin
 
 
-class GTForm(forms.Form):
+class GTForm(DynamicActionsFormMixin, forms.Form):
     """
     GTForm is the basis of form management, it does the work of django
     `forms.Form`, including enhancements and boostrap rendering, so it should

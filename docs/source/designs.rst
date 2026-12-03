@@ -547,6 +547,24 @@ type                            what it is
     secret there. A source that cannot read now
     (``DataSourceUnavailable``) answers 503.
 
+``refresh`` (of the root)
+    Regions drawn again without loading the page: after a table saved or deleted a
+    row, a row button ran or a card moved, on an event of the document, or every so
+    many seconds (15 at least, not while the tab is hidden)::
+
+        "refresh": [{"on": "saved", "node": "orders", "nodes": ["total", "list"]},
+                    {"on": "event", "name": "shop:loaded", "nodes": ["total"]},
+                    {"every": 60, "nodes": ["total"]}]
+
+    Tables, cards and charts read their data again; a stat and the metric cards ask
+    for their HTML at ``<node>/_html/``, under the rules of the page (its
+    ``before_render`` pipeline included) and of the node; it answers 403 or 404 in
+    JSON, never a redirect, and a node refused is not asked for again. The request
+    carries ``X-GT-Refresh: 1``. A stat does not follow the facets of a table.
+    ``gtdesign_refresh(ids)`` does it by hand. Without a page:
+    ``designs.refresh.region_html_view_for(build, perms=[...], parent='')``, with its
+    URL in ``data-gt-refresh-url`` of the node and the rules, as JSON, in a
+    ``data-gt-refresh-rules`` attribute.
 ``row_buttons``
     Buttons on each row (``cards`` and ``flow_kanban`` too, not a list over a
     ``datasource``), at most 10::

@@ -224,6 +224,10 @@
             "type": "object"
           }
         },
+        "dynamic_actions": {
+          "description": "Rules between the fields (djgentelella.forms.dynamic_server.RULES_SCHEMA).",
+          "type": "array"
+        },
         "help": {
           "description": "Contextual help per field, seeded into djgentelella's Help (the ? next to each label).",
           "type": "object",

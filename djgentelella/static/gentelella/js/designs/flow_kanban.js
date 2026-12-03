@@ -206,6 +206,7 @@
             this.say(format(messages.stopped, {error: data.error}), 'warning');
         } else {
             this.say(format(messages.moved, {state: data.state_label}), 'success');
+            document.dispatchEvent(new CustomEvent('gtdesign:moved', {detail: {node: this.config.id}}));
         }
     };
 

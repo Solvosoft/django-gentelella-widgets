@@ -53,6 +53,9 @@
                     return response.json().catch(function () { return {}; }).then(function (data) {
                         if (!response.ok) { fail(data); return; }
                         if (local(data.redirect)) { window.location.assign(data.redirect); return; }
+                        if (options.node) {
+                            document.dispatchEvent(new CustomEvent('gtdesign:row_button', {detail: {node: options.node}}));
+                        }
                         if (options.done) { options.done(data); }
                     });
                 }).catch(function () { fail(null); });
@@ -69,7 +72,7 @@
             return {
                 name: button.name, title: button.label, i_class: button.icon,
                 run: function (data, crud) {
-                    run(button, data.id, {done: function () {
+                    run(button, data.id, {node: id, done: function () {
                         if (crud && crud.datatable) { crud.datatable.ajax.reload(null, false); }
                     }});
                 }
@@ -88,6 +91,7 @@
              label: element.textContent.trim(),
              confirm: element.getAttribute('data-confirm')}, null, {
             element: element,
+            node: root ? root.getAttribute('data-gtdesign') : null,
             done: function () {
                 if (root && root.gtregion && root.gtregion.fetchData) { root.gtregion.fetchData(); return; }
                 window.location.reload();

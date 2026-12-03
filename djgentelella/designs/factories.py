@@ -71,6 +71,7 @@ from djgentelella.designs.introspection import NUMBER_KINDS, TEXT_KINDS
 from djgentelella.fields.drfdatetime import DateRangeTextWidget, DateTimeRangeTextWidget
 from djgentelella.fields.files import ChunkedFileField, GTBase64FileField
 from djgentelella.forms import widgetmap
+from djgentelella.forms.dynamic_server import DynamicActionsSerializerMixin
 from djgentelella.locking import OptimisticLockMixin
 from djgentelella.parents import ParentObjectMixin
 from djgentelella.parsers import SafeParsersMixin
@@ -465,8 +466,11 @@ def _make_serializer(build, role):
         # ObjectCRUD reads data.id, whatever the primary key is called.
         attrs['id'] = serializers.ReadOnlyField(source='pk')
     attrs['Meta'] = type('Meta', (), {'model': model, 'fields': meta_fields})
-    return type(class_name(build, role.capitalize() + 'Serializer'),
-                (serializers.ModelSerializer,), attrs)
+    bases = (serializers.ModelSerializer,)
+    if role == 'write' and build.form.dynamic_actions:
+        bases = (DynamicActionsSerializerMixin,) + bases
+        attrs['dynamic_actions'] = build.form.dynamic_actions
+    return type(class_name(build, role.capitalize() + 'Serializer'), bases, attrs)
 
 
 def serializer_for(build, role):
@@ -1110,6 +1114,25 @@ def stat_view_for(build):
 
 
 # -- facets ------------------------------------------------------------------------
+
+class BuildParentMixin(ParentObjectMixin):
+    """The parent of a view over a build: its ``parent_model``,
+    ``parent_perms`` (none declared is refused) and ``parent_site_field``."""
+
+    @property
+    def parent_model(self):
+        return self.build.parent_model
+
+    @property
+    def parent_site_field(self):
+        return getattr(self.build, 'parent_site_field', '')
+
+    def get_parent_perms(self):
+        perms = getattr(self.build, 'parent_perms', None)
+        if not perms:
+            raise PermissionDenied()
+        return perms
+
 
 class FacetsParentMixin(ParentObjectMixin):
     """The parent of the inline table a facets panel counts the rows of: the

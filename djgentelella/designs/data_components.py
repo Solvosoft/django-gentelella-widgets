@@ -704,6 +704,7 @@ class ObjectManagementComponent(RuntimeComponent):
     """
 
     type = 'object_management'
+    refreshable = True
     label = gettext_lazy('Object management (CRUD table)')
     icon = 'fa fa-table'
     props_schema = {
@@ -1193,6 +1194,7 @@ class ChartComponent(RuntimeComponent):
     """
 
     type = 'chart'
+    refreshable = True
     label = gettext_lazy('Chart')
     icon = 'fa fa-bar-chart'
     default_props = {'chart': 'bar', 'aggregate': 'count'}
@@ -1373,6 +1375,7 @@ class StatComponent(RuntimeComponent):
     """
 
     type = 'stat'
+    refreshable = True
     label = gettext_lazy('Stat tile')
     icon = 'fa fa-tachometer'
     default_props = {'aggregate': 'count', 'icon': 'fa fa-cubes'}

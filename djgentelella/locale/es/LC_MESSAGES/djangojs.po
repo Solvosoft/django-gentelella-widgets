@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 19:27-0600\n"
+"POT-Creation-Date: 2026-12-02 19:41-0600\n"
 "PO-Revision-Date: 2026-10-29 12:00-0600\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -100,7 +100,7 @@ msgstr "Usuario"
 #: async_notification/templates/async_notification/newsletter_template.html:78
 #: static/gentelella/js/designs/data_components.js:116
 #: static/gentelella/js/designs/data_components.js:232
-#: static/gentelella/js/obj_api_management.js:448
+#: static/gentelella/js/obj_api_management.js:453
 msgid "Actions"
 msgstr "Acciones"
 
@@ -125,8 +125,8 @@ msgstr "No hay notificaciones seleccionadas"
 #: async_notification/templates/async_notification/newsletter_task.html:113
 #: static/gentelella/js/base/digital_signature.js:964
 #: static/gentelella/js/base/digital_signature.js:1015
-#: static/gentelella/js/obj_api_management.js:109
-#: static/gentelella/js/obj_api_management.js:554
+#: static/gentelella/js/obj_api_management.js:114
+#: static/gentelella/js/obj_api_management.js:562
 msgid "Success"
 msgstr "Éxito"
 
@@ -172,13 +172,13 @@ msgstr "Aceptar"
 #: static/gentelella/js/base/digital_signature.js:939
 #: static/gentelella/js/designs/data_components.js:216
 #: static/gentelella/js/designs/row_buttons.js:24
-#: static/gentelella/js/obj_api_management.js:118
-#: static/gentelella/js/obj_api_management.js:127
-#: static/gentelella/js/obj_api_management.js:155
-#: static/gentelella/js/obj_api_management.js:425
-#: static/gentelella/js/obj_api_management.js:428
-#: static/gentelella/js/obj_api_management.js:801
-#: static/gentelella/js/obj_api_management.js:805
+#: static/gentelella/js/obj_api_management.js:123
+#: static/gentelella/js/obj_api_management.js:132
+#: static/gentelella/js/obj_api_management.js:160
+#: static/gentelella/js/obj_api_management.js:430
+#: static/gentelella/js/obj_api_management.js:433
+#: static/gentelella/js/obj_api_management.js:809
+#: static/gentelella/js/obj_api_management.js:813
 msgid "Error"
 msgstr "Error"
 
@@ -518,7 +518,7 @@ msgstr "Exportar"
 
 #: static/gentelella/js/base/gt_facets.js:543
 #: static/gentelella/js/datatables.js:254
-#: static/gentelella/js/obj_api_management.js:590
+#: static/gentelella/js/obj_api_management.js:598
 msgid "Clear Filters"
 msgstr "Limpiar filtros"
 
@@ -760,7 +760,7 @@ msgid "Edit"
 msgstr "Editar"
 
 #: static/gentelella/js/designs/interactive_grid.js:391
-#: static/gentelella/js/obj_api_management.js:624
+#: static/gentelella/js/obj_api_management.js:632
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -884,35 +884,35 @@ msgstr "No se pudieron calcular las métricas."
 msgid "The feedback could not be sent."
 msgstr "No se pudo enviar el comentario."
 
-#: static/gentelella/js/obj_api_management.js:138
+#: static/gentelella/js/obj_api_management.js:143
 msgid "This record has changed"
 msgstr "Este registro cambió"
 
-#: static/gentelella/js/obj_api_management.js:144
+#: static/gentelella/js/obj_api_management.js:149
 msgid "Reload the form with the current data"
 msgstr "Recargar el formulario con los datos actuales"
 
-#: static/gentelella/js/obj_api_management.js:145
+#: static/gentelella/js/obj_api_management.js:150
 msgid "Keep my changes on screen"
 msgstr "Mantener mis cambios en pantalla"
 
-#: static/gentelella/js/obj_api_management.js:467
+#: static/gentelella/js/obj_api_management.js:472
 msgid "This Object"
 msgstr "Este objeto"
 
-#: static/gentelella/js/obj_api_management.js:580
+#: static/gentelella/js/obj_api_management.js:588
 msgid "Create"
 msgstr "Crear"
 
-#: static/gentelella/js/obj_api_management.js:602
+#: static/gentelella/js/obj_api_management.js:610
 msgid "Detail"
 msgstr "Detalles"
 
-#: static/gentelella/js/obj_api_management.js:613
+#: static/gentelella/js/obj_api_management.js:621
 msgid "Update"
 msgstr "Actualizar"
 
-#: static/gentelella/js/obj_api_management.js:811
+#: static/gentelella/js/obj_api_management.js:819
 msgid ""
 "There was a problem performing your request. Please try again later or "
 "contact the administrator."

@@ -68,6 +68,9 @@ class RuntimeComponent:
     parent_types = ('col',)
     #: JSON Schema of ``node["props"]``. ``x-widget`` hints are for the editor.
     props_schema = {'type': 'object', 'additionalProperties': False, 'properties': {}}
+    #: Whether ``props.refresh`` of the page may draw it again
+    #: (:mod:`djgentelella.designs.refresh`).
+    refreshable = False
     #: Props of a node freshly dropped from the editor's palette.
     default_props = {}
     #: The props whose text may be translated (``document["translations"]``):

@@ -76,6 +76,7 @@ from djgentelella.designs.factories import valid_pk
 from djgentelella.designs.exposure import limit_form_choices
 from djgentelella.designs.forms import RENDERS, build_form, is_form_field, no_field
 from djgentelella.designs.models import normalize_path
+from djgentelella.forms.dynamic_server import RULES_SCHEMA
 from djgentelella.forms import widgetmap
 from djgentelella.permission_management import all_permission
 from djgentelella.sites import get_current_site, site_pk, site_q
@@ -349,6 +350,7 @@ def wizard_schema():
             'widget_options': {'type': 'object', 'x-widget': 'widget-options',
                                'additionalProperties': {'type': 'object'},
                                'title': 'Options of the widget per field'},
+            'dynamic_actions': RULES_SCHEMA,
             'condition': {'x-widget': 'condition',
                           'title': 'Step shown only when (user, group, flag...)'},
             'pipeline': {**pipeline.PIPELINE_SCHEMA,
@@ -527,7 +529,7 @@ class WizardComponent(RuntimeComponent):
                         'draft cannot keep a plain file input')
                         % ', '.join(sorted(widgetmap.UPLOAD_WIDGETS)))
         form_data = {'model': label, 'fields': names, 'widgets': widgets}
-        for key in ('render', 'grid', 'help', 'widget_options'):
+        for key in ('render', 'grid', 'help', 'widget_options', 'dynamic_actions'):
             if key in data:
                 form_data[key] = data[key]
         form = build_form('%s_%s' % (node['id'], data['name']), form_data, rctx, where)

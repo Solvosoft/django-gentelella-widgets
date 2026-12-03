@@ -9,7 +9,7 @@ from django.urls import Resolver404
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 
-from djgentelella.designs import conf, engine, pipeline
+from djgentelella.designs import conf, engine, pipeline, refresh
 from djgentelella.designs.models import Page, normalize_path
 from djgentelella.parents import find_parent
 from djgentelella.sites import get_current_site, site_q
@@ -214,6 +214,8 @@ def design_endpoint(request, page_id, node_id, rest=''):
                             status=status)
     if errors:
         return JsonResponse({'detail': _('Not found.')}, status=404)
+    if rest == '_html/':
+        return refresh.node_html(request, page, resolved, node_id)
     resolver = engine.node_endpoints(resolved, node_id, request)
     if resolver is None:
         return JsonResponse({'detail': _('Not found.')}, status=404)

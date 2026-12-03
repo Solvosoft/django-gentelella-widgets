@@ -219,3 +219,31 @@ Everything that comes from the rules is set as data (``.val()``, ``.prop()``,
 the ``text`` of the confirmation dialog), never as html.
 
 See also :doc:`lov` for selects that cascade.
+
+On the server
+-------------
+
+With ``dynamic_actions_server = True`` the form also checks its rules when it is
+validated (``djgentelella.forms.dynamic_server``): a field a rule requires is asked
+for, and what was sent for a hidden or disabled one is **dropped**. That field keeps
+the value of the instance (or its initial one), or is emptied with
+``hide('x', clear=True)``, and is not asked for; when the model needs a value and
+there is none, the form has a general error. A condition reads the value a field will
+have, so a hidden field does not force a branch. A rule about a field the form lost
+(a column hidden from the request) is left out whole. ``changes`` and ``on_load``
+change no state, and ``set_value`` is validated as anything sent.
+
+``DynamicActionsSerializerMixin``, before ``ModelSerializer``, does the same in an API
+with ``dynamic_actions``; a PATCH reads the rest from the instance. Rules are ``When``
+objects or dicts (``When.from_data``, ``When.data``). It is not authorization.
+
+In a design, ``forms.<key>.dynamic_actions`` (and a step of a wizard) are those dicts,
+always checked on the server, with ``show``, ``hide``, ``enable``, ``disable``,
+``require``, ``set_value`` (a value or ``from``) and ``refresh``::
+
+    [{"when": ["kind"], "trigger": "equals", "value": "company",
+      "actions": [{"action": "show", "fields": ["tax_id"]},
+                  {"action": "require", "fields": ["tax_id"]}]}]
+
+The rules of a wizard are of one step, and the cells of a grid and the tasks of a flow
+have none.

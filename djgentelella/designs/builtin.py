@@ -6,7 +6,7 @@ and ``HtmlSpec``, but render final HTML instead of template source. The
 components with data (tables, charts, stats) are in their own modules.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from django.template import Context, Template, TemplateSyntaxError
 from django.utils.html import format_html
@@ -14,7 +14,10 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.utils.safestring import mark_safe
 
-from djgentelella.designs import pipeline
+from django.urls import reverse
+
+from djgentelella.designs import pipeline, refresh
+from djgentelella.designs.format import walk
 from djgentelella.designs.components import NodeBuild, RuntimeComponent
 from djgentelella.designs.sanitize import clean_html
 
@@ -27,6 +30,8 @@ class PageBuild(NodeBuild):
     #: The ``before_render``
     #: :class:`~djgentelella.designs.pipeline.PipelineBuild`, or ``None``.
     pipeline: object = None
+    #: ``props.refresh``, as dicts (:mod:`djgentelella.designs.refresh`).
+    refresh: list = field(default_factory=list)
 
 
 class PageComponent(RuntimeComponent):
@@ -38,22 +43,50 @@ class PageComponent(RuntimeComponent):
     props_schema = {
         'type': 'object',
         'additionalProperties': False,
-        'properties': {'pipeline': pipeline.PAGE_PIPELINE_SCHEMA},
+        'properties': {'pipeline': pipeline.PAGE_PIPELINE_SCHEMA,
+                       'refresh': refresh.REFRESH_SCHEMA},
     }
 
     def resolve(self, node, rctx, path):
         props = dict(node.get('props') or {})
         return PageBuild(node['id'], node['type'], props,
                          pipeline=pipeline.resolve_pipeline(
-                             rctx, props, path, event=pipeline.BEFORE_RENDER))
+                             rctx, props, path, event=pipeline.BEFORE_RENDER),
+                         refresh=refresh.resolve_refresh(
+                             rctx, props, path,
+                             {item['id']: item.get('type') for item, _parent, _path
+                              in walk(node) if 'id' in item}) if props.get('refresh')
+                         else [])
 
     def render(self, build, rctx, children):
         # data-gtdesign is always a node id (unique in the document); the
         # page's slug goes in an attribute of its own, so a node whose id is
         # the slug never makes a selector ambiguous.
         return format_html('<div class="gtdesign-page" data-gtdesign="{}" '
-                           'data-gtdesign-page="{}">{}</div>', build.id,
-                           rctx.design.get('slug', build.id), children)
+                           'data-gtdesign-page="{}"{}>{}</div>{}', build.id,
+                           rctx.design.get('slug', build.id),
+                           self.refresh_attrs(build, rctx), children,
+                           self.refresh_rules(build, rctx))
+
+    def refresh_attrs(self, build, rctx):
+        page = getattr(rctx.request, 'gtdesign_page', None)
+        if not build.refresh or rctx.preview or page is None:
+            return ''
+        parent = getattr(rctx.request, 'gtdesign_parent', None)
+        return format_html(' data-gt-refresh="{}" data-gt-refresh-parent="{}"',
+                           reverse('gt-design-endpoint', kwargs={
+                               'page_id': page.pk, 'node_id': 'gtnode',
+                               'rest': '_html/'}),
+                           parent.pk if parent is not None else '')
+
+    def refresh_rules(self, build, rctx):
+        if not build.refresh or rctx.preview:
+            return ''
+        return format_html('<script type="application/json" class="gt-refresh-rules">{}'
+                           '</script>', mark_safe(refresh.refresh_config(build)))
+
+    def media(self, build, rctx):
+        return {'js': [refresh.SCRIPT]} if build.refresh else {}
 
 
 class RowComponent(RuntimeComponent):

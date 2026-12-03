@@ -672,6 +672,18 @@ def render(resolved, request, *, template_name=PAGE_TEMPLATE, extra_context=None
     return render_template(request, template_name, context)
 
 
+def render_node(resolved, request, node):
+    """The HTML of one node of a resolved page for ``request`` (its children
+    too), without its media."""
+    context = resolved.context.copy_for(request) if resolved.context is not None \
+        else resolved.context_class
+    rctx = make_context(resolved.document, request, resolved.preview, context=context,
+                        allow_templates=resolved.allow_templates)
+    rctx.resolved = resolved
+    return _render_node(node, rctx, {'css': [], 'js': [], 'inline_js': []},
+                        getattr(request, 'gtdesign_parent', None))
+
+
 class ObjectConditionResolver:
     """The endpoint resolver of a node of a page about one object: its
     conditions are evaluated once the URL is matched, with the object its

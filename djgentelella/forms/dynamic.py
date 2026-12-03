@@ -162,7 +162,13 @@ class When:
     def show(self, *fields):
         return self._targets('show', fields)
 
-    def hide(self, *fields):
+    def hide(self, *fields, clear=False):
+        """``clear``: the value of the field is emptied when the form is saved
+        (forms.dynamic_server), instead of kept."""
+        if clear:
+            if not fields:
+                raise ValueError('hide() needs at least one field')
+            return self._action('hide', fields, clear=True)
         return self._targets('hide', fields)
 
     def enable(self, *fields):
@@ -216,6 +222,54 @@ class When:
         if not isinstance(name, str) or not name:
             raise TypeError('call() needs the name of a registered function')
         return self._action('call', name=name, args=[_json_value(a) for a in args])
+
+    # -- as data -------------------------------------------------------------
+    @classmethod
+    def from_data(cls, data):
+        """The rule of a dict ``{'when', 'trigger'[, 'value'], 'actions'}``, as
+        :meth:`data` writes it; ``ValueError`` or ``TypeError`` when it is not
+        one. Without ``server``, ``call``, ``confirm`` nor classes."""
+        rule = cls(*data['when'])
+        trigger = data['trigger']
+        if trigger not in TRIGGERS:
+            raise ValueError('Unknown trigger %r' % (trigger,))
+        if trigger == 'in':
+            if not isinstance(data.get('value'), (list, tuple)):
+                raise ValueError('"in" takes a list')
+            rule.in_(*data['value'])
+        elif trigger in ('equals', 'not_equals', 'gt', 'lt'):
+            if 'value' not in data:
+                raise ValueError('%s needs a value' % trigger)
+            getattr(rule, trigger)(data['value'])
+        else:
+            getattr(rule, trigger)()
+        for item in data['actions']:
+            action, fields = item['action'], item['fields']
+            if action == 'set_value':
+                if len(fields) != 1:
+                    raise ValueError('set_value takes one field')
+                if 'from' in item:
+                    if 'value' in item:
+                        raise ValueError('set_value takes a value or "from"')
+                    rule.set_value(fields[0], from_field=item['from'])
+                else:
+                    rule.set_value(fields[0], item['value'] if 'value' in item
+                                   else _MISSING)
+            elif action == 'hide':
+                rule.hide(*fields, clear=bool(item.get('clear')))
+            elif action in ('show', 'enable', 'disable', 'require', 'refresh'):
+                getattr(rule, action)(*fields)
+            else:
+                raise ValueError('Unknown action %r' % (action,))
+        return rule
+
+    def data(self):
+        """The rule as a dict, what :meth:`from_data` reads."""
+        found = {'when': list(self.fields), 'trigger': self.trigger,
+                 'actions': [dict(action) for action in self.actions]}
+        if self.trigger in ('equals', 'not_equals', 'in', 'gt', 'lt'):
+            found['value'] = self.value
+        return found
 
     # -- serialization -------------------------------------------------------
     @property
@@ -355,6 +409,8 @@ def unsign_method(token, max_age=_MISSING):
 def serialize_rules(form, rules):
     serialized = []
     for rule in rules or ():
+        if isinstance(rule, dict):
+            rule = When.from_data(rule)
         if not isinstance(rule, When):
             raise ImproperlyConfigured('dynamic_actions holds When() rules, got %r'
                                        % (rule,))
