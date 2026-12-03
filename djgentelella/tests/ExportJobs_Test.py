@@ -221,7 +221,9 @@ class ExportJobTests(ExportJobBase, TestCase):
             for name in ('gt_export_job', 'gt_export_job_delete'):
                 method = self.client.post if 'delete' in name else self.client.get
                 self.assertEqual(method(reverse(name, args=[job.pk])).status_code, 404)
-        self.assertNotContains(self.client.get(reverse('gt_export_jobs')), 'P0')
+        # Its links, not a text the CSRF token may hold by chance.
+        self.assertNotContains(self.client.get(reverse('gt_export_jobs')),
+                               reverse('gt_export_job_file', args=[job.pk]))
         self.client.logout()
         self.assertEqual(self.client.get(reverse('gt_export_job_file', args=[job.pk]))
                          .status_code, 302)
