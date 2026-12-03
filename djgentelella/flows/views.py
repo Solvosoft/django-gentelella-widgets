@@ -29,11 +29,15 @@ from djgentelella.widgets import core as genwidgets
 
 
 class CommentForm(GTForm):
+    """The comment of a transition."""
+
     comment = forms.CharField(label=_('Comment'), required=False,
                               widget=genwidgets.Textarea(attrs={'rows': 3}))
 
 
 class ReassignForm(GTForm):
+    """To whom an object is assigned."""
+
     to_user = forms.ModelChoiceField(
         label=_('User'), required=False, widget=genwidgets.Select,
         queryset=get_user_model().objects.filter(is_active=True))
@@ -45,6 +49,7 @@ class ReassignForm(GTForm):
 
 
 def flow_or_404(name, request=None):
+    """The flow ``name`` of the Site of the request."""
     flow = get_flow(name, site=current_site(request))
     if flow is None:
         raise Http404()
@@ -61,21 +66,25 @@ def to_pk(flow, pk):
 
 
 def object_or_404(flow, request, pk):
+    """The object, if the flow lets the user reach it."""
     # get_queryset() is the flow's authorization rule for reaching an object:
     # anything outside it is a 404, which does not reveal it exists.
     return get_object_or_404(flow.get_queryset(request.user), pk=to_pk(flow, pk))
 
 
 def detail_url(flow, obj):
+    """The page of ``obj`` in the flow."""
     return reverse('flow_detail', args=[flow.name, obj.pk])
 
 
 def refuse(request, flow, obj, reason):
+    """Back to the page of ``obj``, with the reason."""
     messages.error(request, reason)
     return HttpResponseRedirect(detail_url(flow, obj))
 
 
 def safe_next(request, default):
+    """The ``next`` of the request when it stays in this host, or ``default``."""
     target = request.POST.get('next') or request.GET.get('next')
     if target and url_has_allowed_host_and_scheme(
             target, allowed_hosts={request.get_host()},
@@ -86,6 +95,7 @@ def safe_next(request, default):
 
 @login_required
 def flow_detail(request, flow, pk):
+    """The page of an object: its state, buttons and history."""
     flow = flow_or_404(flow, request)
     obj = object_or_404(flow, request, pk)
     flow, instance = flow._bound(obj)
@@ -113,6 +123,7 @@ def flow_detail(request, flow, pk):
 
 @login_required
 def flow_transition(request, flow, pk, transition):
+    """Run a transition, through its form when it has one."""
     flow = flow_or_404(flow, request)
     obj = object_or_404(flow, request, pk)
     flow, _instance = flow._bound(obj)
@@ -225,6 +236,7 @@ def flow_bulk(request, flow):
 
 @login_required
 def flow_inbox(request, flow):
+    """The objects waiting for the user."""
     flow = flow_or_404(flow, request)
     queryset = flow.inbox(request.user)
     now = timezone.now()
@@ -246,6 +258,7 @@ def flow_inbox(request, flow):
 
 @login_required
 def flow_diagram(request, flow):
+    """The diagram of a flow, or its graph as JSON."""
     flow = flow_or_404(flow, request)
     graph = flow.as_graph()
     if request.GET.get('format') == 'json':
@@ -302,6 +315,8 @@ def flow_control(request, flow, action, pk):
 
 # -- the task inbox ---------------------------------------------------------------
 class DelegateForm(GTForm):
+    """To whom a task is delegated."""
+
     to_user = forms.ModelChoiceField(
         label=_('User'), widget=genwidgets.Select,
         queryset=get_user_model().objects.filter(is_active=True))
@@ -310,21 +325,29 @@ class DelegateForm(GTForm):
 
 
 class RequestInfoForm(DelegateForm):
+    """Whom to ask for information on a task, and what."""
+
     comment = forms.CharField(label=_('What do you need to know?'),
                               widget=genwidgets.Textarea(attrs={'rows': 2}))
 
 
 class InfoForm(GTForm):
+    """The information that was asked for."""
+
     comment = forms.CharField(label=_('Answer'),
                               widget=genwidgets.Textarea(attrs={'rows': 2}))
 
 
 class CompleteForm(GTForm):
+    """The comment of a task that ends."""
+
     comment = forms.CharField(label=_('Comment'), required=False,
                               widget=genwidgets.Textarea(attrs={'rows': 2}))
 
 
 class TaskCommentForm(GTForm):
+    """A comment on a task."""
+
     text = forms.CharField(label=_('Comment'),
                            widget=genwidgets.Textarea(attrs={'rows': 2}))
 
@@ -403,6 +426,7 @@ def task_inbox(request):
 
 
 def task_or_404(request, pk):
+    """The task, if the user may see it."""
     task = get_object_or_404(Task, pk=pk)
     if not task.can_view(request.user):
         raise Http404()  # does not reveal the task exists
@@ -438,6 +462,7 @@ def task_form(task, data=None):
 
 
 def render_task(request, task, bound=None, status=200):
+    """The page of a task; ``bound`` holds the forms with errors, by action."""
     allowed = task.allowed_actions(request.user)
     bound = bound or {}
     flow = None
@@ -459,6 +484,7 @@ def render_task(request, task, bound=None, status=200):
 
 @login_required
 def task_detail(request, pk):
+    """The page of a task."""
     return render_task(request, task_or_404(request, pk))
 
 

@@ -130,12 +130,15 @@ class Deadline:
         self.actions = list(actions or [])
 
     def due(self, context):
+        """When it expires, for ``context``."""
         if callable(self.after):
             return self.after(context)
         return timezone.now() + self.after
 
 
 class Transition:
+    """A way from one activity to another."""
+
     def __init__(self, name, source, target, label=None, form=None, perms=None,
                  condition=None, actions=None, icon='', css_class='btn-primary',
                  help_text='', keep_assignment=False, log_exclude=None, auto=False,
@@ -170,10 +173,12 @@ class Transition:
 
     @property
     def from_any_state(self):
+        """Whether it leaves any state."""
         return ANY_STATE in self.source
 
     @property
     def bulkable(self):
+        """Whether it can run over many objects at once."""
         if self.auto:
             return False
         if self.bulk is not None:
@@ -203,6 +208,8 @@ class Button:
 
 
 class BulkResult:
+    """What a transition over many objects did."""
+
     def __init__(self):
         self.done = []
         #: ``[(obj, reason), ...]``
@@ -260,6 +267,7 @@ class Run:
         self._pending = []
 
     def context(self, transition=None, activity=None, data=None, task=None):
+        """The :class:`ActionContext` of this run."""
         return ActionContext(obj=self.obj, user=self.user,
                              data=self.data if data is None else data,
                              variables=self.instance.variables, request=self.request,
@@ -268,6 +276,7 @@ class Run:
 
     # -- tokens ---------------------------------------------------------------------
     def new_token(self, activity, scope=()):
+        """Add a token on ``activity``."""
         self.instance.token_seq += 1
         token = {'id': self.instance.token_seq, 'activity': activity,
                  'status': 'active', 'scope': list(scope)}
@@ -275,10 +284,12 @@ class Run:
         return token
 
     def token(self, token_id):
+        """The token ``token_id``, or ``None``."""
         return next((token for token in self.instance.tokens
                      if token['id'] == token_id), None)
 
     def remove(self, token):
+        """Take ``token`` away."""
         self.instance.tokens = [item for item in self.instance.tokens
                                 if item['id'] != token['id']]
 
@@ -290,6 +301,7 @@ class Run:
         self.remove(token)
 
     def log(self, kind, name, source, target, data=None, comment=''):
+        """Write a line of the log of the instance."""
         return FlowTransitionLog.objects.create(
             instance=self.instance, kind=kind, transition=name, source=source,
             target=target, user=_person(self.user), comment=comment,
@@ -371,6 +383,7 @@ class Run:
         return True
 
     def enter(self, token, target, depth=0):
+        """Put ``token`` on ``target`` and let the activity act."""
         self.arrive(token, target)
         self.act(token, depth)
 
@@ -438,6 +451,7 @@ class Run:
             return
 
     def fail(self, token, error):
+        """Leave ``token`` and the instance in error."""
         logger.warning('Flow %s, instance %s: %s failed: %s', self.flow.name,
                        self.instance.pk, token['activity'], error)
         token['status'] = 'error'
@@ -449,6 +463,7 @@ class Run:
 
     # -- parallel -------------------------------------------------------------------
     def fork(self, token, parallel):
+        """Replace ``token`` with one for each branch."""
         key = '%s#%d' % (parallel.id, token['id'])
         scope = token.get('scope', []) + [key]
         self.remove(token)
@@ -457,6 +472,7 @@ class Run:
             self.move(child, branch, data={'branch': branch})
 
     def join(self, token, join):
+        """Wait for the rest of the branches, or go on with one token."""
         scope = token.get('scope') or []
         if not scope:
             raise FlowError('%s: a join outside any parallel' % join.id)
@@ -493,6 +509,7 @@ class Run:
         return depth
 
     def start_subflow(self, token, subflow):
+        """Start the flow of a subflow activity."""
         child_flow = get_flow(subflow.flow, site=self.instance.site)
         if child_flow is None:
             raise FlowError('%s: no flow named %r' % (subflow.id, subflow.flow))
@@ -522,6 +539,7 @@ class Run:
             self.child_done(token, subflow, child)
 
     def child_done(self, token, subflow, child):
+        """Go on once the subflow ended."""
         self.instance.variables[subflow.id] = child.variables
         self.move(token, subflow.target(child), data={'child': child.pk,
                                                       'ended_in': child.state})
@@ -554,6 +572,7 @@ class Run:
             instance.completed_at = None
 
     def finish(self):
+        """Save the instance and tell that its state changed."""
         self.sync()
         instance = self.instance
         instance.variables = json_safe(instance.variables)
@@ -571,6 +590,8 @@ class Run:
 
 
 class Flow:
+    """Base of the flows: declares their activities and moves their instances."""
+
     #: Registry key; defaults to ``<app_label>.<ClassName>``.
     name = None
     title = ''
@@ -667,12 +688,14 @@ class Flow:
 
     # -- lookups ----------------------------------------------------------------
     def get_transition(self, name):
+        """The transition ``name``, or ``None``."""
         for transition in self.transitions:
             if transition.name == name:
                 return transition
         return None
 
     def state_label(self, state):
+        """The label of a state."""
         return self.state_labels.get(state, state)
 
     def state_badge(self, state):
@@ -683,10 +706,12 @@ class Flow:
                 'css_class': getattr(activity, 'css_class', '')}
 
     def deadline_for(self, state):
+        """The deadline of a state, or ``None``."""
         activity = self.activities.get(state)
         return self.deadlines.get(state) or getattr(activity, 'deadline', None)
 
     def is_final(self, state):
+        """Whether nothing leaves the state."""
         activity = self.activities.get(state)
         if activity is not None and not isinstance(activity, State):
             return False
@@ -766,10 +791,12 @@ class Flow:
 
     # -- reach ----------------------------------------------------------------------
     def view_permission(self):
+        """The permission that lets a user see the objects."""
         opts = self.model._meta
         return '%s.view_%s' % (opts.app_label, opts.model_name)
 
     def base_queryset(self):
+        """The objects before any authorization."""
         return self.model._default_manager.all()
 
     def get_queryset(self, user):
@@ -788,6 +815,7 @@ class Flow:
 
     # -- instances --------------------------------------------------------------
     def content_type(self):
+        """The content type of the model."""
         return ContentType.objects.get_for_model(self.model)
 
     def _lookup(self, obj):
@@ -795,11 +823,13 @@ class Flow:
                 'object_id': self.object_key(obj)}
 
     def get_instance(self, obj, create=True, user=None, request=None):
+        """The instance of ``obj``, started when there is none and ``create``."""
         if not create:
             return FlowInstance.objects.filter(**self._lookup(obj)).first()
         return self.start(obj, user, request=request)
 
     def initial_variables(self):
+        """The variables an instance starts with."""
         return copy.deepcopy(dict(self.variables or {}))
 
     def start(self, obj, user=None, variables=None, request=None, parent=None,
@@ -831,6 +861,7 @@ class Flow:
             return run.finish()
 
     def state(self, obj):
+        """The state of ``obj``; the initial one before it starts."""
         instance = self.get_instance(obj, create=False)
         return instance.state if instance else self.initial
 
@@ -850,12 +881,14 @@ class Flow:
         return {pk: found.get(key, self.initial) for key, pk in keys.items()}
 
     def history(self, obj):
+        """The log of ``obj``."""
         instance = self.get_instance(obj, create=False)
         if instance is None:
             return FlowTransitionLog.objects.none()
         return instance.log.select_related('user')
 
     def tasks(self, obj):
+        """The tasks of ``obj``."""
         instance = self.get_instance(obj, create=False)
         if instance is None:
             return Task.objects.none()
@@ -922,9 +955,11 @@ class Flow:
         return ok, reason
 
     def can_run(self, transition, obj, user, state=None):
+        """Whether ``user`` may run the transition now."""
         return self.check(transition, obj, user, state)[0]
 
     def available_transitions(self, obj, user):
+        """The transitions ``user`` may run now."""
         flow, instance = self._bound(obj)
         states = flow.active_states(instance)
         return [transition for transition in flow.transitions
@@ -1099,6 +1134,7 @@ class Flow:
         return result
 
     def bulk_transitions(self, user):
+        """The transitions ``user`` may try over many objects."""
         return [transition for transition in self.transitions
                 if transition.bulkable and self.may_attempt(transition, user)]
 
@@ -1133,6 +1169,7 @@ class Flow:
         return run.finish()
 
     def child_completed(self, instance, child):
+        """Tell ``instance`` that its subflow ``child`` ended."""
         instance = FlowInstance.objects.select_for_update().get(pk=instance.pk)
         if instance.status not in LIVE:
             return instance
@@ -1161,6 +1198,7 @@ class Flow:
             return rule(user)
 
     def can_control(self, user):
+        """Whether ``user`` may suspend, resume or cancel."""
         return user is not None and user.is_authenticated and user.has_perms(
             self.control_perms)
 
@@ -1183,6 +1221,7 @@ class Flow:
         return self._control(obj, user, 'suspend', change, comment)
 
     def resume(self, obj, user=None, comment=''):
+        """Go on with a suspended instance."""
         def change(flow, run, instance):
             if instance.status != SUSPENDED:
                 raise TransitionNotAllowed(_('The flow is not suspended.'))
@@ -1281,6 +1320,7 @@ class Flow:
 
     # -- assignment -----------------------------------------------------------------
     def can_reassign(self, user):
+        """Whether ``user`` may reassign."""
         return user.is_authenticated and user.has_perms(self.reassign_perms)
 
     def assignment_actions(self, obj, user):
@@ -1320,6 +1360,7 @@ class Flow:
         return self._assignment(obj, user, 'release', comment, change)
 
     def reassign(self, obj, user, to_user=None, to_group=None, comment=''):
+        """Give the object to another user or group."""
         def change(instance):
             instance.assigned_to = to_user
             instance.assigned_group = to_group
@@ -1668,6 +1709,7 @@ def get_flows(site=None):
 
 
 def current_site(request):
+    """The Site of ``request``, ``None`` without a request."""
     return get_current_site(request) if request is not None else None
 
 

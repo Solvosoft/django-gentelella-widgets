@@ -5,9 +5,7 @@ register = template.Library()
 
 @register.simple_tag(takes_context=True)
 def any_permission_required(context, *args, **kwargs):
-    """
-    This template tag check if the user have any permission in the list of perms
-    """
+    """This template tag check if the user have any permission in the list of perms"""
     perms = args
     user = context['request'].user
     if not user.is_authenticated:
@@ -20,9 +18,7 @@ def any_permission_required(context, *args, **kwargs):
 
 @register.simple_tag(takes_context=True)
 def all_permission_required(context, *args, **kwargs):
-    """
-    This template tag check if the user have all permissions in the list of perms
-    """
+    """This template tag check if the user have all permissions in the list of perms"""
 
     perms = args
     user = context['request'].user

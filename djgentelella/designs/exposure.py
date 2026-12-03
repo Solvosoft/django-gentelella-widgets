@@ -43,6 +43,8 @@ _state = {'generation': 0}
 
 @dataclass
 class Exposure:
+    """What a design may use of a model."""
+
     model: type
     fields: tuple = None
     exclude: tuple = ()
@@ -52,6 +54,7 @@ class Exposure:
 
     @property
     def label(self):
+        """The label of the model, ``app.Model``."""
         return self.model._meta.label
 
     def allows(self, name):

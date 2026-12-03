@@ -180,10 +180,12 @@ class QuantityUnitInput(MultiWidget):
 
     @property
     def choices(self):
+        """The units."""
         return self.widgets[1].choices
 
     @choices.setter
     def choices(self, value):
+        """The units."""
         self.widgets[1].choices = value
 
     def decompress(self, value):
@@ -223,6 +225,7 @@ class ComboboxInput(Select):
 
     @staticmethod
     def normalize(choices):
+        """The choices as ``(value, label)`` pairs."""
         return [choice if isinstance(choice, (list, tuple)) else (choice, choice)
                 for choice in choices]
 

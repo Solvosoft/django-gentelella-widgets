@@ -26,6 +26,7 @@ class Refused(Exception):
 
 
 def can_preview(user):
+    """Whether ``user`` may see a page that is not published."""
     return user is not None and user.has_perm(CHANGE_PERMISSION)
 
 
@@ -145,6 +146,7 @@ def choose_parent(request, page, resolved):
 
 
 def design_page(request, path):
+    """Serve the page at ``path``."""
     page, parent_pk = find_page(path, get_current_site(request))
     if page is None:
         raise Http404(_('No page at this path.'))

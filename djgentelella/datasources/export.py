@@ -105,6 +105,7 @@ def register_exporter_resolver(resolver):
 
 
 def unregister_exporter_resolver(resolver):
+    """Forget a resolver, if it is registered."""
     if resolver in EXPORTER_RESOLVERS:
         EXPORTER_RESOLVERS.remove(resolver)
 
@@ -251,10 +252,12 @@ def handle_export(source, request, params, fmt, *, use_handler=True):
 
 
 def filename(source, ext):
+    """The name of the exported file."""
     return '%s.%s' % (slugify(source.name.replace('.', '-')) or 'export', ext)
 
 
 def attachment(response, source, ext):
+    """``response`` with the headers that download it."""
     response['Content-Disposition'] = 'attachment; filename="%s"' % filename(
         source, ext)
     return response
@@ -620,6 +623,7 @@ def highlight_formula(column, cell, flt):
 
 
 def highlight_color(css):
+    """The colour of a highlight, taken from its CSS classes."""
     css = str(css or '')
     for name in css.split():
         if name in HIGHLIGHT_COLORS:

@@ -1,6 +1,4 @@
-"""
-Synchronous backend — sends emails directly in the current process.
-"""
+"""Synchronous backend — sends emails directly in the current process."""
 
 from djgentelella.async_notification.backends.base import NotificationBackend
 from djgentelella.async_notification.models import NewsLetterTask

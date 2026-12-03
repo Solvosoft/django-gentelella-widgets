@@ -348,9 +348,7 @@ DEFAULT_MODEL_USER_FIELD_BLANK = getattr(
 
 
 class ChunkedUpload(AbstractChunkedUpload):
-    """
-    Default chunked upload model.
-    """
+    """Default chunked upload model."""
 
     user = models.ForeignKey(
         USER_MODEL_BASE,
@@ -430,9 +428,7 @@ class HistoryRelation(models.Model):
 
 # Trash
 class Trash(models.Model):
-    """
-    Trash generic. Each row represents an instance deleted.
-    """
+    """Trash generic. Each row represents an instance deleted."""
 
     content_type = models.ForeignKey(
         ContentType, on_delete=models.PROTECT, verbose_name=_('Content type')
@@ -475,9 +471,7 @@ class Trash(models.Model):
         self.delete()  # delete the instance of trash
 
     def hard_delete(self):
-        """
-        Permanent deletion of the original object and then the trash entry.
-        """
+        """Permanent deletion of the original object and then the trash entry."""
         obj = self.content_object
 
         # An orphan row -- its object was hard-deleted elsewhere -- has

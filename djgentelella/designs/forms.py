@@ -85,6 +85,8 @@ class DesignLOVField(LOVChoiceField):
 
 
 class DesignLOVIntegerField(LOVIntegerChoiceField):
+    """A LOV of integers that keeps the current value by default."""
+
     def __init__(self, *args, **kwargs):
         kwargs.setdefault('keep_current', True)
         super().__init__(*args, **kwargs)
@@ -92,6 +94,8 @@ class DesignLOVIntegerField(LOVIntegerChoiceField):
 
 @dataclass
 class FormFieldBuild:
+    """Build of a field of a form."""
+
     name: str
     kind: str
     #: Key of :data:`djgentelella.forms.widgetmap.WIDGETS`.
@@ -102,6 +106,7 @@ class FormFieldBuild:
     options: dict = field(default_factory=dict)
 
     def widget_instance(self):
+        """The widget of the field, with its options."""
         if self.options:
             return widgetmap.build_widget(self.widget, self.options,
                                           lookup=self.lookup)
@@ -113,6 +118,8 @@ class FormFieldBuild:
 
 @dataclass
 class FormBuild:
+    """Build of a form over a model."""
+
     key: str
     model: type
     render: str = 'as_horizontal'
@@ -125,14 +132,17 @@ class FormBuild:
 
     @property
     def model_name(self):
+        """The name of the model."""
         return self.model.__name__
 
     @property
     def class_name(self):
+        """The name of the form class."""
         return camel(self.key) + 'Form'
 
     @property
     def field_names(self):
+        """The names of the fields, in order."""
         return [form_field.name for form_field in self.fields]
 
     @cached_property

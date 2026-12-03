@@ -139,11 +139,14 @@ class NotifyAction:
 
     @property
     def email(self):
+        """Whether the notice is an email."""
         return self.kind == 'email'
 
 
 @dataclass
 class NotifyBuild:
+    """The notices a component sends when its rows change."""
+
     model: type
     actions: list = field(default_factory=list)
     #: The fields of the row the texts can read (those its exposure allows).
@@ -151,9 +154,11 @@ class NotifyBuild:
 
     @property
     def events(self):
+        """The events some action waits for."""
         return [action.event for action in self.actions]
 
     def actions_for(self, event):
+        """The actions of an event."""
         return [action for action in self.actions if action.event == event]
 
 
@@ -224,6 +229,7 @@ class ObjectManagementBuild(DataBuild):
 
     @property
     def inline(self):
+        """Whether the rows belong to the object of the page."""
         return self.parent_field is not None
 
     @property
@@ -266,6 +272,7 @@ class ChartBuild(DataBuild):
 
     @property
     def circular(self):
+        """Whether the chart has no axes."""
         return self.chart in ('pie', 'doughnut')
 
 

@@ -1,6 +1,4 @@
-"""
-Celery backend — dispatches notifications as Celery tasks.
-"""
+"""Celery backend — dispatches notifications as Celery tasks."""
 
 from djgentelella.async_notification.backends.base import NotificationBackend
 from djgentelella.async_notification.models import EmailNotification, NewsLetterTask

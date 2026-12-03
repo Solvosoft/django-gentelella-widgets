@@ -71,6 +71,7 @@ ARGUMENTS = {
 
 
 def actions(specs):
+    """The actions of a JSON definition."""
     return [guard_action(action_from_json(spec), 'call action')
             for spec in specs or ()]
 
@@ -85,11 +86,13 @@ def guarded_cases(cases, activity_id):
 
 
 def deadline(spec):
+    """The deadline of a JSON definition."""
     return Deadline(to_timedelta(spec['after']), transition=spec.get('transition'),
                     actions=actions(spec.get('actions')))
 
 
 def activity(spec):
+    """An activity of a JSON definition."""
     kind = spec.get('type', 'state')
     extra = sorted(set(spec) - set(COMMON) - set(ARGUMENTS[kind]))
     if extra:
@@ -113,6 +116,7 @@ def activity(spec):
 
 
 def transition(spec):
+    """A transition of a JSON definition."""
     kwargs = {key: value for key, value in spec.items()
               if key not in ('name', 'source', 'target', 'actions', 'form')}
     if 'condition' in kwargs:

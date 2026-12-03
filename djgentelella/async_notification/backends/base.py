@@ -1,6 +1,4 @@
-"""
-Base backend class for notification dispatch.
-"""
+"""Base backend class for notification dispatch."""
 
 
 class NotificationBackend:

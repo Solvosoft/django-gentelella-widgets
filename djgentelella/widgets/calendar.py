@@ -96,6 +96,7 @@ class CalendarInput(TextInput):
         return context
 
     def events_to_json(self, events):
+        """The events as the calendar reads them."""
         events_serializer = EventSerializer(data=list(events), many=True)
         if events_serializer.is_valid(raise_exception=True):
             return json.dumps(events_serializer.data)

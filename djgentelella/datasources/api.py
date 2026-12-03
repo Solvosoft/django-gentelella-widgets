@@ -161,6 +161,8 @@ class DataSourceView(SafeParsersMixin, APIView):
 
 
 class DataSourceInfoView(DataSourceView):
+    """The name, the label and the columns of a source."""
+
     def get_params(self, request):
         return None
 
@@ -180,6 +182,8 @@ class DataSourceInfoView(DataSourceView):
 
 
 class DataSourceRowsView(DataSourceView):
+    """A page of rows of a source."""
+
     def answer(self, request, source, params):
         data = request.data if request.method == 'POST' and hasattr(
             request.data, 'get') else request.query_params
@@ -222,16 +226,22 @@ class DataSourceRowsView(DataSourceView):
 
 
 class DataSourceAggregateView(DataSourceView):
+    """Aggregates of a source by group."""
+
     def answer(self, request, source, params):
         return Response(aggregate(source, request, params))
 
 
 class DataSourcePivotView(DataSourceView):
+    """A source crossed by two columns."""
+
     def answer(self, request, source, params):
         return Response(pivot(source, request, params))
 
 
 class DataSourceFacetsView(DataSourceView):
+    """The values of some columns of a source, with their counts."""
+
     def answer(self, request, source, params):
         # ?columns=a,b; in a POST body it is "facets", because "columns" is
         # the parameter that picks the columns of the rows.
@@ -246,6 +256,8 @@ class DataSourceFacetsView(DataSourceView):
 
 
 class DataSourceExportView(DataSourceView):
+    """A source as a file."""
+
     #: Whether ``GT_DATASOURCE_EXPORT_HANDLER`` gets the export first; a
     #: subclass that must always answer the file itself sets it to False.
     use_export_handler = True

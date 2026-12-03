@@ -103,14 +103,17 @@ class UserUploadMixin:
             self.keep_upload = keep_upload
 
     def bind_user(self, user):
+        """Only the uploads of ``user`` are taken."""
         self.user = user
 
     def upload_value(self, upload):
+        """The value of a finished upload."""
         if self.keep_upload:
             return upload
         return super().upload_value(upload)
 
     def get_upload(self, token):
+        """The finished upload of the user, or ``None``."""
         user = self.user
         if user is None or not user.is_authenticated:
             return None
@@ -146,9 +149,7 @@ def update_kwargs(attrs, widget, base_class='form-control '):
 
 
 class Input(DJInput):
-    """
-    Base class for all <input> widgets.
-    """
+    """Base class for all <input> widgets."""
 
     template_name = 'gentelella/widgets/input.html'
 
@@ -356,9 +357,7 @@ class UserFileInput(UserUploadMixin, FileInput):
 
 
 class ImageRecordInput(DJFileInput):
-    """
-    You can set the preview size using data-width and data-height.
-    """
+    """You can set the preview size using data-width and data-height."""
 
     needs_multipart_form = True
     template_name = 'gentelella/widgets/record_photo.html'
@@ -585,12 +584,14 @@ class DateFormatConverter:
     }
 
     def convert_python_to_js(self, value):
+        """A Python date format as moment.js writes it."""
         for key in self.JS_FORMATS:
             js_key = self.JS_FORMATS[key]
             value = js_key.join(value.split(key))
         return value
 
     def get_format_js(self):
+        """The format of the active language as moment.js writes it."""
         self.format = formats.get_format(self.format_key)[0]
         return self.convert_python_to_js(self.format)
 
@@ -737,9 +738,11 @@ class AddPermissionMixin:
         return attrs
 
     def bind_user(self, user):
+        """The user the add button is checked for."""
         self.user = user
 
     def user_can_add(self):
+        """Whether the add button is shown."""
         if self.can_add is not None:
             return bool(self.can_add)
         if not self.add_perms:

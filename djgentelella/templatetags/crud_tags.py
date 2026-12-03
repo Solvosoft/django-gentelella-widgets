@@ -21,9 +21,7 @@ else:
 
 @register.filter
 def get_attr(obj, attr):
-    """
-    Filter returns obj attribute.
-    """
+    """Filter returns obj attribute."""
     return getattr(obj, attr)
 
 
@@ -134,9 +132,7 @@ def crud_fields(obj, fields=None):
 
 @register_tag
 def get_fields(model, fields=None):
-    """
-    Assigns fields for model.
-    """
+    """Assigns fields for model."""
     include = [f.strip() for f in fields.split(',')] if fields else None
     return utils.get_fields(
         model,

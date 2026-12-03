@@ -42,6 +42,7 @@ TYPES = {
 
 
 def resolve_ref(ref, root):
+    """The definition a local ``$ref`` names."""
     prefix = '#/$defs/'
     if not ref.startswith(prefix):
         raise ValueError('Only local "#/$defs/..." references are supported: %s' % ref)

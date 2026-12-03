@@ -3,12 +3,16 @@ from django.contrib.auth.views import LoginView, LogoutView
 
 
 class GentelellaLoginView(LoginView):
+    """The login page."""
+
     #: Public (:func:`djgentelella.public.is_public_view`).
     gt_public = True
     template_name = 'gentelella/registration/login.html'
 
 
 class GentelellaLogoutView(LogoutView):
+    """The logout page."""
+
     gt_public = True
     http_method_names = ['get', 'post', 'options']
     template_name = 'gentelella/registration/logout.html'

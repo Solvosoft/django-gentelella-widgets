@@ -521,6 +521,7 @@ def scope_groups(user, obj=None, site=None):
 
 
 def scope_group_pks(user, obj=None, site=None):
+    """The primary keys of :func:`scope_groups`."""
     return {group.pk for group in scope_groups(user, obj, site)}
 
 
@@ -552,6 +553,7 @@ class ScopeMiddleware:
         return self.wrap(request, response)
 
     def wrap(self, request, response):
+        """``response`` with its streaming content inside the scope too."""
         if getattr(response, 'streaming', False):
             content = response.streaming_content
             response.streaming_content = _within_async(request, content) \

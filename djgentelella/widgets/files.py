@@ -75,6 +75,7 @@ class FileChunkedUpload(FileInput):
         return ''
 
     def parse_value(self, value):
+        """The value sent as a dict with ``url``, ``token`` or ``actions``."""
         dev = upload_token(value)
         if dev is None:
             if value:

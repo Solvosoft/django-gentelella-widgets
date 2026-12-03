@@ -83,6 +83,7 @@ def refresh_config(build):
 
 
 def refused(status):
+    """The JSON answer, never cached, of a refresh that is refused."""
     response = JsonResponse({'detail': _('Not found.') if status == 404 else
                              _('You do not have permission to perform this action.')},
                             status=status)

@@ -24,9 +24,7 @@ ALL_ACTIONS = LIST_ACTIONS + INSTANCE_ACTIONS
 
 
 def crud_url_name(model, action, prefix=None):
-    """
-    Returns url name for given model and action.
-    """
+    """Returns url name for given model and action."""
     if prefix is None:
         prefix = ''
     app_label = model._meta.app_label
@@ -35,9 +33,7 @@ def crud_url_name(model, action, prefix=None):
 
 
 def get_fields(model, include=None):
-    """
-    Returns ordered dict in format 'field': 'verbose_name'
-    """
+    """Returns ordered dict in format 'field': 'verbose_name'"""
     fields = OrderedDict()
     info = model._meta
     if include:  # self.model._meta.get_field(fsm_field_name)

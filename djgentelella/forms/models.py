@@ -7,6 +7,8 @@ from .forms import GTForm
 
 
 class HelpForm(GTForm, forms.ModelForm):
+    """A help text of a page."""
+
     class Meta:
         model = Help
         fields = ['help_title', 'help_text']

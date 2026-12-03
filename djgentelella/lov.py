@@ -56,6 +56,8 @@ _registry = {}
 
 
 class LOV:
+    """A named list of values, its parameters and who may read it."""
+
     def __init__(self, name, func, depends_on=(), perms=(), login_required=True,
                  page_size=20, all_values=None, owner='', overridable=False):
         if isinstance(depends_on, str) or isinstance(perms, str):
@@ -335,4 +337,5 @@ class MissingLOV(LOV):
 
 
 def unregister_lov(name):
+    """Forget the list ``name``, if there is one."""
     _registry.pop(name, None)

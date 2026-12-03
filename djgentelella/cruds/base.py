@@ -220,9 +220,7 @@ class CRUDMixin(object):
             context['url_%s' % action] = url
 
     def get_context_data(self, **kwargs):
-        """
-        Adds available urls and names.
-        """
+        """Adds available urls and names."""
 
         context = super(CRUDMixin, self).get_context_data(**kwargs)
         context.update({

@@ -16,6 +16,8 @@ from djgentelella.flows.views import visible_tasks
 
 @register_datasource
 class TaskDataSource(ModelDataSource):
+    """The tasks of the flows the user may see."""
+
     model = Task
     name = 'flows.tasks'
     label = _('Tasks')

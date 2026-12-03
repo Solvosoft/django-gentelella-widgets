@@ -63,6 +63,8 @@ __all__ = ['ObjectConditionResolver', 'ResolvedNode', 'ResolvedPage',
 
 @dataclass
 class ResolvedNode:
+    """A node of a document with its component and its build."""
+
     id: str
     type: str
     path: str
@@ -92,6 +94,8 @@ class ResolvedNode:
 
 @dataclass
 class ResolvedPage:
+    """A document ready to be served."""
+
     document: dict
     root: ResolvedNode
     #: ``{node id: ResolvedNode}``.
@@ -123,13 +127,16 @@ class ResolvedPage:
 
     @property
     def title(self):
+        """``meta.title``."""
         return self.document['meta']['title']
 
     @property
     def assets(self):
+        """The assets of the document."""
         return self.document.get('assets') or {}
 
     def walk(self, node=None):
+        """``node`` (the root by default) and all that is under it."""
         node = self.root if node is None else node
         yield node
         for child in node.children:
@@ -213,6 +220,7 @@ class ResolvedPage:
         return found.model if found is not None else None
 
     def has_permission(self, user):
+        """Whether ``user`` has the permissions of the page."""
         return not self.permissions or (
             user is not None and user.has_perms(self.permissions))
 
@@ -706,6 +714,7 @@ class ObjectConditionResolver:
         self.request = request
 
     def resolve(self, path):
+        """Resolve ``path`` and check the conditions that need the object."""
         match = self.resolver.resolve(path)
         obj = None
         model = self.resolved.parent_model

@@ -242,6 +242,8 @@ def group_q(user, field, site_field, rows):
 
 
 class TaskQuerySet(models.QuerySet):
+    """Tasks, by state and user."""
+
     def open(self):
         return self.filter(state__in=Task.OPEN)
 
@@ -598,6 +600,8 @@ class Task(models.Model):
 
 
 class TaskComment(models.Model):
+    """A comment on a task."""
+
     task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name='comments')
     user = models.ForeignKey(USER_MODEL_BASE, null=True, blank=True,
                              on_delete=models.SET_NULL, verbose_name=_('User'))
@@ -614,6 +618,8 @@ class TaskComment(models.Model):
 
 
 class TaskHistory(models.Model):
+    """Something that happened to a task."""
+
     ACTIONS = [
         ('create', _('Created')),
         ('claim', _('Claimed')),

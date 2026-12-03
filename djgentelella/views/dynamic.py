@@ -57,6 +57,7 @@ def _valid_data(data):
 
 @require_POST
 def dynamic_action_view(request):
+    """Answer the server side of a dynamic action."""
     try:
         body = json_loads(request.body)
     except (ValueError, UnicodeDecodeError):
@@ -114,6 +115,7 @@ def dynamic_action_view(request):
 
 @require_GET
 def lov_view(request, name):
+    """A page of a list of values, as JSON."""
     try:
         lov = get_lov(name, get_current_site(request), request)
     except LookupError:

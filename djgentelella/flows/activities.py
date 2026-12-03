@@ -38,6 +38,8 @@ class FlowError(Exception):
 
 
 class Activity:
+    """Base of the points of a flow an instance may be at."""
+
     type = ''
     #: Moves on by itself; never the target of a person's transition.
     automatic = True

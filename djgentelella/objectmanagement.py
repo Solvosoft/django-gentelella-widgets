@@ -24,6 +24,9 @@ logger = logging.getLogger(__name__)
 
 
 class BaseObjectManagement(SafeParsersMixin, viewsets.ModelViewSet):
+    """Base of the APIs behind the ObjectCRUD tables; ``serializer_class`` is by
+    action."""
+
     serializer_class = {
         'list': None,
         'create': None,
@@ -181,12 +184,14 @@ class BaseObjectManagement(SafeParsersMixin, viewsets.ModelViewSet):
 
     @action(detail=True, methods=['get'])
     def get_values_for_update(self, request, *args, **kwargs):
+        """The values the update form starts with."""
         instance = self.get_object()
         serializer = self.get_serializer(instance)
         return Response(serializer.data)
 
     @action(detail=False, methods=['get'])
     def detail_template(self, request, *args, **kwargs):
+        """The title and the body of the detail dialog, as doT templates."""
         data = {
             'title': 'Name <% it.name %>',
             'template': 'Description: <% it.description | safe  %>'
@@ -282,6 +287,8 @@ class BaseInlineObjectManagement(ParentObjectMixin, BaseObjectManagement):
 
 
 class AuthAllPermBaseObjectManagement(BaseObjectManagement):
+    """An API that asks for all the ``perms`` of each action."""
+
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     perms = {
         'list': [],
@@ -294,6 +301,8 @@ class AuthAllPermBaseObjectManagement(BaseObjectManagement):
 
 
 class AuthAnyPermBaseObjectManagement(BaseObjectManagement):
+    """An API that asks for one of the ``perms`` of each action."""
+
     authentication_classes = (TokenAuthentication, SessionAuthentication)
     perms = {
         'list': [],

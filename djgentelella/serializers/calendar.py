@@ -67,9 +67,7 @@ class EventSerializer(serializers.Serializer):
     extendedProps = serializers.JSONField(required=False)
 
     def validate(self, data):
-        """
-        Check that start is before end.
-        """
+        """Check that start is before end."""
         date_values = {'start', 'end'}
         time_values = {'startTime', 'endTime'}
         if data:

@@ -150,8 +150,8 @@ def top_menu(context, *args, **kwargs):
 
 
 def render_sidebar_item(item, father_pos=0, level=0, env=None, widget_list=None):
-    """An item of the side menu with its children; empty when the user may not see it.
-"""
+    """An item of the side menu with its children; empty when the user may not see
+    it."""
     env = {} if env is None else env
     widget_list = [] if widget_list is None else widget_list
     item = validate_menu_item(item, env)

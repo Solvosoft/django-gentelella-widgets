@@ -175,9 +175,11 @@ class ResolveContext:
         return clone
 
     def error(self, path, message):
+        """Report an error at ``path``."""
         self.errors.append(Error(path, str(message)))
 
     def has_errors_under(self, path):
+        """Whether ``path`` or something inside it has an error."""
         return any(error.path == path or error.path.startswith(path + '.')
                    or error.path.startswith(path + '[') for error in self.errors)
 

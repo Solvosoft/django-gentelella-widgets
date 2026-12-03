@@ -64,9 +64,7 @@ class EraSerializer(serializers.Serializer):
 
 
 class GTimelineBase(serializers.Serializer):
-    """
-    See: https://timeline.knightlab.com/docs/json-format.html#json-slide
-    """
+    """See: https://timeline.knightlab.com/docs/json-format.html#json-slide"""
 
     title = SlideSerializer(required=False)
     events = SlideSerializer(many=True)

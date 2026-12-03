@@ -29,6 +29,7 @@ def sensitive_names():
 
 
 def is_sensitive(name):
+    """Whether the name of a field says its value is a secret."""
     name = str(name).lower().replace('-', '_')
     return any(part in name for part in sensitive_names())
 

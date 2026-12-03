@@ -178,6 +178,8 @@ def key_of(value):
 
 @dataclass
 class TreeBuild(RegionBuild):
+    """Build of a tree."""
+
     #: The column of the id the parents name; '' is the primary key.
     id_field: str = ''
     parent_field: str = ''
@@ -190,6 +192,7 @@ class TreeBuild(RegionBuild):
 
     @property
     def id_name(self):
+        """The column of the ids."""
         return self.id_field or 'pk'
 
     def read_columns(self):
@@ -472,6 +475,7 @@ class TreeComponent(RegionComponent):
 
     @staticmethod
     def related_model(build, name):
+        """The model the field ``name`` points to, or ``None``."""
         return getattr(model_field_of(build.model, name), 'related_model', None)
 
     def config(self, build, rctx):
@@ -491,6 +495,8 @@ class TreeComponent(RegionComponent):
 
 @dataclass
 class TimelineBuild(RegionBuild):
+    """Build of a timeline."""
+
     start_field: str = ''
     end_field: str = ''
     description_field: str = ''
@@ -614,6 +620,7 @@ class TimelineViewSet(RegionMixin, viewsets.ViewSet):
 
     @staticmethod
     def moment(params, name):
+        """The date of a parameter; ValidationError when it is not one."""
         text = params.get(name)
         if not text:
             return None
@@ -671,6 +678,8 @@ class TimelineComponent(RegionComponent):
 
 @dataclass
 class MetricsBuild(RegionBuild):
+    """Build of a row of metrics."""
+
     #: ``[{'key', 'label', 'fn', 'column', 'filters', 'format', 'decimals',
     #: 'prefix', 'suffix', 'icon', 'compare', 'higher_is_better',
     #: 'condition'}]``, normalized.
@@ -989,6 +998,7 @@ class MetricsComponent(RegionComponent):
                 build.metrics.append(metric)
 
     def resolve_metric(self, build, spec, rctx, where, columns):
+        """A metric, normalized, once its column and function are checked."""
         fn = spec.get('fn', 'count')
         name = spec.get('column') or ''
         if name:

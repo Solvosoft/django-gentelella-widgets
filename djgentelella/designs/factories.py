@@ -134,6 +134,7 @@ _lock = threading.Lock()
 
 
 def clear_cache():
+    """Forget the classes built so far."""
     with _lock:
         _cache.clear()
 
@@ -613,6 +614,7 @@ class GTFiltersMixin:
     gtfilters_fields = ()
 
     def get_gtfilters_fields(self):
+        """The fields ``gtfilters`` may filter by."""
         return list(self.gtfilters_fields)
 
     def filter_queryset(self, queryset):

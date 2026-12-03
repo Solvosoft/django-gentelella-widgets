@@ -257,6 +257,7 @@ def resolve(target, context):
 
 
 def recipients(spec, context):
+    """The users ``spec`` names, alone or in a list."""
     specs = spec if isinstance(spec, (list, tuple)) else [spec]
     return [found for item in specs for found in resolve(item, context)]
 
@@ -287,6 +288,7 @@ def render(text, context):
 
 
 def detail_url(context):
+    """The page of the object of ``context``, ``#`` without one."""
     if context.flow is None or context.obj is None:
         return '#'
     try:
@@ -306,6 +308,7 @@ def register_action(cls):
 
 
 def get_action(name):
+    """The action registered as ``name``."""
     try:
         return _registry[name]
     except KeyError:
@@ -313,6 +316,7 @@ def get_action(name):
 
 
 def get_actions():
+    """A copy of the registry of actions."""
     return dict(_registry)
 
 
@@ -340,6 +344,8 @@ RECIPIENTS = {'type': ['string', 'array'], 'items': {'type': 'string'}}
 
 
 class Action:
+    """Base of what a transition or an activity does."""
+
     #: The registry key, the ``"action"`` of the JSON form.
     name = ''
     #: JSON Schema of the props (the keyword arguments of ``__init__``).
@@ -350,6 +356,7 @@ class Action:
     assigns = False
 
     def run(self, context):
+        """Do it. ``context`` is an :class:`ActionContext`."""
         raise NotImplementedError
 
 

@@ -522,9 +522,11 @@ class FlowKanbanViewSet(row_buttons.RowButtonsMixin, SafeParsersMixin,
             raise Http404()
 
     def queryset(self):
+        """The objects of the board the user may reach."""
         return board_queryset(self.flow, self.build, self.request)
 
     def get_object(self, pk):
+        """The object ``pk`` of the board, or a 404."""
         try:
             key = self.build.model._meta.pk.to_python(pk)
         except (ValidationError, ValueError):
@@ -535,10 +537,12 @@ class FlowKanbanViewSet(row_buttons.RowButtonsMixin, SafeParsersMixin,
         return obj
 
     def card_html(self, obj):
+        """The card of ``obj``, rendered."""
         moves = moves_for(self.flow, self.build, self.request.user)
         return render_cards([self.card_of(obj, moves)], self.build)
 
     def card_of(self, obj, moves):
+        """The data of the card of ``obj``."""
         return card(self.flow, self.build, obj, moves, self.request,
                     self.base_url())
 
@@ -561,6 +565,7 @@ class FlowKanbanViewSet(row_buttons.RowButtonsMixin, SafeParsersMixin,
         return self.get_object(pk)
 
     def transition_or_404(self, name):
+        """A transition the board offers."""
         step = self.flow.get_transition(name or '')
         if step is None or step.auto or step.target not in self.build.states:
             raise Http404()
@@ -620,6 +625,7 @@ class FlowKanbanViewSet(row_buttons.RowButtonsMixin, SafeParsersMixin,
                          'refused': refused, 'detail': detail})
 
     def forms_for(self, step, obj, data=None, files=None):
+        """The form of the transition, if it has one, and that of the comment."""
         form = None
         if step.form is not None:
             kwargs = {'prefix': FORM_PREFIX}
@@ -629,12 +635,14 @@ class FlowKanbanViewSet(row_buttons.RowButtonsMixin, SafeParsersMixin,
         return form, CommentForm(data, prefix=FORM_PREFIX + '_comment')
 
     def form_html(self, step, obj, form, comment):
+        """The forms of a transition, rendered."""
         return render_to_string('gtdesigns/components/flow_kanban_form.html', {
             'transition': step, 'object': obj, 'form': form, 'comment_form': comment,
             'source': self.flow.state_label(obj.flow_state),
             'target': self.flow.state_label(step.target)}, request=self.request)
 
     def refused(self, reason):
+        """The 403 of a move that is not allowed."""
         return Response({'detail': str(reason) or _('The card could not be moved.')},
                         status=403)
 

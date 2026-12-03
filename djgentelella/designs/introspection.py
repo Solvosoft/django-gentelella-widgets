@@ -23,6 +23,7 @@ SINGLE_RELATIONS = ('fk', 'o2o')
 
 
 def model_label(model):
+    """The label of a model, ``app.Model``."""
     return model._meta.label
 
 
@@ -34,6 +35,7 @@ def _plain(value):
 
 
 def describe_field(field):
+    """What an editor needs to know of a model field."""
     kind = widgetmap.field_type(field)
     description = {
         'name': field.name,
@@ -121,6 +123,7 @@ def is_form_field(description):
 
 
 def widget_choices(description):
+    """The widgets a described field may use."""
     return widgetmap.widget_choices(field_kind(description))
 
 

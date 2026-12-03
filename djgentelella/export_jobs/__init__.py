@@ -19,6 +19,7 @@ HANDLER = 'djgentelella.export_jobs.handler'
 
 
 def enabled():
+    """Whether the exports of the data sources go through the background jobs."""
     value = getattr(settings, 'GT_DATASOURCE_EXPORT_HANDLER', None)
     return value == HANDLER or value is handler
 

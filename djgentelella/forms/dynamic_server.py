@@ -143,6 +143,7 @@ def _apply(state, action, clear):
 
 
 def dropped(state):
+    """Whether a field in this state is not taken from what was sent."""
     return bool(state.get('hidden') or state.get('disabled'))
 
 

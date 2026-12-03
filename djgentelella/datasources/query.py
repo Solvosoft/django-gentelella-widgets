@@ -479,6 +479,7 @@ def filter_q(source, request, flt, colmap=None, model=None):
 
 def apply_filters(source, request, queryset, filters, colmap=None,
                   skip_columns=()):
+    """``queryset`` with the filters, save those of ``skip_columns``."""
     colmap = colmap if colmap is not None else source.column_map(request)
     for flt in filters:
         if flt.get('column') in skip_columns:
@@ -500,6 +501,8 @@ def _filter(queryset, *args, **kwargs):
 # -- search -----------------------------------------------------------------
 
 def use_fulltext(source, queryset):
+    """Whether to search with PostgreSQL; ValidationError when the source demands it and
+    it is not there."""
     mode = getattr(source, 'search_mode', 'auto')
     if mode == 'icontains':
         return False
@@ -561,6 +564,7 @@ def fulltext_query(text, config=None):
 # -- ordering ---------------------------------------------------------------
 
 def ordering_args(colmap, ordering):
+    """The ordering, once each column is known to be sortable."""
     result = []
     for item in ordering:
         if not isinstance(item, str) or not item.lstrip('-'):
@@ -1012,6 +1016,7 @@ def value_labels(source, request, column, values, model=None):
 
 
 def period_label(period, value):
+    """The text of a date cut to a period."""
     if value is None:
         return _('Empty')
     if isinstance(value, datetime.datetime):

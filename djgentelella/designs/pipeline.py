@@ -374,6 +374,7 @@ def process(name, *, kind, schema=None, label='', description='', tags=(),
 
 
 def unregister_process(name):
+    """Forget the process ``name``, if there is one."""
     with _lock:
         if _registry.pop(name, None) is not None:
             _bump()
@@ -421,6 +422,8 @@ def _choices_schema(found):
 
 @dataclass
 class StepBuild:
+    """Build of a step of a pipeline."""
+
     name: str
     kind: str
     process: Process
@@ -484,6 +487,7 @@ class PipelineBuild:
     model: type = None
 
     def steps_of(self, kind):
+        """The steps of a kind."""
         return [step for step in self.steps if step.kind == kind]
 
     def __bool__(self):
@@ -943,6 +947,7 @@ class PipelineContext:
 
     @property
     def has_errors(self):
+        """Whether some step reported an error."""
         return bool(self.errors)
 
     def _check_writable(self, field_name):
@@ -979,9 +984,11 @@ class PipelineResult:
 
     @property
     def ok(self):
+        """Whether there were no errors."""
         return not self.errors
 
     def field_errors(self):
+        """``{field: [message]}``."""
         result = {}
         for name, message in self.errors:
             if name is not None:
@@ -989,6 +996,7 @@ class PipelineResult:
         return result
 
     def general_errors(self):
+        """The messages that belong to no field."""
         return [message for name, message in self.errors if name is None]
 
 
@@ -1246,6 +1254,7 @@ class PipelineFormMixin:
     pipeline_node = None
 
     def get_pipeline(self, form=None):
+        """The pipeline, built for the fields of ``form``."""
         return _built(self, self.pipeline,
                       form_fields=list(form.fields) if form is not None else None)
 
@@ -1283,6 +1292,7 @@ class PipelineViewSetMixin:
     pipeline_redirect = None
 
     def get_pipeline(self, serializer=None):
+        """The pipeline, built for the writable fields of ``serializer``."""
         fields = None
         if serializer is not None:
             fields = [name for name, item in serializer.fields.items()
@@ -1290,6 +1300,7 @@ class PipelineViewSetMixin:
         return _built(self, self.pipeline, form_fields=fields)
 
     def pipeline_save(self, serializer, save):
+        """Run ``save`` inside the pipeline, or alone when there is none."""
         found = self.get_pipeline(serializer)
         if not found:
             save()
@@ -1325,6 +1336,7 @@ class PipelinePageMixin:
     pipeline_node = None
 
     def get_pipeline(self):
+        """The ``before_render`` pipeline."""
         return _built(self, self.pipeline, event=BEFORE_RENDER)
 
     def get_pipeline_parent(self):

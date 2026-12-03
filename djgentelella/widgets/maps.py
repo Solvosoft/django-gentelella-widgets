@@ -70,6 +70,7 @@ class MapPointInput(TextInput):
 
     @staticmethod
     def format_center(center):
+        """The centre of the map as ``"lat,lng"``."""
         if isinstance(center, (list, tuple)):
             return '%s,%s' % (center[0], center[1])
         return center

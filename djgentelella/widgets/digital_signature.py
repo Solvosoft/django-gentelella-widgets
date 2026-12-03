@@ -62,6 +62,7 @@ class DigitalSignatureInput(HiddenInput, ValueDSParser):
         super().__init__(attrs)
 
     def validate_attrs(self, attrs, default_page):
+        """Put the first page to show in ``attrs``; ValueError when it is not one."""
 
         if isinstance(default_page, int) and default_page > 0:
             attrs['data-default-page'] = str(default_page)
@@ -103,6 +104,7 @@ class DigitalSignatureInput(HiddenInput, ValueDSParser):
         return sign_document_reference(value.instance, name)
 
     def parse_value(self, value):
+        """The file of a value sent by the widget."""
         return super().parse_value(value)
 
     def value_from_datadict(self, data, files, name):

@@ -119,6 +119,7 @@ def get_components():
 
 
 def get_component(node_type):
+    """The component of ``node_type``, or ``None``."""
     return get_components().get(node_type)
 
 

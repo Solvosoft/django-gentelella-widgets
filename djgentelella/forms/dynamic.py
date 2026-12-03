@@ -119,30 +119,39 @@ class When:
         return self
 
     def changes(self):
+        """When the value changes."""
         return self._trigger('changes')
 
     def on_load(self):
+        """When the form is shown."""
         return self._trigger('on_load')
 
     def equals(self, value):
+        """When the value is ``value``."""
         return self._trigger('equals', _json_value(value))
 
     def not_equals(self, value):
+        """When the value is not ``value``."""
         return self._trigger('not_equals', _json_value(value))
 
     def in_(self, *values):
+        """When the value is one of ``values``."""
         return self._trigger('in', [_json_value(value) for value in values])
 
     def gt(self, value):
+        """When the value is greater than ``value``."""
         return self._trigger('gt', _number(value))
 
     def lt(self, value):
+        """When the value is less than ``value``."""
         return self._trigger('lt', _number(value))
 
     def is_empty(self):
+        """When there is no value."""
         return self._trigger('is_empty')
 
     def is_checked(self):
+        """When the box is ticked."""
         return self._trigger('is_checked')
 
     # -- actions -------------------------------------------------------------
@@ -160,6 +169,7 @@ class When:
         return self._action(name, fields)
 
     def show(self, *fields):
+        """Show the fields."""
         return self._targets('show', fields)
 
     def hide(self, *fields, clear=False):
@@ -172,21 +182,27 @@ class When:
         return self._targets('hide', fields)
 
     def enable(self, *fields):
+        """Enable the fields."""
         return self._targets('enable', fields)
 
     def disable(self, *fields):
+        """Disable the fields."""
         return self._targets('disable', fields)
 
     def require(self, *fields):
+        """Make the fields required."""
         return self._targets('require', fields)
 
     def refresh(self, *fields):
+        """Load the options of the fields again."""
         return self._targets('refresh', fields)
 
     def add_class(self, css_class, *fields):
+        """Add a CSS class to the fields."""
         return self._css('add_class', css_class, fields)
 
     def remove_class(self, css_class, *fields):
+        """Take a CSS class from the fields."""
         return self._css('remove_class', css_class, fields)
 
     def _css(self, name, css_class, fields):
@@ -214,11 +230,13 @@ class When:
         return self._action('set_value', [field], value=_json_value(value))
 
     def confirm(self, message):
+        """Ask before going on."""
         if not isinstance(message, (str, Promise)):
             raise TypeError('confirm() needs a message')
         return self._action('confirm', message=message)
 
     def call(self, name, *args):
+        """Call a JavaScript function registered as ``name``."""
         if not isinstance(name, str) or not name:
             raise TypeError('call() needs the name of a registered function')
         return self._action('call', name=name, args=[_json_value(a) for a in args])
@@ -274,6 +292,7 @@ class When:
     # -- serialization -------------------------------------------------------
     @property
     def server_methods(self):
+        """The form methods the rule calls in the server."""
         return [action['server'] for action in self.actions if 'server' in action]
 
     def serialize(self, form):
@@ -346,6 +365,7 @@ def _wildcard(form, exclude):
 
 
 def form_path(form_class):
+    """The dotted path of a module level form class."""
     if '<locals>' in form_class.__qualname__ or '.' in form_class.__qualname__:
         raise ImproperlyConfigured(
             '%s uses set_value(server=...) but is not a module level class, '
@@ -363,6 +383,7 @@ def server_methods(form_class):
 
 
 def token_max_age():
+    """``GT_DYNAMIC_ACTIONS_MAX_AGE``: the seconds a token is good for."""
     return getattr(settings, 'GT_DYNAMIC_ACTIONS_MAX_AGE', DEFAULT_MAX_AGE)
 
 
@@ -407,6 +428,7 @@ def unsign_method(token, max_age=_MISSING):
 
 
 def serialize_rules(form, rules):
+    """The rules of ``form`` as the dicts the browser gets."""
     serialized = []
     for rule in rules or ():
         if isinstance(rule, dict):

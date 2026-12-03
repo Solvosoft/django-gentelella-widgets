@@ -44,6 +44,7 @@ _registry = {}
 
 
 def form_path(form_class):
+    """The dotted path of a form class."""
     return '%s.%s' % (form_class.__module__, form_class.__qualname__)
 
 
@@ -65,6 +66,7 @@ def register_task_form(name=None):
 
 
 def unregister_task_form(name):
+    """Forget the form ``name``, if there is one."""
     _registry.pop(name, None)
 
 

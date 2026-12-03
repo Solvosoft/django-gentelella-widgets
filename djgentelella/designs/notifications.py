@@ -73,10 +73,12 @@ NOTIFY_SCHEMA = {
 
 
 def async_notification_installed():
+    """Whether ``djgentelella.async_notification`` is installed."""
     return apps.is_installed('djgentelella.async_notification')
 
 
 def is_user_model(model):
+    """Whether ``model`` is the user model of the project."""
     return model is not None and model._meta.label == settings.AUTH_USER_MODEL
 
 
@@ -113,11 +115,13 @@ def resolve_path(model, path, rctx=None):
 
 
 def is_user_field(model_field):
+    """Whether a model field points to a user."""
     return (model_field is not None and model_field.is_relation
             and is_user_model(model_field.related_model))
 
 
 def check_template(rctx, path, text):
+    """Report a text that is not a valid template, or that uses tags without trust."""
     if '{%' in text and not rctx.allow_templates:
         rctx.error(path, _('template tags ({% %}) need a publisher trusted with '
                            'templates (GT_DESIGNS_ALLOW_TEMPLATES); use only '
@@ -218,6 +222,7 @@ def object_context(build, instance):
 
 
 def user_context(user):
+    """What a text may say of ``user``; empty for an anonymous one."""
     if user is None or not user.is_authenticated:
         return {}
     return {'username': user.get_username(), 'first_name': user.first_name,
@@ -246,10 +251,12 @@ def addresses(names, instance, user):
 
 
 def render(text, context, autoescape=True):
+    """``text`` rendered as a template."""
     return Template(text).render(Context(context, autoescape=autoescape))
 
 
 def send_email(action, recipients, context, user):
+    """Send the email of ``action`` from its template."""
     # Optional app: the design only validates when it is installed.
     from djgentelella.async_notification.models import (  # noqa: PLC0415 -- optional app
         EmailTemplate,

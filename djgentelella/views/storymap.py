@@ -8,6 +8,8 @@ from djgentelella.serializers.storymap import (
 
 
 class BaseStoryMapMBView(ViewSet):
+    """Base of the views that feed a StoryMap over a map."""
+
     serializer = GStoryMapMBSerializer
 
     def get_storymap(self):
@@ -25,6 +27,8 @@ class BaseStoryMapMBView(ViewSet):
 
 
 class BaseStoryMapGPView(ViewSet):
+    """Base of the views that feed a StoryMap over a large image."""
+
     serializer = GStoryMapGPSerializer
 
     def get_font_css(self):

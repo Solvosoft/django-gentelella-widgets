@@ -70,6 +70,7 @@ try:
 
     @shared_task
     def process_flow_timers_task():
+        """Run what is due, as a Celery task."""
         # Circular at module level: the timers import the engine, which
         # imports this module for create_task.
         from djgentelella.flows.timers import process_due  # noqa: PLC0415 -- circular

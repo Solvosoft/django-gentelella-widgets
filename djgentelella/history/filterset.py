@@ -20,6 +20,8 @@ def plain_path(key):
 
 
 class HistoryFilterSet(FilterSet):
+    """Filters of the table of the history."""
+
     action_time = DateTimeFromToRangeFilter(
         widget=DateTimeRangeTextWidget(attrs={'placeholder': 'DD/MM/YYYY/'})
     )

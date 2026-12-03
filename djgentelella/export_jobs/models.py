@@ -37,6 +37,7 @@ class ExportStorage(FileSystemStorage):
 
 
 def export_storage():
+    """Where the files are kept. A function, so that no path is in a migration."""
     return ExportStorage()
 
 

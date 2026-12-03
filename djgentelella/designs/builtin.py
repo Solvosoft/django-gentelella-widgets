@@ -25,6 +25,8 @@ __all__ = ['BUILTIN_COMPONENTS', 'ColComponent', 'HeadingComponent', 'HtmlBuild'
 
 @dataclass
 class PageBuild(NodeBuild):
+    """Build of the root of a page."""
+
     #: The ``before_render``
     #: :class:`~djgentelella.designs.pipeline.PipelineBuild`, or ``None``.
     pipeline: object = None
@@ -33,6 +35,8 @@ class PageBuild(NodeBuild):
 
 
 class PageComponent(RuntimeComponent):
+    """The root of a page."""
+
     type = 'page'
     label = gettext_lazy('Page')
     icon = 'fa fa-file-o'
@@ -67,6 +71,7 @@ class PageComponent(RuntimeComponent):
                            self.refresh_rules(build, rctx))
 
     def refresh_attrs(self, build, rctx):
+        """The attributes that tell the browser where to refresh the page."""
         page = getattr(rctx.request, 'gtdesign_page', None)
         if not build.refresh or rctx.preview or page is None:
             return ''
@@ -78,6 +83,7 @@ class PageComponent(RuntimeComponent):
                            parent.pk if parent is not None else '')
 
     def refresh_rules(self, build, rctx):
+        """The refresh rules, as a JSON script."""
         if not build.refresh or rctx.preview:
             return ''
         return format_html('<script type="application/json" class="gt-refresh-rules">{}'
@@ -88,6 +94,8 @@ class PageComponent(RuntimeComponent):
 
 
 class RowComponent(RuntimeComponent):
+    """A row of columns."""
+
     type = 'row'
     label = gettext_lazy('Row')
     icon = 'fa fa-columns'
@@ -100,6 +108,8 @@ class RowComponent(RuntimeComponent):
 
 
 class ColComponent(RuntimeComponent):
+    """A column of a row."""
+
     type = 'col'
     label = gettext_lazy('Column')
     icon = 'fa fa-square-o'
@@ -122,6 +132,8 @@ class ColComponent(RuntimeComponent):
 
 @dataclass
 class HtmlBuild(NodeBuild):
+    """Build of a piece of HTML."""
+
     #: The cleaned markup, or the template source in template mode.
     html: str = ''
     #: A compiled Django template: only for a trusted publisher (template mode).

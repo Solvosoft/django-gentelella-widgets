@@ -34,6 +34,8 @@ from djgentelella.sites import site_q
 
 
 class GPaginator(PageNumberPagination):
+    """Pages in the shape Select2 reads."""
+
     page_size = 5
 
     def get_paginated_response(self, data):
@@ -45,6 +47,8 @@ class GPaginator(PageNumberPagination):
 
 
 class GSerializerBase(serializers.Serializer):
+    """An option of a lookup."""
+
     def get_id(self, obj) -> int | str:
         return self.view.get_id_display(obj)
 
@@ -64,6 +68,8 @@ class GSerializerBase(serializers.Serializer):
 
 
 class GSerializerImgBase(serializers.Serializer):
+    """An option of a lookup, with an image."""
+
     def get_id(self, obj) -> int | str:
         return self.view.get_id_display(obj)
 
@@ -115,6 +121,8 @@ def model_serializer_class(view, fields):
 
 
 class BaseSelect2View(generics.ListAPIView, viewsets.GenericViewSet):
+    """Base of the lookups: options of ``model`` searched by ``fields``."""
+
     model = None
     fields = []
     pagination_class = GPaginator
@@ -266,6 +274,8 @@ class BaseSelect2View(generics.ListAPIView, viewsets.GenericViewSet):
 
 
 class BaseSelectImg2View(BaseSelect2View):
+    """Base of the lookups whose options have an image (``get_url()``)."""
+
     model = None
     fields = []
     pagination_class = GPaginator

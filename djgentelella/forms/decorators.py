@@ -4,6 +4,7 @@ from djgentelella.widgets import core
 
 
 def get_field_widget(widget_type):
+    """The djgentelella widget named like that of the field, or ``None``."""
     widget = None
     name = type(widget_type.widget).__name__
     if hasattr(core, name):
@@ -25,6 +26,7 @@ def _form_instance(fnc, instance):
 
 
 def decore_form_instance(form_instance, exclude=()):
+    """Give the fields of a form, save ``exclude``, the djgentelella widgets."""
     # Before the widgets are swapped: they copy the field's choices.
     optimize_form_querysets(form_instance)
     for field in form_instance.fields:

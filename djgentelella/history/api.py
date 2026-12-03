@@ -30,6 +30,7 @@ from djgentelella.utils import contenttypes_from_labels
 
 
 def valid_justification(text):
+    """Whether a reason has an acceptable length and no NUL."""
     return MIN_JUSTIFICATION <= len(text) <= MAX_JUSTIFICATION and '\0' not in text
 
 
@@ -217,6 +218,8 @@ class BaseViewSetWithLogs(AuthAllPermBaseObjectManagement):
 
 
 class HistoryViewSet(AuthAllPermBaseObjectManagement):
+    """API of the history."""
+
     authentication_classes = [SessionAuthentication]
     serializer_class = HistoryDataTableSerializer
     queryset = LogEntry.objects.all()

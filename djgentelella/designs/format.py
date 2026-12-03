@@ -50,6 +50,8 @@ __all__ = ['APP_PATTERN', 'CURRENT', 'UPGRADES', 'Error', 'UpgradeError',
 
 
 class UpgradeError(ValueError):
+    """A document that cannot be taken to the current format."""
+
     pass
 
 

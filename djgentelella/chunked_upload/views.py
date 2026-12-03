@@ -21,9 +21,7 @@ def is_authenticated(user):
 
 
 class ChunkedUploadBaseView(View):
-    """
-    Base view for the rest of chunked upload views.
-    """
+    """Base view for the rest of chunked upload views."""
 
     # Has to be a ChunkedUpload subclass
     model = ChunkedUpload
@@ -74,14 +72,10 @@ class ChunkedUploadBaseView(View):
         chunked_upload.save()
 
     def post_save(self, chunked_upload, request, new=False):
-        """
-        Placeholder method for calling after saving an object.
-        """
+        """Placeholder method for calling after saving an object."""
 
     def _save(self, chunked_upload):
-        """
-        Wraps save() method.
-        """
+        """Wraps save() method."""
         new = chunked_upload.id is None
         self.pre_save(chunked_upload, self.request, new=new)
         self.save(chunked_upload, self.request, new=new)
@@ -99,9 +93,7 @@ class ChunkedUploadBaseView(View):
     login_required = True
 
     def check_permissions(self, request):
-        """
-        Grants permission to start/continue an upload based on the request.
-        """
+        """Grants permission to start/continue an upload based on the request."""
         if not self.login_required:
             return
         if hasattr(request, 'user') and not is_authenticated(request.user):
@@ -114,9 +106,7 @@ class ChunkedUploadBaseView(View):
         raise NotImplementedError
 
     def post(self, request, *args, **kwargs):
-        """
-        Handle POST requests.
-        """
+        """Handle POST requests."""
         try:
             self.check_permissions(request)
             return self._post(request, *args, **kwargs)
@@ -177,9 +167,7 @@ class ChunkedUploadView(ChunkedUploadBaseView):
         return chunked_upload
 
     def is_valid_chunked_upload(self, chunked_upload):
-        """
-        Check if chunked upload has already expired or is already complete.
-        """
+        """Check if chunked upload has already expired or is already complete."""
         if chunked_upload.expired:
             raise ChunkedUploadError(status=http_status.HTTP_410_GONE,
                                      detail='Upload has expired')
@@ -189,9 +177,7 @@ class ChunkedUploadView(ChunkedUploadBaseView):
                                      detail=error_msg % 'complete')
 
     def get_response_data(self, chunked_upload, request):
-        """
-        Data for the response. Should return a dictionary-like object.
-        """
+        """Data for the response. Should return a dictionary-like object."""
         return {
             'upload_id': chunked_upload.upload_id,
             'offset': chunked_upload.offset,
@@ -314,23 +300,17 @@ class ChunkedUploadCompleteView(ChunkedUploadBaseView):
     do_md5_check = True
 
     def on_completion(self, uploaded_file, request):
-        """
-        Placeholder method to define what to do when upload is complete.
-        """
+        """Placeholder method to define what to do when upload is complete."""
 
     def is_valid_chunked_upload(self, chunked_upload):
-        """
-        Check if chunked upload is already complete.
-        """
+        """Check if chunked upload is already complete."""
         if chunked_upload.status == COMPLETE:
             error_msg = 'Upload has already been marked as complete'
             return ChunkedUploadError(status=http_status.HTTP_400_BAD_REQUEST,
                                       detail=error_msg)
 
     def md5_check(self, chunked_upload, md5):
-        """
-        Verify if md5 checksum sent by client matches generated md5.
-        """
+        """Verify if md5 checksum sent by client matches generated md5."""
         if chunked_upload.md5 != md5:
             raise ChunkedUploadError(status=http_status.HTTP_400_BAD_REQUEST,
                                      detail='md5 checksum does not match')

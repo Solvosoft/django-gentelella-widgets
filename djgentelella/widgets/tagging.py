@@ -57,6 +57,7 @@ class RemoteAutocompleteEmailTagifyWidget(Widget):
 
     @classmethod
     def newwidget(cls, url):
+        """A class of this widget that asks ``url`` for suggestions."""
         widget = type('RemoteAutocompleteEmailTagifyWidget', cls.__bases__,
                       dict(cls.__dict__))
         widget.base_url = url

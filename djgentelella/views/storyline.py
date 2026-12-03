@@ -13,6 +13,8 @@ logger = logging.getLogger(__name__)
 
 
 class StorylineBuilder(ReadOnlyModelViewSet):
+    """Base of the views that feed a StoryLine: options and CSV."""
+
     urlbasename = None
     options = {}
     retryname = 'storyline'

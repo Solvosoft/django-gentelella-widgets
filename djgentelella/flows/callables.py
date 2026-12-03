@@ -72,6 +72,7 @@ def register_callable(obj=None, *, name=None):
 
 
 def unregister_callable(path):
+    """Forget a callable, if it is registered."""
     _registry.discard(path)
 
 

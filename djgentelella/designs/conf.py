@@ -46,34 +46,42 @@ from django.utils.module_loading import import_string
 
 
 def components():
+    """``GT_DESIGN_COMPONENTS``: the dotted paths of the project's components."""
     return list(getattr(settings, 'GT_DESIGN_COMPONENTS', []))
 
 
 def allow_templates():
+    """``GT_DESIGNS_ALLOW_TEMPLATES``."""
     return bool(getattr(settings, 'GT_DESIGNS_ALLOW_TEMPLATES', False))
 
 
 def allow_js():
+    """``GT_DESIGNS_ALLOW_JS``."""
     return bool(getattr(settings, 'GT_DESIGNS_ALLOW_JS', False))
 
 
 def login_required():
+    """``GT_DESIGNS_LOGIN_REQUIRED``."""
     return bool(getattr(settings, 'GT_DESIGNS_LOGIN_REQUIRED', True))
 
 
 def cache_size():
+    """``GT_DESIGNS_CACHE_SIZE``: how many resolved pages are kept."""
     return int(getattr(settings, 'GT_DESIGNS_CACHE_SIZE', 128))
 
 
 def resolve_ttl():
+    """``GT_DESIGNS_RESOLVE_TTL``: the seconds a resolved page is kept."""
     return float(getattr(settings, 'GT_DESIGNS_RESOLVE_TTL', 300))
 
 
 def trust_ttl():
+    """``GT_DESIGNS_TRUST_TTL``: the seconds the trust in a publisher is kept."""
     return float(getattr(settings, 'GT_DESIGNS_TRUST_TTL', 60))
 
 
 def base_template():
+    """``GT_DESIGNS_BASE_TEMPLATE``: the template the pages extend."""
     return getattr(settings, 'GT_DESIGNS_BASE_TEMPLATE', None) or 'gentelella/base.html'
 
 

@@ -21,10 +21,7 @@ class Category(models.Model):
 
 
 class Entry(models.Model):
-    """
-    Represents a blog Entry.
-
-    """
+    """Represents a blog Entry."""
     created = models.DateTimeField(_('created'), auto_now_add=True)
     modified = models.DateTimeField(_('modified'), auto_now=True)
 

@@ -279,6 +279,7 @@ def usable_widgets(kind, can_autocomplete=True, is_tree=False):
 
 
 def is_tree_relation(field):
+    """Whether a field points to a tree."""
     return bool(field.is_relation and field.related_model
                 and isinstance(field.related_model, type)
                 and issubclass(field.related_model, TreeNode))
@@ -299,6 +300,7 @@ def default_widget(field):
 
 
 def widget_class(key):
+    """The widget class of a key of ``WIDGETS``."""
     return import_string(WIDGETS[key])
 
 

@@ -53,9 +53,7 @@ class SignConsumer(JsonWebsocketConsumer):
         logger.info(f'Disconnect {close_code}')
 
     def receive_json(self, content, **kwargs):
-        """
-        Called with decoded JSON content.
-        """
+        """Called with decoded JSON content."""
         socket_id = ''
         try:
             serializer = self.get_serializer(content)

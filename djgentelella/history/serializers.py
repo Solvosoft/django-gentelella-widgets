@@ -17,6 +17,8 @@ from djgentelella.serializers import (
 
 
 class HistorySerializer(serializers.ModelSerializer):
+    """An entry of the history."""
+
     user = serializers.SerializerMethodField()
     action_flag = serializers.SerializerMethodField()
     action_time = GTDateTimeField()
@@ -95,4 +97,6 @@ class HistoryRelationsMixin(serializers.Serializer):
 
 
 class HistoryDataTableSerializer(DataTableSerializer):
+    """A page of the table of the history."""
+
     data = serializers.ListField(child=HistorySerializer(), required=True)

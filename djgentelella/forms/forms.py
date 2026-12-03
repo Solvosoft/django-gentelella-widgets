@@ -150,6 +150,7 @@ class GTForm(DynamicActionsFormMixin, forms.Form):
         }
 
     def get_error_for_grid(self, name):
+        """The errors of a field, or ``None``."""
         if name in self.errors:
             return self.errors[name]
         return None
@@ -199,7 +200,7 @@ class GTForm(DynamicActionsFormMixin, forms.Form):
         return [[fields]]
 
     def as_plain(self):
-        "Returns this form rendered as HTML using as_plain bootstrap approach."
+        """Returns this form rendered as HTML using as_plain bootstrap approach."""
         if hasattr(self, '_html_output'):
             return self._html_output(
                 normal_row='<div class="as_plain"><div %(html_class_attr)s '
@@ -212,7 +213,7 @@ class GTForm(DynamicActionsFormMixin, forms.Form):
         return self.render(self.template_name_plain)
 
     def as_inline(self):
-        "Return this form rendered as HTML using as_inline bootstrap approach."
+        """Return this form rendered as HTML using as_inline bootstrap approach."""
         if hasattr(self, '_html_output'):
             return self._html_output(
                 normal_row='<div class="mb-4"><span class="">%(label)s</span>'
@@ -225,7 +226,7 @@ class GTForm(DynamicActionsFormMixin, forms.Form):
         return self.render(self.template_name_inline)
 
     def as_horizontal(self):
-        "Return this form rendered as HTML using as_horizontal bootstrap approach."
+        """Return this form rendered as HTML using as_horizontal bootstrap approach."""
         if hasattr(self, '_html_output'):
             return self._html_output(
                 normal_row='<div class="form-group row"><span class="col-sm-3">'
@@ -256,19 +257,25 @@ class GTForm(DynamicActionsFormMixin, forms.Form):
         return self.render(self.template_name_grid)
 
     def closediv(self):
+        """The end of a block, for the grid template."""
         return '</div>'
 
 
 class BaseFormset:
+    """The ``as_*`` renderers, for a formset."""
+
     def as_plain(self):
+        """The formset with its forms in :meth:`GTForm.as_plain`."""
         forms = ' '.join(form.as_plain() for form in self)
         return mark_safe(str(self.management_form) + '\n' + forms)
 
     def as_inline(self):
+        """The formset with its forms in :meth:`GTForm.as_inline`."""
         forms = ' '.join(form.as_inline() for form in self)
         return mark_safe(str(self.management_form) + '\n' + forms)
 
     def as_horizontal(self):
+        """The formset with its forms in :meth:`GTForm.as_horizontal`."""
         forms = ' '.join(form.as_horizontal() for form in self)
         return mark_safe(str(self.management_form) + '\n' + forms)
 
@@ -289,6 +296,8 @@ class GTFormSet(BaseFormSet, BaseFormset):
 
 
 class GTBaseModelFormSet(BaseModelFormSet):
+    """A model formset with its order and delete fields out of sight."""
+
     ordering_widget = HiddenInput
 
     def add_fields(self, form, index):

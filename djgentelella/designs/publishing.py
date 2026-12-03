@@ -53,6 +53,7 @@ def _permissions_query(perms):
 
 
 def permission_objects(perms):
+    """The Permission rows ``perms`` names."""
     return list(_permissions_query(perms))
 
 

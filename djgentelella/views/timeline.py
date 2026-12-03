@@ -5,6 +5,8 @@ from djgentelella.serializers.timeline import GTimelineBase
 
 
 class BaseTimelineView(ViewSet):
+    """Base of the views that feed a TimeLine."""
+
     serializer = GTimelineBase
 
     def get_title(self):

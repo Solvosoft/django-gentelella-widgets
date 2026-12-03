@@ -257,6 +257,7 @@ class Column:
             self.aggregatable = self.kind in NUMERIC_KINDS
 
     def as_dict(self):
+        """The column as its API describes it."""
         return {
             'name': self.name, 'label': str(self.label), 'kind': self.kind,
             'filterable': self.filterable, 'sortable': self.sortable,
@@ -296,6 +297,7 @@ class DataSource:
         return self.has_permission(request)
 
     def columns(self, request):
+        """The columns ``request`` may see: a list of :class:`Column`."""
         raise NotImplementedError
 
     def row_key(self, row):
@@ -363,6 +365,7 @@ class DataSource:
         return _deprecated_model(self)
 
     def has_permission(self, request):
+        """Whether the user of ``request`` has the ``perms`` of the source."""
         if self.perms is not None and not list(self.perms):
             return True
         user = getattr(request, 'user', None)
@@ -372,9 +375,11 @@ class DataSource:
             return bool(self.perms is None or user.has_perms(list(self.perms)))
 
     def get_label(self):
+        """The label, or the name when it has none."""
         return self.label or self.name
 
     def column_map(self, request):
+        """:meth:`columns` by name."""
         return {column.name: column for column in self.columns(request)}
 
     def columns_for_site(self, site):
@@ -594,6 +599,7 @@ class ModelDataSource(DataSource):
         return self.model
 
     def field_names(self):
+        """The paths of the columns: ``fields``, or the model's less ``exclude``."""
         if self.fields is not None:
             return list(self.fields)
         opts = self.model._meta
@@ -602,6 +608,7 @@ class ModelDataSource(DataSource):
         return [name for name in names if name not in self.exclude]
 
     def column_for(self, path):
+        """The column of a field path."""
         if path in self.extra_columns:
             return self.extra_columns[path]
         model_field, names = resolve_field_path(self.model, path)
@@ -633,6 +640,7 @@ class ModelDataSource(DataSource):
         return result
 
     def base_queryset(self, request):
+        """The rows before any filter: the place to limit them by request."""
         if self.queryset is not None:
             return self.queryset.all()
         return self.model._default_manager.all()
@@ -769,6 +777,7 @@ def register_datasource(source_or_class):
 
 
 def unregister_datasource(name):
+    """Forget the source ``name``, if there is one."""
     _registry.pop(name, None)
 
 
@@ -793,6 +802,7 @@ def register_datasource_resolver(resolver):
 
 
 def unregister_datasource_resolver(resolver):
+    """Forget a resolver, if it is registered."""
     if resolver in DATASOURCE_RESOLVERS:
         DATASOURCE_RESOLVERS.remove(resolver)
 
@@ -830,6 +840,7 @@ def get_datasource(name, request=None):
 
 
 def get_datasources():
+    """A copy of the registry, ``{name: source}``."""
     if apps.ready:
         autodiscover()
     return dict(_registry)

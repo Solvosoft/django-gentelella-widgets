@@ -12,6 +12,8 @@ from djgentelella.serializers.paginators import PageListPagination
 
 
 class ListAreaViewset(SafeParsersMixin, mixins.ListModelMixin, GenericViewSet):
+    """API of the list areas: cards in pages."""
+
     DISTRIBUTE = {
         '1': ('', 'p-3'),
         '1/1': ('col-md-6', 'col-md-6 p-3 p-md-0'),

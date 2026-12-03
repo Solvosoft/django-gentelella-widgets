@@ -241,9 +241,11 @@ class RowButtonsMixin:
     row_links = ()
 
     def get_row_buttons(self):
+        """The buttons of each row."""
         return self.row_buttons
 
     def get_row_links(self):
+        """The links of each row."""
         return self.row_links
 
     def row_button_object(self, pk):
@@ -251,10 +253,12 @@ class RowButtonsMixin:
         return self.get_object()
 
     def row_button_site_field(self):
+        """The field with the Site of a row, or an empty text."""
         build = getattr(self, 'gtdesign_build', None) or getattr(self, 'build', None)
         return getattr(build, 'site_field', '') or ''
 
     def row_button_node(self):
+        """The id of the node the rows belong to, or ``None``."""
         build = getattr(self, 'gtdesign_build', None) or getattr(self, 'build', None)
         return getattr(build, 'id', None)
 
@@ -298,6 +302,7 @@ class RowButtonsMixin:
     @action(detail=True, methods=['post'],
             url_path=r'run/(?P<key>[a-z][a-z0-9_]*)', url_name='run-row-button')
     def run_row_button(self, request, *args, **kwargs):
+        """Run the process of a button over its row."""
         key = kwargs.get('key')
         button = next((item for item in self.get_row_buttons()
                        if item.key == key and item.kind == 'process'), None)

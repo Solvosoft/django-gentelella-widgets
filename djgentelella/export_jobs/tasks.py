@@ -5,6 +5,7 @@ from djgentelella.export_jobs import jobs
 
 @shared_task(ignore_result=True)
 def run_export_job(pk):
+    """Run a job, as a Celery task."""
     jobs.run(pk)
 
 

@@ -54,6 +54,7 @@ def get_conditions():
 
 
 def get_condition(name):
+    """The condition registered as ``name``, or the one at that dotted path."""
     if name in _registry:
         return _registry[name]
     try:

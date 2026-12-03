@@ -27,6 +27,7 @@ def due_instances(now=None):
 
 
 def due_tasks(now=None):
+    """The open tasks past their date, the oldest first."""
     now = now or timezone.now()
     return Task.objects.filter(state__in=Task.OPEN, due__lte=now).order_by('due')
 

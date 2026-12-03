@@ -39,6 +39,7 @@ class LOVSelectBase:
                 for name in self.get_lov().depends_on}
 
     def get_lov(self):
+        """The list of values of the widget."""
         return form_lov(self.lov, self.lov_request, self.lov_site)
 
     def get_context(self, name, value, attrs):
@@ -56,6 +57,7 @@ class LOVSelectBase:
         return context
 
     def label_for(self, value):
+        """The label of a value of the list."""
         try:
             label = self.get_lov().label(value, self.lov_parent_values,
                                          self.lov_request)

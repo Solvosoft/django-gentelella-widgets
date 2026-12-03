@@ -34,6 +34,7 @@ BLOCK = 64 * 1024
 
 
 def option(name, default):
+    """The setting ``GT_EXPORT_JOB_<name>``."""
     return getattr(settings, 'GT_EXPORT_JOB_' + name, default)
 
 
@@ -51,6 +52,7 @@ def _registered(request, source):
 
 
 def start(request, source, params, fmt):
+    """Queue the export; ``None`` when it should be answered right away."""
     user = getattr(request, 'user', None)
     if user is None or not user.is_authenticated or not _registered(request, source):
         return None
@@ -175,6 +177,7 @@ def in_context(job):
 
 @contextmanager
 def for_job_locale(job):
+    """The language and the time zone of whoever asked for the job."""
     try:
         zone = ZoneInfo(job.timezone) if job.timezone else None
     except (ZoneInfoNotFoundError, ValueError):

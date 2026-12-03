@@ -227,6 +227,8 @@ class RegionBuild(DataBuild):
 
 @dataclass
 class CardsBuild(RegionBuild):
+    """Build of a region of cards."""
+
     image_field: str = ''
     page_size: int = CARDS_PAGE_SIZE
     #: Cards per row on a wide screen (1, 2, 3, 4 or 6).
@@ -246,6 +248,8 @@ class CardsBuild(RegionBuild):
 
 @dataclass
 class CalendarBuild(RegionBuild):
+    """Build of a calendar."""
+
     start_field: str = ''
     end_field: str = ''
     color_field: str = ''
@@ -266,6 +270,8 @@ class CalendarBuild(RegionBuild):
 
 @dataclass
 class MapBuild(RegionBuild):
+    """Build of a map."""
+
     point_field: str = ''
     cluster: bool = False
     limit: int = MAP_LIMIT
@@ -668,6 +674,7 @@ class RegionComponent(RuntimeComponent):
         return True
 
     def resolve_columns(self, build, props, rctx, path, columns):
+        """Keep in ``build`` the columns the props name, once checked."""
         for prop in ('title_field', 'subtitle_field'):
             name = props.get(prop)
             if name and self.check_column(build, rctx, '%s.props.%s' % (path, prop),
@@ -737,9 +744,11 @@ class RegionComponent(RuntimeComponent):
                 'config': json_config(build.id + '_gtconfig', config)}
 
     def config(self, build, rctx):
+        """What the JavaScript of the region needs."""
         return {}
 
     def sample(self, build):
+        """The rows a preview shows."""
         return [{'title': '%s %d' % (build.labels.get(build.title_field)
                                      or _('Row'), index),
                  'subtitle': build.labels.get(build.subtitle_field, ''),
@@ -859,6 +868,7 @@ class RegionMixin(SafeParsersMixin):
             self.params['break'] = breaks
 
     def rows_queryset(self):
+        """The rows of the region, filtered and searched."""
         return region_queryset(self.build, self.source, self.request, self.params,
                                self.hidden, self.colmap)
 

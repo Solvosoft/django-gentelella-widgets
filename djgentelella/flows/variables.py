@@ -68,6 +68,7 @@ def register_variable_type(name, python_types, *, json_types, label=''):
 
 
 def unregister_variable_type(name):
+    """Forget the variable type ``name``, if there is one."""
     _registry.pop(name, None)
 
 

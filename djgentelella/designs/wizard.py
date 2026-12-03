@@ -106,6 +106,8 @@ WHEN_OPERATORS = ('equals', 'in', 'filled')
 
 @dataclass
 class WizardStepBuild:
+    """Build of a step of a wizard."""
+
     name: str
     title: str
     #: :class:`~djgentelella.designs.forms.FormBuild` of the step.
@@ -122,6 +124,8 @@ class WizardStepBuild:
 
 @dataclass
 class WizardBuild(DataBuild):
+    """Build of a wizard over a model."""
+
     model: type = None
     mode: str = 'create'
     steps: list = field(default_factory=list)
@@ -141,6 +145,7 @@ class WizardBuild(DataBuild):
 
     @property
     def action(self):
+        """The action whose permissions the wizard asks for."""
         return 'update' if self.mode == 'edit' else 'create'
 
 
@@ -281,6 +286,7 @@ class DesignWizardView(GTWizardView):
 
 
 def design_wizard_view(build, request, page, parent=None):
+    """The view of the wizard of ``build``."""
     return DesignWizardView(build, request, page, parent)
 
 
@@ -306,6 +312,7 @@ class WizardViewSet(SafeParsersMixin, viewsets.ViewSet):
     renderer_classes = (JSONRenderer,)
 
     def wizard(self, request, parent_pk=None):
+        """The wizard view, once the permissions are checked."""
         build = request.gtdesign_build
         if build.model is None:
             raise Http404
@@ -523,6 +530,7 @@ class WizardComponent(RuntimeComponent):
 
     def resolve_step(self, node, rctx, where, data, label, by_name, placed,
                      site_field, found=None):
+        """The build of a step."""
         names = list(data.get('fields') or [])
         for name in names:
             if name in placed:
@@ -576,6 +584,7 @@ class WizardComponent(RuntimeComponent):
                                on_submit)
 
     def preview(self, build, rctx):
+        """The first step, for the editor."""
         step = build.steps[0]
         form = step.form.get_form(prefix=step.name, preview=True)
         total = len(build.steps)

@@ -85,6 +85,7 @@ def transition_name(flow, name):
 
 @register.filter
 def flow_label(states, pk):
+    """The state of ``pk`` among ``states``, empty when there is none."""
     return states.get(pk, '')
 
 

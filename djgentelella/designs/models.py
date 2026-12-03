@@ -14,6 +14,8 @@ def normalize_path(path):
 
 
 class PageQuerySet(models.QuerySet):
+    """Pages, by Site and path."""
+
     def for_site(self, site):
         """The pages of ``site`` and the global ones."""
         return self.filter(site_q(site))

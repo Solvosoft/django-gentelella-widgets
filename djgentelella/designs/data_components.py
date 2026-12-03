@@ -857,6 +857,7 @@ class ObjectManagementComponent(RuntimeComponent):
 
     def resolve_management(self, node, rctx, path, parent_field=None,
                            parent_model=None, parent_perms=(), parent_site_field=''):
+        """The build of the table, with its form, columns and permissions."""
         props = node.get('props') or {}
         build = data_build(ObjectManagementBuild, node, rctx,
                            parent_field=parent_field, parent_model=parent_model,
@@ -968,6 +969,7 @@ class ObjectManagementComponent(RuntimeComponent):
         return errors or lock_props_errors(node.get('props') or {}, path)
 
     def base_url(self, build, rctx):
+        """The URL of the API; ``None`` for an inline without its parent."""
         if build.inline:
             parent = getattr(rctx.request, 'gtdesign_parent', None)
             if parent is None:
@@ -1913,6 +1915,7 @@ class FacetsComponent(RuntimeComponent):
         return render_to_string(FACETS_TEMPLATE, context)
 
     def render_source(self, build, rctx):
+        """The facets over a data source."""
         context = {'b': build, 'preview': rctx.preview}
         if rctx.preview:
             context['facets'] = [(name, ['%s 1' % _('Value'), '%s 2' % _('Value')])

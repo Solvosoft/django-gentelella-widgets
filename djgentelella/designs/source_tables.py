@@ -260,6 +260,7 @@ class SourceRowsMixin(SafeParsersMixin):
             if name not in self.hidden})
 
     def page(self):
+        """The offset and the limit that were asked for."""
         data = self.request.query_params
         offset = max(0, _int(data.get('offset', data.get('start')), 0))
         limit = _int(data.get('limit', data.get('length')), 10)
@@ -320,6 +321,7 @@ class SourceRowsMixin(SafeParsersMixin):
             raise api_error(error) from error
 
     def break_names(self):
+        """The columns the control breaks need."""
         return {name for item in self.breaks for name in [item['column']] + [
             spec.get('column') for spec in item['aggregates']] if name}
 

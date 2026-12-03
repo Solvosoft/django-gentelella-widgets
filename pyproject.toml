@@ -284,20 +284,28 @@ quote-style = "single"
 # RUF100: a noqa that silences nothing; `external` are those of
 # pycodestyle and of readers.
 # The rest: expressions, loops and calls that are usually a mistake.
+# D: the public API has docstrings (docs/source/code_style.rst).
 # ERA001/T201: commented-out code and print.
 external = ["E402", "F403"]
 select = ["PLC0415", "Q", "F401", "F811", "F841", "B006", "B017", "B904", "B905",
           "BLE001", "ERA001", "T201", "I001",
           "B007", "B008", "B009", "B010", "B018", "B023", "B026", "F822", "PLE",
-          "RUF059", "RUF100", "S113", "SIM101"]
+          "RUF059", "RUF100", "S113", "SIM101",
+          "D101", "D103", "D200", "D300", "D403", "D419"]
 
 [tool.ruff.lint.per-file-ignores]
-"scripts/**" = ["T201"]
 # The commented attributes are the template of the subclasses.
 "djgentelella/objectmanagement.py" = ["ERA001"]
 # Star imports: the order decides which of two equal names stays.
 "djgentelella/tests/__init__.py" = ["I001"]
 "demo/demoapp/tests/unittest/__init__.py" = ["I001"]
+# Not the public API.
+"demo/**" = ["D"]
+"scripts/**" = ["T201", "D"]
+"**/tests/**" = ["D"]
+"**/management/**" = ["D"]
+"**/apps.py" = ["D"]
+"**/admin.py" = ["D"]
 # The threads are joined in the iteration that starts them.
 "demo/demoapp/tests/scenarios/test_concurrency.py" = ["B023"]
 

@@ -76,6 +76,8 @@ class JSONText(forms.CharField):
 
 
 class ListOfValuesForm(GTForm, forms.ModelForm):
+    """A list of values, without its entries."""
+
     depends_on = JSONText(
         list, label=gettext_lazy('Depends on'),
         help_text=gettext_lazy('The parameters, as JSON: ["country"]'))
@@ -97,6 +99,8 @@ class ListOfValuesForm(GTForm, forms.ModelForm):
 
 
 class EntryForm(GTForm, forms.Form):
+    """An entry of a list of values."""
+
     value = forms.CharField(required=False, max_length=255,
                             label=gettext_lazy('Value'),
                             widget=genwidgets.TextInput)
@@ -125,6 +129,7 @@ class EntriesForm(GTForm, forms.Form):
 
 
 def as_json(row):
+    """Whether ``row`` has too many entries to post them as fields."""
     limit = settings.DATA_UPLOAD_MAX_NUMBER_FIELDS
     return limit is not None and (len(row.entries or []) + EXTRA_ROWS) * 5 + 30 > limit
 
@@ -135,6 +140,7 @@ EntryFormSet = forms.formset_factory(EntryForm, extra=EXTRA_ROWS, can_delete=Tru
 
 
 def entries_of(formset):
+    """The entries of a valid formset."""
     result = []
     for form in formset:
         data = form.cleaned_data
@@ -152,6 +158,7 @@ def entries_of(formset):
 @login_required
 @require_GET
 def lov_index(request):
+    """The lists of the Site and the global ones it does not replace."""
     require(request, 'view')
     site = get_current_site(request)
     rows = list(scope_rows(request))
@@ -170,6 +177,7 @@ def lov_index(request):
 
 
 def can(request, action):
+    """Whether the user may do ``action`` with the lists."""
     try:
         require(request, action)
     except PermissionDenied:
@@ -180,6 +188,7 @@ def can(request, action):
 @login_required
 @require_http_methods(['GET', 'POST'])
 def lov_edit(request, pk=None):
+    """Add or change a list."""
     require(request, 'add' if pk is None else 'change')
     row = ListOfValues(site=get_current_site(request)) if pk is None \
         else get_object_or_404(scope_rows(request), pk=pk)
@@ -217,6 +226,7 @@ def lov_edit(request, pk=None):
 @login_required
 @require_POST
 def lov_delete(request, pk):
+    """Delete a list."""
     require(request, 'delete')
     lov_store.delete_lov(get_object_or_404(scope_rows(request), pk=pk))
     messages.success(request, _('The list was deleted.'))
@@ -226,6 +236,7 @@ def lov_delete(request, pk):
 @login_required
 @require_GET
 def lov_export(request):
+    """Download the lists as JSON."""
     require(request, 'view')
     data = lov_store.export_lovs(get_current_site(request),
                                  request.GET.getlist('name') or None)
@@ -239,6 +250,7 @@ def lov_export(request):
 @login_required
 @require_POST
 def lov_import(request):
+    """Load the lists of a JSON file."""
     require(request, 'add')
     require(request, 'change')
     upload = request.FILES.get('file')

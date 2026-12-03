@@ -44,6 +44,7 @@ def to_timedelta(value):
 
 
 def to_datetime(value):
+    """``value`` as a datetime; ``None`` stays ``None``."""
     if value is None or isinstance(value, datetime):
         return value
     if isinstance(value, str):
