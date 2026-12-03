@@ -1,6 +1,5 @@
 from django.contrib.contenttypes.models import ContentType
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
 from django.urls import reverse
 
 from djgentelella.async_notification.tests import AsyncNotificationTestBase

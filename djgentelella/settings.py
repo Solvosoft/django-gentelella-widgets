@@ -36,13 +36,13 @@ USER_MODEL_BASE = getattr(
 
 try:
     Group = import_string(GROUP_MODEL_BASE)
-except Exception as e:
-    from django.contrib.auth.models import Group
+except Exception:
+    from django.contrib.auth.models import Group  # noqa: F401 -- re-export
 try:
     # User = import_string(USER_MODEL_BASE)
     User = get_user_model()
-except Exception as e:
-    from django.contrib.auth.models import User
+except Exception:
+    from django.contrib.auth.models import User  # noqa: F401 -- re-export
 
 
 ############################################

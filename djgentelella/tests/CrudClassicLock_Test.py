@@ -8,7 +8,6 @@ import re
 
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
-from django.urls import reverse
 
 from demoapp.models import Product
 from djgentelella.designs import factories

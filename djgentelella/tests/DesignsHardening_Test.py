@@ -6,7 +6,7 @@ from django.test import RequestFactory, TestCase
 from djgentelella.designs import engine
 from djgentelella.designs.css import clean_css
 from djgentelella.designs.models import Page
-from djgentelella.tests.Designs_Test import design, node
+from djgentelella.tests.Designs_Test import design
 from djgentelella.tests.DesignsData_Test import (
     ALL_PRODUCT_PERMS,
     DataDesignTestCase,

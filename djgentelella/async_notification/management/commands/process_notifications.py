@@ -51,7 +51,7 @@ class Command(BaseCommand):
         failed_count = 0
         now = timezone.now()
 
-        reaped = self._reap_stuck(now)
+        self._reap_stuck(now)
 
         # Notifications never attempted, or whose backoff window has elapsed.
         # The base retry delay gates re-attempts here (the exact exponential

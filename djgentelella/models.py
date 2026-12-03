@@ -22,7 +22,6 @@ from django.contrib.contenttypes.models import ContentType
 from django.contrib.contenttypes.fields import GenericForeignKey
 from .models_manager import ObjectManager, AllObjectsManager, DeletedObjectsManager
 from djgentelella.settings import USER_MODEL_BASE
-from djgentelella.history.utils import add_log, ADDITION
 from djgentelella.menu import is_menu_widget
 from djgentelella.sites import site_pk
 from djgentelella import translations

@@ -18,9 +18,6 @@ from djgentelella.async_notification.sending import (
     do_send_newsletter, build_email_message, rewrite_inline_images,
     send_email_from_template,
 )
-from djgentelella.async_notification.resolvers import (
-    RecipientResolverRegistry, DjangoGroupResolver
-)
 
 # 1x1 transparent PNG
 PNG_BYTES = base64.b64decode(

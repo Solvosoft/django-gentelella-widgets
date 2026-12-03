@@ -13,7 +13,6 @@ from django.forms import formset_factory
 from django.test import Client, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
-from django.utils.html import escape
 from django.utils.translation import gettext_lazy
 
 from djgentelella.forms.dynamic import (

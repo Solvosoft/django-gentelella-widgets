@@ -1,6 +1,5 @@
 from demoapp.models import Customer
 from djgentelella.pagination import GTLimitOffsetPagination
-from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
 from demoapp.trash.serializer import CustomerSerializer, CustomerDataTableSerializer, \
     CustomerValidateSerializer
 from rest_framework.filters import SearchFilter, OrderingFilter

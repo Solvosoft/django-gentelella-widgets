@@ -1,4 +1,3 @@
-from django.contrib.contenttypes.models import ContentType
 from django_filters import DateTimeFromToRangeFilter
 from django_filters.rest_framework import FilterSet
 from djgentelella.fields.drfdatetime import DateTimeRangeTextWidget

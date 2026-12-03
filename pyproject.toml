@@ -274,7 +274,15 @@ quote-style = "single"
 # rewrite trailing commas across the whole tree -- 11k lines of churn to fix a
 # quote character. This keeps `make lint` failing when double quotes creep back
 # in without reformatting anything else.
-select = ["PLC0415", "Q"]
+#
+# F401/F811/F841: unused imports, redefinitions and unused variables. A name kept
+# only so that others can import it is marked `# noqa: F401 -- re-export`.
+select = ["PLC0415", "Q", "F401", "F811", "F841"]
+
+# pending Q8: files being edited elsewhere when the rule was enabled.
+[tool.ruff.lint.per-file-ignores]
+"demo/demoapp/gtselects.py" = ["F401"]
+"djgentelella/designs/grid.py" = ["F401"]
 
 [tool.ruff.lint.flake8-quotes]
 inline-quotes = "single"

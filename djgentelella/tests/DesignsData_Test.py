@@ -19,7 +19,6 @@ from demoapp.models import Product, ProductCategory, ProductTag
 from djgentelella.async_notification.models import EmailNotification, EmailTemplate
 from djgentelella.designs import engine, exposure, factories, publishing, registry
 from djgentelella.designs.builds import ObjectManagementBuild
-from djgentelella.designs.models import Page
 from djgentelella.models import Notification
 from djgentelella.tests.Designs_Test import DesignState, design, node
 

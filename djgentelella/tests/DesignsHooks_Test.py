@@ -16,7 +16,7 @@ from django.test import RequestFactory, override_settings
 from django.urls import reverse
 
 from djgentelella.authorization import authorization, set_flag
-from djgentelella.designs import engine, publishing, registry
+from djgentelella.designs import engine, registry
 from djgentelella.designs.builds import FacetsBuild
 from djgentelella.designs.components import ResolveContext, RuntimeComponent
 from djgentelella.designs.data_components import FacetsComponent

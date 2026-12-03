@@ -15,7 +15,6 @@ from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 
 from djgentelella.async_notification.introspection import get_fields_for_context
-from djgentelella.async_notification.registry import get_context_config
 from djgentelella.async_notification.settings import (
     ASYNC_NOTIFICATION_BASE_TEMPLATES,
     ASYNC_NOTIFICATION_BRAND,
