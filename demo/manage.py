@@ -8,7 +8,7 @@ def main():
     sys.path.insert(0, os.path.abspath('..'))
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'demo.settings')
     try:
-        from django.core.management import (  # noqa: PLC0415
+        from django.core.management import (  # noqa: PLC0415 -- optional dependency, Django itself may be missing
             execute_from_command_line,
         )
     except ImportError as exc:

@@ -103,7 +103,7 @@ def enqueue(pk):
         return
     try:
         # Optional dependency: the `celery` extra.
-        from djgentelella.export_jobs.tasks import run_export_job  # noqa: PLC0415
+        from djgentelella.export_jobs.tasks import run_export_job  # noqa: PLC0415 -- optional dependency
         run_export_job.delay(pk)
     except Exception:
         # The queue is down: it stays waiting for the command.

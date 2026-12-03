@@ -137,7 +137,7 @@ class DBLOV(LOV):
 
     def get_source(self, request):
         # Optional app: only importable when it is installed.
-        from djgentelella.datasources.base import get_datasource  # noqa: PLC0415
+        from djgentelella.datasources.base import get_datasource  # noqa: PLC0415 -- optional app
         try:
             return get_datasource((self.row.source or {}).get('datasource'),
                                   self._request(request))
@@ -155,7 +155,7 @@ class DBLOV(LOV):
             return False
 
     def _rows(self, request, q, parents, all_rows=False):
-        from djgentelella.datasources import query  # noqa: PLC0415 (optional app)
+        from djgentelella.datasources import query  # noqa: PLC0415 -- optional app
         request = self._request(request)
         source, spec = self.get_source(request), self.row.source
         if not source.has_permission(request):
@@ -239,8 +239,8 @@ def _source_errors(data, path, site, user):
         return errors
     try:
         # Optional app: only importable when it is installed.
-        from djgentelella.datasources.base import get_datasource  # noqa: PLC0415
-        from djgentelella.datasources.query import validate_params  # noqa: PLC0415
+        from djgentelella.datasources.base import get_datasource  # noqa: PLC0415 -- optional app
+        from djgentelella.datasources.query import validate_params  # noqa: PLC0415 -- optional app
     except (ImportError, RuntimeError):
         return [Error(path + '.source', _('data sources are not installed'))]
     request = site_request(site, user)

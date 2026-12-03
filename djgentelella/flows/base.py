@@ -1608,7 +1608,7 @@ def active_definition(name, site=None):
 def build(definition):
     """The Flow of a FlowDefinition, cached until it changes."""
     # The loader builds Flows; it imports this module.
-    from djgentelella.flows.definitions import build_flow  # noqa: PLC0415 (circular)
+    from djgentelella.flows.definitions import build_flow  # noqa: PLC0415 -- circular
     key = (definition.pk, definition.updated_at)
     flow = _built.get(key)
     if flow is None:

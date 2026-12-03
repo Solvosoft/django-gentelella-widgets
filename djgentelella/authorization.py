@@ -100,7 +100,7 @@ _registry = {}
 # ready: django.contrib.auth.models and djgentelella.utils import models.
 
 def _anonymous_user():
-    from django.contrib.auth.models import AnonymousUser  # noqa: PLC0415 -- early import
+    from django.contrib.auth.models import AnonymousUser  # noqa: PLC0415 -- app registry
 
     return AnonymousUser()
 
@@ -110,7 +110,7 @@ def _settings_model():
 
 
 def _get_settings(key, site):
-    from djgentelella.utils import get_settings  # noqa: PLC0415 -- early import
+    from djgentelella.utils import get_settings  # noqa: PLC0415 -- circular
 
     return get_settings(key, site=site, none_asdefault=True)
 
@@ -119,7 +119,7 @@ def __getattr__(name):
     # ConditionRequiredMixin subclasses AccessMixin, whose module imports the
     # auth models: it is imported the first time someone asks for it.
     if name == 'ConditionRequiredMixin':
-        from djgentelella.views.conditions import (  # noqa: PLC0415 -- early import
+        from djgentelella.views.conditions import (  # noqa: PLC0415 -- circular
             ConditionRequiredMixin,
         )
         return ConditionRequiredMixin
@@ -359,7 +359,7 @@ def set_flag(name, value, site=None):
                                                     site_id=site_pk(site)):
             row.delete()
         return
-    from djgentelella.utils import set_settings  # noqa: PLC0415 -- early import
+    from djgentelella.utils import set_settings  # noqa: PLC0415 -- circular
 
     set_settings(key, 'true' if value else 'false', site=site)
 
@@ -665,7 +665,7 @@ def condition_required(cond, login_url=None, redirect_field_name=REDIRECT_FIELD_
             if raise_exception or _user_of(request).is_authenticated:
                 raise PermissionDenied
             # auth.views imports the auth models: see the top of the module.
-            from django.contrib.auth.views import (  # noqa: PLC0415 -- early import
+            from django.contrib.auth.views import (  # noqa: PLC0415 -- app registry
                 redirect_to_login,
             )
             return redirect_to_login(request.get_full_path(), login_url,

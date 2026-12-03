@@ -109,7 +109,7 @@ def validate_logo(upload):
     position = upload.tell() if hasattr(upload, 'tell') else 0
     # Pillow costs ~4 MB per process, and models.py imports this module:
     # imported here, only a process that validates a logo pays for it.
-    from PIL import Image  # noqa: PLC0415 -- startup memory, see above
+    from PIL import Image  # noqa: PLC0415 -- startup memory
     try:
         upload.seek(0)
         with Image.open(upload) as image:

@@ -774,7 +774,7 @@ def region_page_context(build, request, url, *, component=None):
     """
     if component is None:
         # The registry imports this module.
-        from djgentelella.designs import registry  # noqa: PLC0415 (circular)
+        from djgentelella.designs import registry  # noqa: PLC0415 -- circular
         component = registry.get_component(build.type)
         if component is None:
             raise LookupError('no component of type %r' % (build.type,))

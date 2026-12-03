@@ -5,6 +5,8 @@ from django.core.exceptions import ImproperlyConfigured
 from django.http import JsonResponse
 from django.views import View
 
+from djgentelella.voice import asr
+
 logger = logging.getLogger(__name__)
 
 BACKENDS = ('local', 'remote')
@@ -104,16 +106,14 @@ class VoiceTranscribeView(View):
         return self._transcribe_local(upload, language)
 
     def _transcribe_local(self, upload, language):
-        # asr module import is light (onnx_asr/av are imported lazily inside its
-        # functions), so a missing extra surfaces as ImportError at call time.
-        # Keep that import out of the try below: an ImportError raised *inside*
+        # asr imports onnx_asr and av inside its functions, so a missing extra
+        # surfaces here as ModuleNotFoundError. An ImportError raised inside
         # transcribe() (a broken onnxruntime ABI, say) is not a missing extra
         # and must not be reported as one.
-        from djgentelella.voice.asr import transcribe  # noqa: PLC0415
         try:
             # UploadedFile is a file-like object; av.open reads it directly,
             # avoiding a full in-memory copy of the (possibly multi-MB) audio.
-            text = transcribe(upload, language=language)
+            text = asr.transcribe(upload, language=language)
         except ModuleNotFoundError as exc:
             logger.warning('Local ASR backend is unavailable: %s', exc)
             return JsonResponse(
@@ -177,7 +177,7 @@ class VoiceTranscribeView(View):
                 {'error': 'GENTELELLA_ASR_REMOTE_URL is not configured'},
                 status=500)
         try:
-            import requests  # noqa: PLC0415
+            import requests  # noqa: PLC0415 -- optional dependency
         except ImportError as exc:
             logger.warning('Remote ASR backend is unavailable: %s', exc)
             return JsonResponse(

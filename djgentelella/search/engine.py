@@ -210,7 +210,7 @@ def reset_trigram_cache():
 def fulltext_search(source, queryset, fields, text):
     # Optional dependency: importing it needs psycopg, which only a
     # PostgreSQL project has installed.
-    from django.contrib.postgres.search import (  # noqa: PLC0415
+    from django.contrib.postgres.search import (  # noqa: PLC0415 -- optional dependency
         SearchRank, SearchVector, TrigramWordSimilarity,
     )
     config = getattr(source, 'search_config', None)

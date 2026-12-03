@@ -1770,7 +1770,7 @@ class FacetsComponent(RuntimeComponent):
         components = rctx.components
         if components is None:
             # The registry imports this module.
-            from djgentelella.designs import registry  # noqa: PLC0415 (circular)
+            from djgentelella.designs import registry  # noqa: PLC0415 -- circular
             components = registry.get_components()
         return list(TABLE_TYPES) + sorted(
             node_type for node_type, component in components.items()

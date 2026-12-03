@@ -113,7 +113,7 @@ def _cells(texts):
 
 
 def _page_model():
-    from djgentelella.designs.models import Page  # noqa: PLC0415 optional app
+    from djgentelella.designs.models import Page  # noqa: PLC0415 -- optional app
     return Page
 
 

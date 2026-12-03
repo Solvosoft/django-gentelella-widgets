@@ -825,7 +825,7 @@ def build_pipeline(stage, *, model=None, event=ON_SUBMIT, form_fields=None,
         raise ImproperlyConfigured('; '.join('%s: %s' % (error.path, error.message)
                                              for error in errors))
     # The components module imports this one.
-    from djgentelella.designs.components import (  # noqa: PLC0415 (circular)
+    from djgentelella.designs.components import (  # noqa: PLC0415 -- circular
         ResolveContext, default_context_class,
     )
     context = context or default_context_class()

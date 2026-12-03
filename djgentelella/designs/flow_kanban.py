@@ -66,6 +66,7 @@ from djgentelella.designs.data_components import (
     json_config, kind_of, label, no_permission, resolve_site_field, sample_value,
 )
 from djgentelella.sites import get_current_site, site_q
+from djgentelella.flows.exceptions import TransitionNotAllowed
 
 __all__ = ['FLOW_KANBAN_COMPONENTS', 'FlowKanbanBuild', 'FlowKanbanComponent',
            'FlowKanbanViewSet', 'TEMPLATE', 'TRANSIENT', 'board', 'board_queryset',
@@ -117,7 +118,7 @@ def kanban_flow(build, request):
     """The flow of the board for the Site of ``request``, or ``None``."""
     # Optional app: only importable when it is installed (the build has a
     # flow only then).
-    from djgentelella.flows.base import get_flow  # noqa: PLC0415
+    from djgentelella.flows.base import get_flow  # noqa: PLC0415 -- optional app
     return get_flow(build.flow, site=get_current_site(request))
 
 
@@ -125,7 +126,7 @@ def board_queryset(flow, build, request):
     """The objects of the board: ``flow.get_queryset(user)``, of the current
     Site, in the board's states, annotated with ``flow_state``."""
     # Optional app (see kanban_flow).
-    from djgentelella.flows.models import FlowInstance  # noqa: PLC0415
+    from djgentelella.flows.models import FlowInstance  # noqa: PLC0415 -- optional app
     site = get_current_site(request)
     queryset = flow.get_queryset(request.user)
     # An object whose instance runs in another Site is not on this board.
@@ -200,8 +201,8 @@ def card(flow, build, obj, moves, request=None, url=''):
     """What the card template shows of ``obj`` (annotated by the board), with
     the buttons ``request`` may use on it (``url``: the endpoint)."""
     # Optional app (see kanban_flow).
-    from djgentelella.flows.base import COMPLETED, LIVE, RUNNING  # noqa: PLC0415
-    from djgentelella.flows.models import FlowInstance  # noqa: PLC0415
+    from djgentelella.flows.base import COMPLETED, LIVE, RUNNING  # noqa: PLC0415 -- optional app
+    from djgentelella.flows.models import FlowInstance  # noqa: PLC0415 -- optional app
     meta = build.model._meta
     title = (field_value(obj, meta.get_field(build.title_field))
              if build.title_field else obj)
@@ -642,10 +643,7 @@ class FlowKanbanViewSet(row_buttons.RowButtonsMixin, SafeParsersMixin,
     def move(self, request, pk=None, *args, **kwargs):
         """Run ``transition`` on the object, through ``Flow.run``."""
         # Optional app (see kanban_flow).
-        from djgentelella.flows.exceptions import (  # noqa: PLC0415
-            TransitionNotAllowed,
-        )
-        from djgentelella.flows.models import FlowInstance  # noqa: PLC0415
+        from djgentelella.flows.models import FlowInstance  # noqa: PLC0415 -- optional app
         obj = self.get_object(pk)
         if not hasattr(request.data, 'get'):
             return Response({'detail': _('the body must be an object')}, status=400)

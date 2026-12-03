@@ -27,5 +27,5 @@ def handler(request, source, params, fmt):
     """``GT_DATASOURCE_EXPORT_HANDLER``: the job of a large export, or ``None`` to
     do it at once."""
     # It imports the models.
-    from djgentelella.export_jobs.jobs import start  # noqa: PLC0415
+    from djgentelella.export_jobs.jobs import start  # noqa: PLC0415 -- app registry
     return start(request, source, params, fmt)

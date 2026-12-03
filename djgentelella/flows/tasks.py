@@ -72,7 +72,7 @@ try:
     def process_flow_timers_task():
         # Circular at module level: the timers import the engine, which
         # imports this module for create_task.
-        from djgentelella.flows.timers import process_due  # noqa: PLC0415
+        from djgentelella.flows.timers import process_due  # noqa: PLC0415 -- circular
         return process_due()
 
 except ImportError:

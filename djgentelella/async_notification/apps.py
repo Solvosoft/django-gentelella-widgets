@@ -11,14 +11,14 @@ class AsyncNotificationConfig(AppConfig):
         # Deferred on purpose: ready() runs while the app registry is being
         # populated, so these modules (which touch models) cannot be imported
         # at module level.
-        from djgentelella.async_notification.resolvers import (  # noqa: PLC0415
+        from djgentelella.async_notification.resolvers import (  # noqa: PLC0415 -- app registry
             RecipientResolverRegistry, DjangoGroupResolver,
             ContentTypeResolver,
         )
-        from djgentelella.async_notification.interfaces import (  # noqa: PLC0415
+        from djgentelella.async_notification.interfaces import (  # noqa: PLC0415 -- app registry
             register_news_basemodel
         )
-        from djgentelella.async_notification.settings import (  # noqa: PLC0415
+        from djgentelella.async_notification.settings import (  # noqa: PLC0415 -- app registry
             ASYNC_NOTIFICATION_RESOLVERS, ASYNC_NEWS_BASE_MODELS
         )
 
@@ -43,4 +43,4 @@ class AsyncNotificationConfig(AppConfig):
                     pass
 
         # Import signals to connect them
-        import djgentelella.async_notification.signals  # noqa: F401,PLC0415
+        import djgentelella.async_notification.signals  # noqa: F401,PLC0415 -- app registry

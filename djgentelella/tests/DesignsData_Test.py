@@ -21,6 +21,7 @@ from djgentelella.designs import engine, exposure, factories, publishing, regist
 from djgentelella.designs.builds import ObjectManagementBuild
 from djgentelella.models import Notification
 from djgentelella.tests.Designs_Test import DesignState, design, node
+from demoapp.models import Country, Person
 
 DEMO_DESIGNS = (Path(__file__).resolve().parents[2] / 'demo' / 'demoapp'
                 / 'gtdesign')
@@ -540,7 +541,6 @@ class ChartAndStatTests(DataDesignTestCase):
 
     def test_a_chart_of_a_data_source(self):
         self.grant('demoapp.view_person')
-        from demoapp.models import Country, Person  # noqa: PLC0415 -- test data
         country = Country.objects.create(name='Costa Rica')
         for index in range(3):
             Person.objects.create(name='p%d' % index, num_children=index,

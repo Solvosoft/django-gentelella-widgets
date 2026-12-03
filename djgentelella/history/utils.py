@@ -5,6 +5,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import FieldDoesNotExist, ValidationError
 from django.db import IntegrityError, transaction
 from django.utils.translation import gettext_lazy as _
+from djgentelella.models import HistoryRelation
 
 HARD_DELETION = 4
 RESTORE = 5
@@ -135,9 +136,6 @@ def _save_relations(log_entry, related_objects, extra):
     are rejected on purpose: a bare pk does not say which model it belongs
     to, and guessing is how audit trails end up pointing at the wrong table.
     """
-    # Circular import: djgentelella.models imports this module.
-    from djgentelella.models import HistoryRelation  # noqa: PLC0415
-
     rows = []
     if related_objects is not None:
         if not hasattr(related_objects, '__iter__'):

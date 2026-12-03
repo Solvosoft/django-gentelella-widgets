@@ -120,7 +120,7 @@ def check_scoped_permissions(app_configs=None, **kwargs):
     if not getattr(settings, 'GT_PERMISSION_PROVIDERS', None):
         return []
     # It imports the auth backends.
-    from djgentelella import scoped  # noqa: PLC0415
+    from djgentelella import scoped  # noqa: PLC0415 -- app registry
     found = []
     backends = list(settings.AUTHENTICATION_BACKENDS)
     if not backends or not scoped._is_backend(backends[0]):

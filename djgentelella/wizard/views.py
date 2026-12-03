@@ -161,7 +161,7 @@ def pipelines():
     """:mod:`djgentelella.designs.pipeline`, imported only by a wizard with a
     pipeline."""
     # Optional app: djgentelella.designs (its models) is needed only then.
-    from djgentelella.designs import pipeline  # noqa: PLC0415
+    from djgentelella.designs import pipeline  # noqa: PLC0415 -- optional app
     return pipeline
 
 

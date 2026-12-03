@@ -61,7 +61,7 @@ class LocmemPushBackend(BasePushBackend):
 def _pywebpush():
     """The ``pywebpush`` module, or ``None`` without the ``[push]`` extra."""
     try:
-        import pywebpush  # noqa: PLC0415 -- optional dependency, the [push] extra
+        import pywebpush  # noqa: PLC0415 -- optional dependency
     except ImportError:
         return None
     return pywebpush
@@ -70,7 +70,7 @@ def _pywebpush():
 def _vapid(private_key):
     """A ``py_vapid.Vapid`` from the key of the setting: PEM text, or the
     base64url DER/raw form ``vapid --gen`` and ``gt_vapid_keys`` print."""
-    from py_vapid import Vapid  # noqa: PLC0415 -- optional dependency, the [push] extra
+    from py_vapid import Vapid  # noqa: PLC0415 -- optional dependency
     key = private_key.strip()
     if key.startswith('-----BEGIN'):
         return Vapid.from_pem(key.encode())
@@ -79,7 +79,7 @@ def _vapid(private_key):
 
 def public_key_of(private_key):
     """The base64url application server key of a VAPID private key."""
-    from cryptography.hazmat.primitives import serialization  # noqa: PLC0415 -- optional dependency, the [push] extra
+    from cryptography.hazmat.primitives import serialization  # noqa: PLC0415 -- optional dependency
     raw = _vapid(private_key).public_key.public_bytes(
         serialization.Encoding.X962,
         serialization.PublicFormat.UncompressedPoint)

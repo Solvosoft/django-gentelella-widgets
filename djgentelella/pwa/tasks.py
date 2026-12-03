@@ -8,8 +8,8 @@ try:
     def push_notification_task(notification_pk):
         # Deferred: a worker imports this module before the app registry is
         # ready, and the push module imports the models.
-        from djgentelella.models import Notification  # noqa: PLC0415
-        from djgentelella.pwa.push import push_notification  # noqa: PLC0415
+        from djgentelella.models import Notification  # noqa: PLC0415 -- app registry
+        from djgentelella.pwa.push import push_notification  # noqa: PLC0415 -- app registry
         notification = Notification.objects.filter(pk=notification_pk).first()
         if notification is None:
             return 0

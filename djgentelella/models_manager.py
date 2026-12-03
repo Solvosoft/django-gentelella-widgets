@@ -16,7 +16,7 @@ class ObjectQuerySet(models.QuerySet):
     # to find or restore them from the trash screen.
     def delete(self, user=None, related_objects=None):
         # Circular import: djgentelella.models imports this module.
-        from djgentelella.models import (  # noqa: PLC0415
+        from djgentelella.models import (  # noqa: PLC0415 -- circular
             Trash, TrashRelation, relation_targets,
         )
 

@@ -12,6 +12,6 @@ class DesignsConfig(AppConfig):
         # The gtdesigns.py modules expose models as well as registering
         # components, and both must be in place wherever Django runs: a
         # management command never imports the URLconf.
-        from djgentelella.designs import registry  # noqa: PLC0415 (app registry)
+        from djgentelella.designs import registry  # noqa: PLC0415 -- app registry
 
         registry.get_components()
