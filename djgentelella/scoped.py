@@ -418,6 +418,20 @@ def has_global_perm(user, perm):
         return user.has_perm(perm)
 
 
+def global_row_denied(user, perms, obj, site_field):
+    """Whether changing ``obj`` is refused because it is of no Site -- of every one --
+    by its ``site_field`` (a path) and ``user`` has not ``perms`` everywhere: those of
+    a scope reach its own rows."""
+    if not site_field or obj is None or not scopes_enabled():
+        return False
+    owner = obj
+    for part in site_field.split('__'):
+        owner = getattr(owner, part, None)
+        if owner is None:
+            return not all(has_global_perm(user, perm) for perm in perms)
+    return False
+
+
 def has_object_perms(user, perms, obj):
     """:func:`has_object_perm` for each of ``perms``."""
     return all(has_object_perm(user, perm, obj) for perm in perms)

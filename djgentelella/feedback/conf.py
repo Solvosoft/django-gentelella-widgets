@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.utils.module_loading import import_string
 
+from djgentelella.scoped import has_global_perm
 from djgentelella.sites import get_current_site
 from djgentelella.utils import get_settings
 
@@ -50,6 +51,12 @@ def is_feedback_reviewer(request, user=None):
     if hook is not None:
         return bool(hook(request, user))
     return user.has_perm(REVIEW_PERMISSION)
+
+
+def sees_global_feedback(user, perm, hook):
+    """Whether a reviewer reaches the feedback of no Site: with a permission of every
+    Site, not of a scope (:mod:`djgentelella.scoped`); a hook decides by itself."""
+    return _hook(hook) is not None or has_global_perm(user, perm)
 
 
 def can_answer_feedback(request, user=None):

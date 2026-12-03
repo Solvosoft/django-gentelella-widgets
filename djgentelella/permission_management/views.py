@@ -1,14 +1,24 @@
-from django.contrib.auth.decorators import permission_required
+from django.contrib.auth.decorators import permission_required, user_passes_test
 from django.http import JsonResponse, Http404
 from django.template.loader import render_to_string
 
 from djgentelella.permission_management.forms import PermCategoryManagementForm, \
     FilterPermCategoryForm
 from djgentelella.permission_management.objinterface import ObjManager
+from djgentelella.scoped import has_global_perm
 from djgentelella.settings import Group, User
 
+MANAGE = 'djgentelella.can_manage_permissions'
 
-@permission_required('djgentelella.can_manage_permissions')
+
+def manages_permissions(view):
+    """What these pages give counts everywhere: the permission of a scope is not
+    enough (:mod:`djgentelella.scoped`)."""
+    return permission_required(MANAGE)(user_passes_test(
+        lambda user: has_global_perm(user, MANAGE))(view))
+
+
+@manages_permissions
 def get_permission_list(request):
     response = {}
     form = FilterPermCategoryForm(request.GET)
@@ -25,7 +35,7 @@ def get_permission_list(request):
     return JsonResponse(response)
 
 
-@permission_required('djgentelella.can_manage_permissions')
+@manages_permissions
 def save_permcategorymanagement(request):
     response = {'result': 'error'}
     form = PermCategoryManagementForm(request.POST)
@@ -39,7 +49,7 @@ def save_permcategorymanagement(request):
     return JsonResponse(response)
 
 
-@permission_required('djgentelella.can_manage_permissions')
+@manages_permissions
 def get_permissions(request, pk):
     form = FilterPermCategoryForm(request.GET)
     response = {}

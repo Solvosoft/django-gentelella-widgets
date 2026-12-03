@@ -32,8 +32,9 @@ from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.designs import pipeline
 from djgentelella.designs.builds import RowButton
 from djgentelella.designs.conditions import about_object
+from djgentelella.designs.exposure import site_field_of
 from djgentelella.designs.jsonschema import validate
-from djgentelella.scoped import has_object_perms
+from djgentelella.scoped import global_row_denied, has_object_perms
 
 #: The javascript of the buttons, in the media of the components that have any.
 SCRIPT = 'gentelella/js/designs/row_buttons.js'
@@ -134,6 +135,9 @@ def button_allowed(button, request, obj):
         meta = obj._meta
         perms = ['%s.change_%s' % (meta.app_label, meta.model_name)]
     if perms and not has_object_perms(request.user, perms, obj):
+        return False
+    if button.kind == 'process' and global_row_denied(
+            request.user, perms, obj, site_field_of(type(obj))):
         return False
     return button.condition is None or bool(
         evaluate_condition(button.condition, request, obj))

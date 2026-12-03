@@ -846,6 +846,8 @@ function ObjectCRUD(uniqueid, objconfig = {}) {
                 }
                 return response.blob().then(function (blob) {
                     let name = /filename="?([^";]+)"?/.exec(disposition);
+                    let encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+                    if (encoded) { name = [null, decodeURIComponent(encoded[1])]; }
                     let link = document.createElement('a');
                     link.href = URL.createObjectURL(blob);
                     link.download = name ? name[1] : 'export.' + fmt;

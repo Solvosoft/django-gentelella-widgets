@@ -14,7 +14,12 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from djgentelella.feedback.conf import (
-    can_answer_feedback, feedback_enabled, is_feedback_reviewer,
+    ANSWER_PERMISSION,
+    REVIEW_PERMISSION,
+    can_answer_feedback,
+    feedback_enabled,
+    is_feedback_reviewer,
+    sees_global_feedback,
 )
 from djgentelella.feedback.forms import FeedbackForm, ResponseForm
 from djgentelella.models import Feedback
@@ -67,8 +72,16 @@ def feedback_create(request):
 def reviewer_queryset(request):
     """The feedback a reviewer of the request's Site sees: that Site's and
     the global one."""
-    return Feedback.objects.filter(site_q(get_current_site(request))).select_related(
-        'user', 'site', 'responded_by')
+    return Feedback.objects.filter(
+        own_q(request, REVIEW_PERMISSION, 'GT_FEEDBACK_REVIEWER')).select_related(
+            'user', 'site', 'responded_by')
+
+
+def own_q(request, perm, *hooks):
+    condition = site_q(get_current_site(request))
+    if not any(sees_global_feedback(request.user, perm, hook) for hook in hooks):
+        condition &= Q(site__isnull=False)
+    return condition
 
 
 @login_required
@@ -113,12 +126,15 @@ def feedback_detail(request, pk):
     reviewer = inbox or answerer
     queryset = Feedback.objects.select_related('user', 'site', 'responded_by')
     if reviewer:
-        queryset = queryset.filter(Q(site_q(get_current_site(request))) | Q(user=user))
+        queryset = queryset.filter(
+            own_q(request, REVIEW_PERMISSION if inbox else ANSWER_PERMISSION,
+                  'GT_FEEDBACK_REVIEWER', 'GT_FEEDBACK_ANSWERER') | Q(user=user))
     else:
         queryset = queryset.filter(user=user)
     feedback = get_object_or_404(queryset, pk=pk)
-    can_answer = answerer and reviewer_queryset(request).filter(
-        pk=feedback.pk).exists()
+    can_answer = answerer and Feedback.objects.filter(
+        own_q(request, ANSWER_PERMISSION, 'GT_FEEDBACK_REVIEWER',
+              'GT_FEEDBACK_ANSWERER'), pk=feedback.pk).exists()
     form = None
     if can_answer:
         before = feedback.response

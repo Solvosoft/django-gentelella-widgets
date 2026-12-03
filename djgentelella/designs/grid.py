@@ -56,6 +56,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
 from djgentelella.parsers import SafeParsersMixin
+from djgentelella.scoped import global_row_denied
 from djgentelella.sites import site_request
 from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.authorization import evaluate_condition
@@ -200,6 +201,8 @@ class GridState:
         """``{'update': bool, 'destroy': bool}`` on the row ``obj``."""
         refused = row_denied(self.build, self.request, obj) if self.per_row else ()
         return {name: self.allowed[name] and name not in refused
+                and not global_row_denied(self.request.user, self.build.perms[name],
+                                          obj, self.build.site_field)
                 for name in ('update', 'destroy')}
 
     def row_readonly(self, obj):

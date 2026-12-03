@@ -99,3 +99,15 @@ lists by every group of the user, and each task is checked when it is opened.
 
 Not covered: ``get_all_permissions()``, ``user_permissions`` and the permissions
 screen show what is global; filtering a queryset is the project's.
+
+The rows of every Site
+----------------------
+
+A row with no Site is of every one. With a permission of a scope it is read, and not
+changed: the tables, the grids, the row buttons and the wizards of a design with a
+``site_field`` answer 403 without the permission everywhere (``has_global_perm(user,
+perm)``). The same for the global pages and menu items of the translations, the global
+theme (or the one of another Site), the feedback of no Site, the tasks of no Site and the
+permissions screen. The history and the trash, which are of every Site, show nothing to a
+role of a scope: a project narrows them in ``scope_queryset()``. ``global_row_denied(user,
+perms, obj, site_field)`` is for code of your own. Without providers nothing changes.

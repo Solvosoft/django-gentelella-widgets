@@ -3,35 +3,46 @@ starts with, the file viewer and the history of an object."""
 
 import json
 from decimal import Decimal
+from types import SimpleNamespace
+from unittest import mock
 
 from django import forms
 from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.admin.models import CHANGE
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.sites.models import Site
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
+from django.http import HttpResponse
 from django.template import Context, Template
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 
-from demoapp.models import Product, ProductCategory
+from demoapp.models import Department, Product, ProductCategory
 from djgentelella.datasources.base import Column
 from djgentelella.fields.extras import Quantity, QuantityUnitField
 from djgentelella.forms.forms import GTForm
+from djgentelella.designs.exposure import expose
 from djgentelella.designs.grid import GridMixin
+from djgentelella.history.api import HistoryViewSet
 from djgentelella.history.sources import ObjectHistorySource
 from djgentelella.history.utils import add_log
+from djgentelella.feedback.conf import ANSWER_PERMISSION, REVIEW_PERMISSION
+from djgentelella.feedback.views import own_q, reviewer_queryset
 from djgentelella.flows.models import FlowInstance, Task
 from djgentelella.flows.views import visible_tasks
-from djgentelella.models import MenuItem
-from djgentelella.scoped import using_scope
+from djgentelella.locking import object_version
+from djgentelella.models import Feedback, MenuItem
+from djgentelella.permission_management import views as permission_views
+from djgentelella.scoped import global_row_denied, using_scope
 from djgentelella.tests import Scoped_Test
-from djgentelella.tests.Designs_Test import design
+from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import (
     ALL_PRODUCT_PERMS, DataDesignTestCase, grant, product_form, table,
 )
 from djgentelella.tests.InteractiveGrid_Test import GridTestCase
 from djgentelella.tests.Scoped_Test import ScopedBase
+from djgentelella.theme import views as theme_views
+from djgentelella.trash.api import TrashViewSet
 from djgentelella.translations import transfer, views
 from djgentelella.views.select2autocomplete import BaseSelect2View, lookup_queryset
 from djgentelella.widgets.selects import AutocompleteSelect
@@ -39,7 +50,7 @@ from djgentelella.widgets.selects import AutocompleteSelect
 __all__ = ['QuantityTests', 'DependsTests', 'GridErrorsTests', 'DesignExportTests',
            'FileViewerTests',
            'ObjectHistoryTests',
-           'GlobalRowsTests']
+           'GlobalRowsTests', 'GlobalRowsOfDesignsTests']
 
 VIEW_LOG, VIEW_PRODUCT = 'admin.view_logentry', 'demoapp.view_product'
 UNITS = [('g', 'grams'), ('kg', 'kilos'), ('boom', 'boom'), ('odd', 'odd')]
@@ -417,3 +428,164 @@ class GlobalRowsTests(ScopedBase):
         Scoped_Test.ROLES['all', 'one', 'gtflows.view_task'] = False
         self.assertEqual(seen()[0], [])
         self.assertNotIn('one', seen()[1])
+
+    @override_settings(GT_SCOPE_RESOLVER=None, ALLOWED_HOSTS=['*'])
+    def test_feedback(self):
+        site = Site.objects.create(domain='one.example', name='one')
+        Site.objects.clear_cache()
+        user = User.objects.create_user('eva')
+        for perm in (REVIEW_PERMISSION, ANSWER_PERMISSION):
+            Scoped_Test.ROLES['eva', 'one', perm] = True
+        for owner in (site, None):
+            Feedback.objects.create(text='x', site=owner)
+        request = RequestFactory().get('/', headers={'host': 'one.example'})
+        request.user, request.site = user, site
+
+        def seen():
+            with using_scope(site):
+                return {item.site_id for item in reviewer_queryset(request)}, {
+                    item.site_id for item in Feedback.objects.filter(
+                        own_q(request, ANSWER_PERMISSION, 'GT_FEEDBACK_ANSWERER'))}
+
+        self.assertEqual(seen(), ({site.pk}, {site.pk}))
+        with override_settings(GT_FEEDBACK_REVIEWER=lambda request, user: True):
+            self.assertEqual(seen()[0], {site.pk, None})
+        request.user = grant(User.objects.create_user('all'), REVIEW_PERMISSION)
+        self.assertEqual(seen(), ({site.pk, None}, {site.pk}))
+
+    def in_site(self, view, method='get', data=None, perms=(), user=None, **kwargs):
+        """The status of ``view`` in the Site "one", with ``perms`` of it only."""
+        site, _new = Site.objects.get_or_create(domain='one.example',
+                                                defaults={'name': 'one'})
+        Site.objects.clear_cache()
+        if user is None:
+            user, _new = User.objects.get_or_create(username='eva')
+        for perm in perms:
+            Scoped_Test.ROLES[user.username, 'one', perm] = True
+        request = getattr(RequestFactory(), method)(
+            '/', data, headers={'host': 'one.example'})
+        request.user, request.site = user, site
+        request._dont_enforce_csrf_checks = True
+        with using_scope(site):
+            try:
+                return view(request, **kwargs)
+            except PermissionDenied:
+                return HttpResponse(status=403)
+
+    @override_settings(GT_SCOPE_RESOLVER=None, ALLOWED_HOSTS=['*'])
+    def test_the_permissions_screen(self):
+        view = permission_views.get_permission_list
+        self.assertEqual(self.in_site(view, perms=[permission_views.MANAGE])
+                         .status_code, 302)
+        boss = User.objects.create_superuser('boss')
+        self.assertNotEqual(self.in_site(view, user=boss).status_code, 302)
+
+    @override_settings(GT_SCOPE_RESOLVER=None, ALLOWED_HOSTS=['*'])
+    def test_the_theme(self):
+        perms = ['djgentelella.change_sitetheme', 'djgentelella.add_sitetheme']
+        for site, status in (('global', 403), (str(Site.objects.create(
+                domain='two.example', name='two').pk), 403), (None, 200)):
+            data = {'site': site} if site else None
+            with mock.patch('djgentelella.theme.views.render',
+                            return_value=HttpResponse()):
+                self.assertEqual(self.in_site(
+                    theme_views.theme_roller, data=data, perms=perms).status_code,
+                    status, site)
+
+    @override_settings(GT_SCOPE_RESOLVER=None, ALLOWED_HOSTS=['*'],
+                       GT_HISTORY_ALLOWED_MODELS=None)
+    def test_the_history_and_the_trash(self):
+        user = User.objects.create_user('eva')
+        category = ProductCategory.objects.create(name='C')
+        add_log(user, category, CHANGE, change_message='m')
+        for viewset, perm in ((HistoryViewSet, VIEW_LOG),
+                              (TrashViewSet, 'djgentelella.view_trash')):
+            response = self.in_site(viewset.as_view({'get': 'list'}), perms=[perm])
+            self.assertEqual((response.status_code, response.data['recordsTotal']),
+                             (200, 0))
+        everywhere = grant(User.objects.create_user('all'), VIEW_LOG)
+        response = self.in_site(HistoryViewSet.as_view({'get': 'list'}),
+                                user=everywhere)
+        self.assertEqual(response.data['recordsTotal'], 1)
+
+    @override_settings(GT_SCOPE_RESOLVER=None, ALLOWED_HOSTS=['*'])
+    def test_a_row_of_every_site(self):
+        eva = User.objects.create_user('eva')
+        site = Site.objects.create(domain='one.example', name='one')
+        perms = ['demoapp.change_product']
+        Scoped_Test.ROLES['eva', 'one', perms[0]] = True
+        own, shared = SimpleNamespace(site=site), SimpleNamespace(site=None)
+        with using_scope(site):
+            self.assertFalse(global_row_denied(eva, perms, own, 'site'))
+            self.assertTrue(global_row_denied(eva, perms, shared, 'site'))
+            self.assertFalse(global_row_denied(eva, perms, shared, ''))
+            self.assertTrue(global_row_denied(
+                eva, perms, SimpleNamespace(of=shared), 'of__site'))
+            everywhere = grant(User.objects.create_user('all'), *perms)
+            self.assertFalse(global_row_denied(everywhere, perms, shared, 'site'))
+        with override_settings(GT_PERMISSION_PROVIDERS=[]):
+            self.assertFalse(global_row_denied(eva, perms, shared, 'site'))
+
+
+@override_settings(**{**Scoped_Test.SETTINGS, 'GT_SCOPE_RESOLVER': None},
+                   ALLOWED_HOSTS=['*'], MIDDLEWARE=[
+                       'django.contrib.sessions.middleware.SessionMiddleware',
+                       'django.contrib.auth.middleware.AuthenticationMiddleware',
+                       'django.contrib.messages.middleware.MessageMiddleware',
+                       'djgentelella.scoped.ScopeMiddleware'])
+class GlobalRowsOfDesignsTests(DataDesignTestCase):
+    """The rows of no Site are read, and not changed, with a role of one Site."""
+
+    def setUp(self):
+        super().setUp()
+        Scoped_Test.ROLES.clear()
+        expose(Department)
+        self.site = Site.objects.create(domain='a.example', name='A')
+        Site.objects.clear_cache()
+        Scoped_Test.ROLES[self.user.username, 'A', '*'] = True
+        self.client.force_login(self.user)
+        self.mine = Department.objects.create(name='Mine', site=self.site)
+        self.shared = Department.objects.create(name='Shared')
+
+    def call(self, method, url, data=None):
+        return getattr(self.client, method)(
+            url, *([json.dumps(data)] if data is not None else []),
+            content_type='application/json', headers={'host': 'a.example'})
+
+    def statuses(self):
+        page = self.publish(design(table(
+            'units', model='demoapp.Department', form='unit_form', site_field='site',
+            list_fields=['name']), forms={'unit_form': {
+                'model': 'demoapp.Department', 'fields': ['name']}}), path='units')
+        grid = self.publish(design(node('interactive_grid', 'grid', {
+            'model': 'demoapp.Department', 'columns': ['name'],
+            'site_field': 'site'})), path='grid')
+        found = []
+        for row in (self.mine, self.shared):
+            url = self.api(page, 'units') + '%d/' % row.pk
+            found.append([
+                self.call('get', url).status_code,
+                self.call('get', url + 'get_values_for_update/').status_code,
+                self.call('put', url, {'name': row.name + '!'}).status_code])
+        url = self.api(grid, 'grid')
+        rows = self.client.get(url, headers={'host': 'a.example'}).json()['data']
+        actions = {row['name'].strip('!'): row['actions']['update'] for row in rows}
+        saved = self.call('post', url + 'save/', {'rows': [
+            {'key': 'r', 'op': 'delete', 'id': self.shared.pk,
+             '_version': object_version(Department.objects.get(pk=self.shared.pk))}]})
+        return found, actions, saved.status_code
+
+    def test_with_a_role_of_the_site(self):
+        found, actions, saved = self.statuses()
+        self.assertEqual(found, [[200, 200, 200], [200, 403, 403]])
+        self.assertEqual(actions, {'Mine': True, 'Shared': False})
+        self.assertEqual(saved, 403)
+        self.assertEqual(Department.objects.get(pk=self.shared.pk).name, 'Shared')
+
+    def test_with_the_permissions_everywhere(self):
+        self.user = grant(self.user, *['demoapp.%s_department' % name for name in (
+            'view', 'add', 'change', 'delete')])
+        self.client.force_login(self.user)
+        found, actions, saved = self.statuses()
+        self.assertEqual(found, [[200, 200, 200], [200, 200, 200]])
+        self.assertEqual((actions['Shared'], saved), (True, 200))

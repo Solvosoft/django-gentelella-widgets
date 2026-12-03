@@ -3,6 +3,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.sites.models import Site
+from django.core.exceptions import PermissionDenied
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -12,6 +13,7 @@ from django.views.decorators.http import require_GET
 
 from djgentelella.models import SiteTheme
 from djgentelella.public import public_view
+from djgentelella.scoped import has_global_perm
 from djgentelella.sites import get_current_site
 from djgentelella.theme import values
 from djgentelella.theme.css import render_css
@@ -102,6 +104,11 @@ def theme_preview(request):
 def theme_roller(request):
     """Edit the theme of a Site (or the global one), with a live preview."""
     site, scope = _scope(request)
+    everywhere = all(has_global_perm(request.user, 'djgentelella.' + name)
+                     for name in ('change_sitetheme', 'add_sitetheme'))
+    if not everywhere and (site is None or site != get_current_site(request)):
+        # A permission of a scope is not one over another Site, or over all.
+        raise PermissionDenied
     theme = SiteTheme.objects.filter(site=site).first()
     here = '%s?%s' % (reverse('gt_theme_roller'), urlencode({'site': scope}))
     if request.method == 'POST' and request.POST.get('reset'):
@@ -118,7 +125,7 @@ def theme_roller(request):
         return redirect(here)
     return render(request, 'gentelella/theme/roller.html', {
         'form': form, 'theme': theme, 'site': site, 'scope': scope,
-        'sites': Site.objects.order_by('domain'),
+        'sites': Site.objects.order_by('domain') if everywhere else [site],
         'preview_url': reverse('gt_theme_preview'),
         'gt_theme_preview': True,
         'fonts': values.FONTS,

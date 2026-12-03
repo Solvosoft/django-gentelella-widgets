@@ -79,6 +79,7 @@ from djgentelella.designs.models import normalize_path
 from djgentelella.forms.dynamic_server import RULES_SCHEMA
 from djgentelella.forms import widgetmap
 from djgentelella.permission_management import all_permission
+from djgentelella.scoped import global_row_denied
 from djgentelella.sites import get_current_site, site_pk, site_q
 from djgentelella.wizard import conf
 from djgentelella.wizard.views import GTWizardView, Step
@@ -281,7 +282,8 @@ def site_allows(build, obj, request):
     queryset = build.model._default_manager.filter(pk=obj.pk)
     for name in fields:
         queryset = queryset.filter(site_q(get_current_site(request), field=name))
-    return queryset.exists()
+    return queryset.exists() and not global_row_denied(
+        request.user, build.perms[build.action], obj, build.site_field)
 
 
 class WizardViewSet(SafeParsersMixin, viewsets.ViewSet):

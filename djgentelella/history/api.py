@@ -20,6 +20,7 @@ from djgentelella.history.serializers import HistoryDataTableSerializer
 from djgentelella.history.utils import add_log
 from djgentelella.models import DeletedWithTrash
 from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
+from djgentelella.scoped import has_global_perm
 from djgentelella.utils import contenttypes_from_labels
 
 
@@ -265,7 +266,11 @@ class HistoryViewSet(AuthAllPermBaseObjectManagement):
 
         The default is everything the settings allow; a multi-tenant project
         overrides this to cut the log down to the requester's organization.
+        With a permission of a scope only (:mod:`djgentelella.scoped`), nothing:
+        the rows are of every one.
         """
+        if not has_global_perm(self.request.user, 'admin.view_logentry'):
+            return queryset.none()
         return queryset
 
     def contenttypes_from_settings(self, entries):

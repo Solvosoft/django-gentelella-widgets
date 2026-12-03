@@ -4,6 +4,7 @@ from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
 from djgentelella.trash.serializer import TrashSerializer, TrashDataTableSerializer
 from djgentelella.models import Trash
+from djgentelella.scoped import has_global_perm
 from djgentelella.utils import contenttypes_from_labels
 from djgentelella.trash.filterset import TrashFilter
 from rest_framework.filters import SearchFilter, OrderingFilter
@@ -76,7 +77,12 @@ class TrashViewSet(AuthAllPermBaseObjectManagement):
         project overrides this to
         cut the trash down to the requester's organization, typically through
         the ``gt_relations`` join.
+        With a permission of a scope only (:mod:`djgentelella.scoped`), nothing:
+        the rows are of every one.
         """
+        if not all(has_global_perm(self.request.user, perm) for perm in
+                   self.perms.get(self.action) or ['djgentelella.view_trash']):
+            return queryset.none()
         return queryset
 
     def get_log_related_objects(self, trash):

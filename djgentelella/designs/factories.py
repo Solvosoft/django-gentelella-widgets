@@ -85,6 +85,7 @@ from djgentelella.permission_management import (
 from djgentelella.serializers import GTDateField, GTDateTimeField, GTMarkdownHTMLField
 from djgentelella.serializers.lov import LOVSerializerField
 from djgentelella.serializers.selects import GTS2SerializerBase
+from djgentelella.scoped import global_row_denied
 from djgentelella.sites import site_q
 
 __all__ = ['CHART_CLASSES', 'DesignDataSource', 'GTFiltersMixin', 'apply_filters',
@@ -673,6 +674,11 @@ class ManagementMixin:
     def get_object(self):
         obj = super().get_object()
         build = self.gtdesign_build
+        write = {'partial_update': 'update', 'get_values_for_update': 'update'}.get(
+            self.action, self.action)
+        if write in ('update', 'destroy') and global_row_denied(
+                self.request.user, build.perms[write], obj, build.site_field):
+            raise PermissionDenied()
         if row_conditions(build):
             refused = row_denied(build, self.request, obj)
             for name, actions in TABLE_ACTIONS.items():
