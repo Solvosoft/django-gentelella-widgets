@@ -1,0 +1,54 @@
+# What imports what: `make imports`. Function-level imports count too.
+[importlinter]
+root_package = djgentelella
+include_external_packages = True
+
+[importlinter:contract:blog]
+name = Nothing imports the blog
+type = protected
+protected_modules = djgentelella.blog
+allowed_importers =
+    djgentelella.tests
+
+[importlinter:contract:base]
+name = The bases import none of the optional apps
+type = forbidden
+source_modules =
+    djgentelella.jsonutils
+    djgentelella.parsers
+    djgentelella.sites
+    djgentelella.settings
+    djgentelella.scoped
+    djgentelella.pagination
+    djgentelella.locking
+    djgentelella.parents
+forbidden_modules =
+    djgentelella.blog
+    djgentelella.async_notification
+    djgentelella.flows
+    djgentelella.export_jobs
+allow_indirect_imports = True
+
+[importlinter:contract:apps]
+name = The optional apps that do not need each other
+type = independence
+modules =
+    djgentelella.blog
+    djgentelella.export_jobs
+    djgentelella.async_notification
+
+[importlinter:contract:demo]
+name = The package does not import the demo
+type = forbidden
+source_modules =
+    djgentelella
+forbidden_modules =
+    demoapp
+    demo
+allow_indirect_imports = True
+ignore_imports =
+    djgentelella.tests.* -> demoapp
+    djgentelella.**.tests.* -> demoapp
+    djgentelella.**.tests.* -> demo
+    djgentelella.tests.* -> demo
+unmatched_ignore_imports_alerting = none

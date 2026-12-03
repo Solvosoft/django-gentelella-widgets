@@ -1,0 +1,24 @@
+# The checks of `make lint` on what is committed. Not installed by anything: who
+# wants it runs `pre-commit install`. The tools are those of test_requirements.txt.
+repos:
+  - repo: local
+    hooks:
+      - id: pycodestyle
+        name: pycodestyle
+        # The whole tree: it does not apply its `exclude` to the files it is given.
+        entry: pycodestyle djgentelella demo scripts
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: ruff
+        name: ruff
+        entry: ruff check --force-exclude
+        language: system
+        types: [python]
+        files: ^(djgentelella|demo|scripts)/
+      - id: noqa
+        name: the reason of each noqa
+        entry: python scripts/check_noqa.py djgentelella demo
+        language: system
+        types: [python]
+        pass_filenames: false

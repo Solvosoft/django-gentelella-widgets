@@ -1,5 +1,5 @@
 .PHONY: help clean clean-pyc clean-build list test docs release sdist fuzzysdist \
-	lint lint-fix test-selenium test-selenium-run run run-mailhog run-celery \
+	lint lint-fix imports audit test-selenium test-selenium-run run run-mailhog run-celery \
 	mailhog mailhog-stop \
 	migrate menu init_demo notification_demo validate-mailhog loadstatic basejs assets \
 	patch-pylp services services-mail services-sign services-celery celery-worker process-loop \
@@ -38,6 +38,8 @@ help:
 	@echo "memprofile - startup + runtime memory profile -> scripts/memprofile/out/report.md"
 	@echo "validate-mailhog - send every email feature to MailHog and validate reception"
 	@echo "lint - check style (pycodestyle) and import placement (ruff)"
+	@echo "imports - contracts between the subpackages (import-linter)"
+	@echo "audit - known vulnerabilities of the installed packages (pip-audit)"
 	@echo "lint-fix - auto-apply the mechanical style fixes with ruff"
 	@echo "-- Build / release --"
 	@echo "clean-build - remove build artifacts"
@@ -74,6 +76,18 @@ lint:
 	pycodestyle djgentelella demo scripts
 	ruff check djgentelella demo scripts
 	python scripts/check_noqa.py djgentelella demo
+
+# The two below use tools that are not in test_requirements.txt, so that they do
+# not bring their dependencies to the environment of the project: install them
+# in one of their own and give its directory, `make imports TOOLS=<venv>/bin/`.
+# Contracts between the subpackages (.importlinter).
+imports:
+	PYTHONPATH=.:demo $(TOOLS)lint-imports
+
+# Known vulnerabilities of what is installed here. It sends the names and the
+# versions to PyPI and it only informs.
+audit:
+	-$(TOOLS)pip-audit --path "$$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
 
 # Apply the mechanical part of `make lint`: blank lines, trailing whitespace,
 # end-of-file, imports and quotes. Long lines, comments
