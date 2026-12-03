@@ -64,6 +64,9 @@ class ParentObjectMixin:
         if not isinstance(perms, dict):
             return perms
         name = getattr(self, 'action', None) or self.request.method.lower()
+        if name == 'run_row_button' and name not in perms:
+            # A button takes what listing the rows takes (and its own perms).
+            name = 'list'
         if name not in perms:
             raise PermissionDenied
         return perms[name]

@@ -21,7 +21,8 @@ from djgentelella.designs.builds import RowButton, RowLink
 from djgentelella.designs.pipeline import register_process, unregister_process
 from djgentelella.designs.regions import CardsBuild, CardsViewSet
 from djgentelella.designs.row_buttons import RowButtonsMixin
-from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
+from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement, \
+    BaseInlineObjectManagement
 from djgentelella.permission_management import AllPermissionByAction
 from djgentelella.serializers import DataTableSerializer
 from djgentelella.tests.Designs_Test import design, node
@@ -370,6 +371,27 @@ class MixinTests(Steps, TestCase):
         self.viewset.row_links[0].on = 'row'
         rows = self.call('get', 'list').data['data']
         self.assertIn('link0', rows[0]['actions'])
+
+    def test_the_perms_of_the_parent_by_action(self):
+        class Inline(RowButtonsMixin, BaseInlineObjectManagement,
+                     AuthAllPermBaseObjectManagement):
+            queryset = Product.objects.order_by('pk')
+            parent_model = ProductCategory
+            parent_field = 'category'
+            parent_perms = {'list': ['demoapp.view_productcategory']}
+            perms = {'list': []}
+            permission_classes = (IsAuthenticated,)
+            row_buttons = self.viewset.row_buttons
+
+        self.viewset = Inline
+        kwargs = {'pk': self.draft.pk, 'key': 'activate',
+                  'parent_pk': self.draft.category_id}
+        self.assertEqual(self.call('post', 'run_row_button', **kwargs).status_code,
+                         403)
+        self.user = grant(User.objects.get(pk=self.user.pk),
+                          'demoapp.view_productcategory')
+        self.assertEqual(self.call('post', 'run_row_button', **kwargs).status_code,
+                         200)
 
     def test_the_context(self):
         request = RequestFactory().get('/')
