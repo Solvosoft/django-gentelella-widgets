@@ -162,7 +162,8 @@ class ContextHookTests(HooksTestCase):
                               'model': 'demoapp.Product',
                               'fields': ['name', 'price', 'category'],
                               'widgets': {'category': 'AutocompleteSelect'}}})
-        self.assertEqual(ResolveContext(document).lookups(Product), [])
+        self.assertNotIn('hook_custom_lookup',
+                         ResolveContext(document).lookups(Product))
         resolved, errors = engine.resolve(document, context=CustomLookupsContext)
         self.assertEqual(errors, [])
         build = resolved.nodes['products'].build

@@ -286,7 +286,7 @@ def site_allows(build, obj, request):
     for name in fields:
         queryset = queryset.filter(site_q(get_current_site(request), field=name))
     return queryset.exists() and not global_row_denied(
-        request.user, build.perms[build.action], obj,
+        request.user, build.perms.get(build.action, []), obj,
         build.site_field or build.parent_site_field or site_field_of(build.model))
 
 

@@ -1,4 +1,5 @@
 """djgentelella.sites.site_request: a request of another Site."""
+from importlib.util import find_spec
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.sites.models import Site
@@ -92,7 +93,9 @@ class SiteRequestTests(TestCase):
         self.assertIn('pdf:ventas', ventas)
         self.assertNotIn('pdf:rrhh', ventas)
         self.assertIn('pdf:rrhh', rrhh)
-        self.assertEqual(ventas[:4], ['csv', 'xlsx', 'json', 'pdf'])
+        builtin = [name for name in ('csv', 'xlsx', 'ods', 'json', 'pdf')
+                   if name != 'ods' or find_spec('odf')]
+        self.assertEqual(ventas[:len(builtin)], builtin)
         # The user counts: the resolver offers nothing to an anonymous one.
         self.assertNotIn('pdf:ventas', available_formats(site_request(self.ventas)))
         # Global: the built-in formats only.
