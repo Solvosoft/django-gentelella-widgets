@@ -130,13 +130,71 @@ def available_formats(request):
     return first + sorted(fmt for fmt in found if fmt not in FORMAT_ORDER)
 
 
-def export(source, request, params, fmt):
+class ExportTooLarge(ValidationError):
+    """An export past its ``max_rows`` or ``max_bytes`` (413 in the API)."""
+
+
+def exporter_meta(fmt, exporter):
+    """``{'label', 'group', ...}``: the ``gt_meta`` of an exporter, a dict the
+    project sets on the function, with its ``label`` (by default the name of
+    the format) and ``group`` (``''``)."""
+    meta = getattr(exporter, 'gt_meta', None)
+    return {'label': fmt.upper(), 'group': '',
+            **(meta if isinstance(meta, dict) else {})}
+
+
+def _smallest(*values):
+    values = [value for value in values if value is not None]
+    return min(values) if values else None
+
+
+def _run_exporter(exporter, source, request, params, max_rows, max_bytes):
+    """The response of ``exporter`` within the limits given and its own
+    (``exporter.max_rows``, ``exporter.max_bytes``): the smallest counts."""
+    max_rows = _smallest(max_rows, getattr(exporter, 'max_rows', None))
+    max_bytes = _smallest(max_bytes, getattr(exporter, 'max_bytes', None))
+    if max_rows is not None:
+        queryset = apply_params(source, request, params)
+        if queryset[max_rows:max_rows + 1].exists():
+            raise ExportTooLarge(_('The export has more than %(limit)d rows: narrow '
+                                   'it with filters.') % {'limit': max_rows})
+    response = exporter(source, request, params)
+    if max_bytes is None:
+        return response
+    message = _('The export has more than %(limit)d bytes: narrow it with '
+                'filters.') % {'limit': max_bytes}
+    if not getattr(response, 'streaming', False):
+        if len(response.content) > max_bytes:
+            raise ExportTooLarge(message)
+        return response
+    chunks = response.streaming_content
+
+    def within_limit():
+        # The answer has started: failing cuts the connection, so a partial
+        # file is not taken for a whole one.
+        size = 0
+        for chunk in chunks:
+            size += len(chunk)
+            if size > max_bytes:
+                logger.error('Export of %s cut: more than %d bytes', source.name,
+                             max_bytes)
+                raise ExportTooLarge(message)
+            yield chunk
+
+    response.streaming_content = within_limit()
+    return response
+
+
+def export(source, request, params, fmt, max_rows=None, max_bytes=None):
     """The response of exporting ``source`` with ``params`` as ``fmt``;
-    ValidationError if ``request`` has no such format."""
+    ValidationError if ``request`` has no such format.
+
+    :class:`ExportTooLarge` past ``max_rows`` or ``max_bytes``, the ones given
+    or the attributes of the exporter: the smallest counts."""
     exporters = available_exporters(request)
     if not isinstance(fmt, str) or fmt not in exporters:
         raise ValidationError(_('Unknown export format: %s') % (fmt,))
-    return exporters[fmt](source, request, params)
+    return _run_exporter(exporters[fmt], source, request, params, max_rows, max_bytes)
 
 
 def export_handler():
@@ -178,7 +236,7 @@ def handle_export(source, request, params, fmt, *, use_handler=True):
         response = handler(request, source, params, fmt)
         if response is not None:
             return response
-    return exporters[fmt](source, request, params)
+    return _run_exporter(exporters[fmt], source, request, params, None, None)
 
 
 def filename(source, ext):

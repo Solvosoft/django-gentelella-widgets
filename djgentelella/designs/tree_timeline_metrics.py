@@ -1039,7 +1039,7 @@ class MetricsComponent(RegionComponent):
         context = super().page_context(build, rctx, url)
         if context is None:
             return None
-        source = region_source(build)
+        source = region_source(build, rctx.request)
         try:
             cards = metric_values(build, source, rctx.request,
                                   query.apply_params(source, rctx.request, {}))

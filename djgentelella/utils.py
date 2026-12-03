@@ -118,6 +118,16 @@ def set_settings(key, value, site=None):
     cache.delete(settings_cache_key(key, site_id))
 
 
+def delete_settings(key, site=None):
+    """Delete the setting ``key`` of one scope: the global one with
+    ``site=None``, else that Site's (which then reads the global one). Whether
+    there was one."""
+    site_id = site_pk(site)
+    deleted = GentelellaSettings.objects.filter(key=key, site_id=site_id).delete()[0]
+    clean_cache([key], site=site_id)
+    return bool(deleted)
+
+
 #: The global settings djgentelella's migrations create (``0001``, ``0008``,
 #: ``00012``): what a fresh database has before anyone edits them.
 DEFAULT_SETTINGS = {

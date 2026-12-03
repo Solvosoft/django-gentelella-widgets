@@ -9,6 +9,15 @@ document.addEventListener('focusin', function(e) {
     }
 }, true);
 
+/* Registers the initializer of a widget (function (jQuery elements)), before or
+   after this file: one registered earlier is kept over the built-in of its
+   name. Assigning to document.gtwidgets, once this file ran, still works. */
+var gt_widgets_before = document.gtwidgets || {};
+
+window.gtRegisterWidget = function (name, initializer) {
+    document.gtwidgets[name] = initializer;
+};
+
 document.gtwidgets = {
     ImageRecordInput: function (instance) {
         instance.each(function (i, e) {
@@ -338,6 +347,8 @@ document.gtwidgets = {
     },
 
 }
+
+Object.assign(document.gtwidgets, gt_widgets_before);
 
 /* The initializer a widget of a project subclass registered under its own
    class name: data-widget is the name of its djgentelella base (the javascript

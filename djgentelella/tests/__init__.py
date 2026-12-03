@@ -98,3 +98,4 @@ from .ProposalsW35_Test import *
 from .FlowsAppearance_Test import *
 from .ReleaseReview080_Test import *
 from .PublicNames_Test import *
+from .SmallApis_Test import *

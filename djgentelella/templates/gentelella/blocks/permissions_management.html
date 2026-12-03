@@ -10,6 +10,7 @@
 
             <div class="modal-body">
                 <div class="row container">
+                    {% block permissions_filters %}
                     <div class="col-md-5">
                         <h4>{% trans 'Permission Type' %}</h4>
                         <div class="btn-group btn-toggle">
@@ -25,9 +26,12 @@
                             </div>
                         </div>
                     </div>
+                    {% endblock %}
+                    {% block permissions_body %}
                     <div class="col-md-7" id="permissionbody" style="max-height:200px; overflow-y: auto;">
 
                     </div>
+                    {% endblock %}
                     <div>
                     </div>
                 </div>

@@ -1,21 +1,30 @@
 from django.contrib.auth.models import Group
+from rest_framework.authentication import SessionAuthentication
 
 from djgentelella.groute import register_lookups
-from djgentelella.permission_management import AllPermission
+from djgentelella.permission_management import AnyPermissionByAction
 from djgentelella.views.select2autocomplete import BaseSelect2View
 from django.contrib.auth import get_user_model
 User = get_user_model()
 
 
+class PermissionManagerLookup(BaseSelect2View):
+    """The users and groups of the permissions modal: for who manages
+    permissions, or may change them."""
+
+    authentication_classes = (SessionAuthentication,)
+    permission_classes = (AnyPermissionByAction,)
+
+
 @register_lookups(prefix='userbase', basename='userbase')
-class User(BaseSelect2View, AllPermission):
+class User(PermissionManagerLookup):
     model = User
     fields = ['username']
-    perms = ['auth.change_user']
+    perms = {'list': ['auth.change_user', 'djgentelella.can_manage_permissions']}
 
 
 @register_lookups(prefix='groupbase', basename='groupbase')
-class Group(BaseSelect2View, AllPermission):
+class Group(PermissionManagerLookup):
     model = Group
     fields = ['name']
-    perms = ['auth.change_group']
+    perms = {'list': ['auth.change_group', 'djgentelella.can_manage_permissions']}

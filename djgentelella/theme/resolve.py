@@ -26,9 +26,12 @@ def resolve_theme(site=None):
     return found
 
 
-def get_theme(site=None):
+def get_theme(site=None, own=False):
     """The :class:`~djgentelella.models.SiteTheme` that applies to ``site``,
-    or ``None``."""
+    or ``None``. With ``own=True`` only the one of that scope: a Site does not
+    fall back to the global theme."""
+    if own:
+        return SiteTheme.objects.filter(site_id=site_pk(site)).first()
     found = resolve_theme(site)
     if found is None:
         return None

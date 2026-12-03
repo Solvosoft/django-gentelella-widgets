@@ -180,6 +180,84 @@ class Process:
     #: a tool), for whoever lists the steps: :func:`registered_processes` and
     #: :func:`catalogue` filter by them. The engine does not read them.
     tags: tuple = ()
+    #: Who registered it, a free label (``catalogue(owner=...)``).
+    owner: str = ''
+    #: ``{param: function(request, site=None)}``: the values a param may have
+    #: (:func:`process_choices`).
+    choices: dict = field(default_factory=dict)
+
+
+class ProcessChoicesError(ValidationError):
+    """The choices of a param cannot be listed, or its value is not one."""
+
+
+def process_choices(name, param, request=None, site=None):
+    """``[(value, label), ...]`` of the param ``param`` of the step ``name``.
+
+    The function registered for it is called with ``request`` -- ``None`` when
+    a page is being published -- and ``site``. :class:`ProcessChoicesError`
+    when it fails, ``LookupError`` when the param has no choices.
+    """
+    found = get_process(name) if isinstance(name, str) else name
+    if found is None or param not in found.choices:
+        raise LookupError('No choices for %r of the step %r' % (param, name))
+    try:
+        rows = list(found.choices[param](request, site=site))
+    except Exception:
+        logger.exception('The choices of %s of the step %s failed', param, found.name)
+        raise ProcessChoicesError(_('the choices of %r could not be read')
+                                  % (param,)) from None
+    return [tuple(row) if isinstance(row, (list, tuple)) and len(row) == 2
+            else (row, str(row)) for row in rows]
+
+
+def check_choices(found, params, request=None, site=None):
+    """Raise :class:`ProcessChoicesError` for a value of ``params`` that is
+    not among its choices (compared with their type: ``1`` is not ``'1'`` nor
+    ``True``). The items of a list are checked one by one; ``None`` is not."""
+    for param in found.choices:
+        value = (params or {}).get(param)
+        if value is None:
+            continue
+        allowed = [(type(item), item) for item, _label in
+                   process_choices(found, param, request, site)]
+        for item in value if isinstance(value, list) else [value]:
+            if (type(item), item) not in allowed:
+                raise ProcessChoicesError(
+                    _('%(value)r is not one of the choices of %(param)r')
+                    % {'value': item, 'param': param})
+
+
+def document_choice_errors(document, site=None):
+    """``[(path, message)]`` of the params of a document whose value is not
+    one of its choices now, in ``site``: what publishing checks."""
+    errors = []
+
+    def walk(value, path):
+        if isinstance(value, list):
+            for index, item in enumerate(value):
+                walk(item, '%s[%d]' % (path, index))
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                if key == 'steps' and isinstance(item, list):
+                    for index, step in enumerate(item):
+                        check(step, '%s.steps[%d]' % (path, index))
+                walk(item, '%s.%s' % (path, key))
+
+    def check(step, path):
+        name = step.get('name') if isinstance(step, dict) else None
+        found = get_process(name) if isinstance(name, str) else None
+        if found is None or not found.choices:
+            return
+        params = step.get('params')
+        try:
+            check_choices(found, with_param_defaults(
+                found.schema, params if isinstance(params, dict) else {}), site=site)
+        except ProcessChoicesError as error:
+            errors.append((path + '.params', ' '.join(error.messages)))
+
+    walk(document, '$')
+    return errors
 
 
 def app_of(function):
@@ -205,7 +283,7 @@ def generation():
 
 
 def register_process(name, function=None, *, kind, schema=None, label='',
-                     description='', tags=()):
+                     description='', tags=(), owner='', choices=None):
     """Register ``function`` as the step ``name`` of ``kind`` (one of
     :data:`KINDS`); without ``function``, a decorator::
 
@@ -221,6 +299,11 @@ def register_process(name, function=None, *, kind, schema=None, label='',
     a step whose params all have one can be named without ``params``.
     ``tags`` are free labels of the step (``tags=('ai',)``), kept on
     :class:`Process` and listed by :func:`catalogue`.
+    ``owner`` is a free label of who registers it, as in ``register_lov``.
+    ``choices`` -- ``{param: function(request, site=None)}`` -- are the values
+    a param may have, plain or as ``(value, label)``, when they depend on the
+    data: checked when a page is published (``request`` is ``None`` then) and
+    again when the step runs, never when a document is only validated.
     Registering a name again replaces the step. Call it from a
     ``gtdesigns.py`` (imported when the project starts) or from an
     ``AppConfig.ready()``.
@@ -234,6 +317,13 @@ def register_process(name, function=None, *, kind, schema=None, label='',
     if schema is not None and not isinstance(schema, dict):
         raise ImproperlyConfigured('The schema of step %r is a dict' % (name,))
     tags = _tags(name, tags)
+    choices = dict(choices or {})
+    properties = (schema or {}).get('properties') or {}
+    for param, function_ in choices.items():
+        if param not in properties or not callable(function_):
+            raise ImproperlyConfigured('The choices of step %r: %r is not a param '
+                                       'of its schema with a callable'
+                                       % (name, param))
 
     def decorator(target):
         if not callable(target):
@@ -241,7 +331,7 @@ def register_process(name, function=None, *, kind, schema=None, label='',
         with _lock:
             _registry[name] = Process(
                 name, kind, target, dict(schema) if schema else dict(NO_PARAMS),
-                label or name, description or '', app_of(target), tags)
+                label or name, description or '', app_of(target), tags, owner, choices)
             _bump()
         return target
     return decorator(function) if function is not None else decorator
@@ -260,7 +350,8 @@ def _tags(name, tags):
     return found
 
 
-def process(name, *, kind, schema=None, label='', description='', tags=()):
+def process(name, *, kind, schema=None, label='', description='', tags=(),
+            owner='', choices=None):
     """:func:`register_process` as a decorator::
 
         @process('shop.take_stock', kind='process')
@@ -268,7 +359,8 @@ def process(name, *, kind, schema=None, label='', description='', tags=()):
             ...
     """
     return register_process(name, kind=kind, schema=schema, label=label,
-                            description=description, tags=tags)
+                            description=description, tags=tags, owner=owner,
+                            choices=choices)
 
 
 def unregister_process(name):
@@ -290,15 +382,29 @@ def registered_processes(kind=None, *, tag=None):
             and (tag is None or tag in found.tags)}
 
 
-def catalogue(*, tag=None):
+def catalogue(*, tag=None, owner=None):
     """The registered steps as data, for whoever writes documents
     (djgentelella-editor): ``[{name, kind, label, description, schema, app,
     tags}]`` -- ``app``, the label of the app that defines the step;
-    ``tags``, its tags as a list. Only the steps with ``tag`` when given."""
+    ``tags``, its tags as a list -- plus ``owner`` when it has one. A param with
+    ``choices`` carries ``"x-choices": true`` in the schema; they are listed by
+    :func:`process_choices`, none is run here. Only the steps with ``tag``, or
+    of ``owner``, when given."""
     return [{'name': found.name, 'kind': found.kind, 'label': str(found.label),
-             'description': str(found.description), 'schema': found.schema,
-             'app': found.app, 'tags': list(found.tags)}
-            for found in registered_processes(tag=tag).values()]
+             'description': str(found.description), 'schema': _choices_schema(found),
+             'app': found.app, 'tags': list(found.tags),
+             **({'owner': found.owner} if found.owner else {})}
+            for found in registered_processes(tag=tag).values()
+            if owner is None or found.owner == owner]
+
+
+def _choices_schema(found):
+    if not found.choices:
+        return found.schema
+    schema = copy.deepcopy(found.schema)
+    for param in found.choices:
+        schema['properties'][param]['x-choices'] = True
+    return schema
 
 
 # -- the build -------------------------------------------------------------------
@@ -912,6 +1018,9 @@ def _run_step(ctx, step):
         return
     ctx.step = step
     try:
+        if step.process.choices:
+            check_choices(step.process, step.params, _request_of(ctx.request),
+                          ctx.site)
         returned = step.process.function(ctx, **step.params)
         if step.kind == 'computation' and isinstance(returned, dict):
             for name, value in returned.items():

@@ -24,7 +24,7 @@ from django.utils.translation import gettext as _
 from djgentelella.designs import conf, exposure, pipeline
 from djgentelella.designs.forms import build_form, registered_lookups
 from djgentelella.designs.jsonschema import Error, validate
-from djgentelella.sites import get_current_site
+from djgentelella.sites import get_current_site, site_request
 
 __all__ = ['Endpoint', 'Error', 'NodeBuild', 'ResolveContext', 'RuntimeComponent',
            'default_context_class']
@@ -370,7 +370,8 @@ class ResolveContext:
         # Optional app: only importable when it is installed (checked above).
         from djgentelella.datasources.base import get_datasource  # noqa: PLC0415
         try:
-            source = get_datasource(name)
+            # Publishing has no request: the sources of the Site are asked for.
+            source = get_datasource(name, self.request or site_request(self.site))
         except (KeyError, LookupError):
             source = None
         if source is None:

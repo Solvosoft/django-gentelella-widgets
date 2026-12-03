@@ -1,7 +1,4 @@
 from django.core.exceptions import ImproperlyConfigured
-from django.http import Http404
-from django.shortcuts import get_object_or_404
-from django.utils.translation import gettext as _
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.exceptions import MethodNotAllowed
 from rest_framework import viewsets
@@ -10,6 +7,7 @@ from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.response import Response
 
+from djgentelella.parents import ParentObjectMixin
 from djgentelella.parsers import SafeParsersMixin
 from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.permission_management import AllPermissionByAction, \
@@ -90,7 +88,7 @@ class BaseObjectManagement(SafeParsersMixin, viewsets.ModelViewSet):
         return Response(data)
 
 
-class BaseInlineObjectManagement(BaseObjectManagement):
+class BaseInlineObjectManagement(ParentObjectMixin, BaseObjectManagement):
     """CRUDAL viewset for objects that belong to a parent instance.
 
     This is the replacement for the removed ``InlineAjaxCRUD``: instead of
@@ -125,19 +123,21 @@ class BaseInlineObjectManagement(BaseObjectManagement):
         Without that, any user allowed to call the viewset can name any parent
         pk and read or write that parent's objects.
 
+    ``parent_perms`` and ``parent_site_field``
+    (:class:`~djgentelella.parents.ParentObjectMixin`) are checked besides, in
+    every action, whatever ``get_parent_queryset()`` says.
+
     The parent pk is read from the URL. Accepting it from the query string or
     the request body instead (``accept_parent_pk_from_request = True``) means a
     client picks its own parent on every call, so only turn it on together with
     a ``get_parent_queryset()`` that filters by requester.
     """
 
-    parent_model = None
     parent_field = None
-    parent_url_kwarg = 'parent_pk'
     accept_parent_pk_from_request = False
 
     def get_parent_pk(self):
-        pk = self.kwargs.get(self.parent_url_kwarg)
+        pk = super().get_parent_pk()
         if pk is not None or not self.accept_parent_pk_from_request:
             return pk
         pk = self.request.query_params.get(self.parent_url_kwarg)
@@ -146,21 +146,17 @@ class BaseInlineObjectManagement(BaseObjectManagement):
         return pk
 
     def get_parent_object(self):
-        if not hasattr(self, '_parent_object'):
-            if self.parent_model is None or self.parent_field is None:
-                raise ImproperlyConfigured(
-                    '%s must define parent_model and parent_field' %
-                    self.__class__.__name__)
-            pk = self.get_parent_pk()
-            if pk is None:
-                raise Http404(_('No %(parameter)s given for the inline objects')
-                              % {'parameter': self.parent_url_kwarg})
-            self._parent_object = get_object_or_404(
-                self.get_parent_queryset(), pk=pk)
-        return self._parent_object
+        if self.parent_model is None or self.parent_field is None:
+            raise ImproperlyConfigured(
+                '%s must define parent_model and parent_field' %
+                self.__class__.__name__)
+        return super().get_parent_object()
 
-    def get_parent_queryset(self):
-        return self.parent_model._default_manager.all()
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        if self.parent_perms:
+            # Also for the actions that read no parent (detail_template).
+            self.get_parent_object()
 
     def get_queryset(self):
         queryset = super().get_queryset()

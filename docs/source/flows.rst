@@ -504,7 +504,9 @@ templates, the context of ``send_email``) are rendered with
 ``variables``, ``instance``, ``task``). ``ActionContext(...,
 render_context=fn)`` replaces it with ``fn(context)``, so a caller that runs
 actions for someone it does not trust reduces what their templates can
-reach. A subclass may also override ``render_context()``.
+reach. A subclass may also override ``render_context()``. ``render_text=fn``
+replaces the rendering itself with ``fn(context, text)``; the body of an email
+template is rendered by async_notification with ``render_context()``.
 
 Flows in JSON
 -------------

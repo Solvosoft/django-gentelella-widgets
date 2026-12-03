@@ -37,7 +37,8 @@ from djgentelella.parsers import SafeParsersMixin
 from djgentelella.pagination import MAX_NUMBER
 
 from .base import DataSourceUnavailable, get_datasource, query_timeout
-from .export import available_formats, handle_export
+from .export import ExportTooLarge, available_exporters, available_formats, \
+    exporter_meta, handle_export
 from .query import (
     aggregate, apply_params, facets, highlight_classes, parse_params, pivot,
     selected_columns, serialize_rows, source_queryset,
@@ -80,7 +81,7 @@ class DataSourceView(SafeParsersMixin, APIView):
 
     def get_source(self, name):
         try:
-            source = get_datasource(name)
+            source = get_datasource(name, self.request)
         except KeyError:
             raise Http404(_('No data source %s') % name)
         if not source.has_permission(self.request):
@@ -114,6 +115,9 @@ class DataSourceView(SafeParsersMixin, APIView):
         return params
 
     def handle_exception(self, exc):
+        if isinstance(exc, ExportTooLarge):
+            return Response({'detail': exc.messages},
+                            status=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE)
         # DataSourceUnavailable first: a source error that is both (a class
         # in transition, or one that carries ``messages``) is a 503, not a 400.
         if isinstance(exc, ValidationError) and \
@@ -141,12 +145,18 @@ class DataSourceInfoView(DataSourceView):
         return None
 
     def answer(self, request, source, params):
-        return Response({
+        data = {
             'name': source.name,
             'label': str(source.get_label()),
             'columns': [c.as_dict() for c in source.columns(request)],
             'formats': sorted(available_formats(request)),
-        })
+        }
+        # Only the formats that say something of themselves.
+        meta = {fmt: exporter_meta(fmt, exporter) for fmt, exporter
+                in available_exporters(request).items() if hasattr(exporter, 'gt_meta')}
+        if meta:
+            data['format_meta'] = meta
+        return Response(data)
 
 
 class DataSourceRowsView(DataSourceView):

@@ -71,6 +71,8 @@ from djgentelella.fields.drfdatetime import DateRangeTextWidget, DateTimeRangeTe
 from djgentelella.fields.files import ChunkedFileField, GTBase64FileField
 from djgentelella.forms import widgetmap
 from djgentelella.locking import OptimisticLockMixin
+from djgentelella.parents import ParentObjectMixin
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.objectmanagement import (
     AuthAllPermBaseObjectManagement, BaseInlineObjectManagement,
 )
@@ -671,22 +673,25 @@ class ManagementMixin:
                                      parse_filters(raw))
         return queryset
 
-    def get_parent_queryset(self):
-        # DRF permissions are per model, not per object: who may reach the
-        # rows of a parent needs the view permissions of the parent model too.
-        check_perms(self.request, self.gtdesign_build.parent_perms)
+    @property
+    def parent_perms(self):
+        return self.gtdesign_build.parent_perms
+
+    @property
+    def parent_site_field(self):
         # A parent of another Site is not found: its rows are neither read
         # nor written (the site_field its model was exposed with).
-        return site_rows_by_field(super().get_parent_queryset(),
-                                  self.gtdesign_build.parent_site_field,
-                                  self.request)
+        return self.gtdesign_build.parent_site_field
+
+    def get_parent_perms(self):
+        # DRF permissions are per model, not per object: who may reach the
+        # rows of a parent needs the view permissions of the parent model too.
+        if not self.gtdesign_build.parent_perms:
+            raise PermissionDenied()
+        return self.gtdesign_build.parent_perms
 
     def get_parent_object(self):
-        try:
-            parent = super().get_parent_object()
-        except (ValueError, TypeError, DjangoValidationError):
-            # A pk the parent's primary key cannot read ('x' for an integer).
-            raise Http404(_('No such parent'))
+        parent = super().get_parent_object()
         self.request.gtdesign_parent_pk = parent.pk
         return parent
 
@@ -864,7 +869,7 @@ def source_for(build, request):
     a :class:`DesignDataSource` over its model."""
     if build.datasource:
         try:
-            source = get_datasource(build.datasource)
+            source = get_datasource(build.datasource, request)
         except KeyError:
             raise PermissionDenied()
         if not source.has_permission(request):
@@ -1056,7 +1061,27 @@ def stat_view_for(build):
 
 # -- facets ------------------------------------------------------------------------
 
-def _make_facets_viewset(build):
+class FacetsParentMixin(ParentObjectMixin):
+    """The parent of the inline table a facets panel counts the rows of: the
+    rules of the table's own endpoint, from the build of the table. Override
+    ``get_parent_queryset()`` as in the table."""
+
+    @property
+    def parent_model(self):
+        return self.gtdesign_target().parent_model
+
+    @property
+    def parent_site_field(self):
+        return self.gtdesign_target().parent_site_field
+
+    def get_parent_perms(self):
+        perms = self.gtdesign_target().parent_perms
+        if not perms:
+            raise PermissionDenied()
+        return perms
+
+
+def _make_facets_viewset(build, parent=''):
     def target_build(request):
         if build.target_build is not None:
             return build.target_build
@@ -1064,6 +1089,8 @@ def _make_facets_viewset(build):
         if resolved is None or build.target not in resolved.nodes:
             raise Http404()
         return resolved.nodes[build.target].build
+
+    inline = bool(parent or build.inline)
 
     def source(self, request, search=''):
         """The data source of the target's rows, and the facet columns the
@@ -1075,13 +1102,8 @@ def _make_facets_viewset(build):
             check_perms(request, getattr(target, 'perms', ()))
         queryset = site_rows(target.model._default_manager.all(), target, request)
         parent = None
-        if build.inline:
-            check_perms(request, target.parent_perms)
-            parent = parent_or_none(target.parent_model, self.kwargs.get('parent_pk'),
-                                    site_field=target.parent_site_field,
-                                    request=request)
-            if parent is None:
-                raise Http404(_('No such parent'))
+        if inline:
+            parent = self.get_parent_object()
             queryset = queryset.filter(**{target.parent_field: parent})
         if build.preview:
             queryset = queryset.none()
@@ -1123,20 +1145,23 @@ def _make_facets_viewset(build):
             raise api_error(error)
 
     facets_view.__name__ = 'facets'
-    return type(class_name(build, 'FacetsViewSet'), (viewsets.ViewSet,), {
+    return type(class_name(build, 'FacetsViewSet'), (
+        FacetsParentMixin, SafeParsersMixin, viewsets.ViewSet), {
         '__module__': __name__,
         'authentication_classes': (SessionAuthentication,),
         'permission_classes': (AllPermissionByAction,),
         'renderer_classes': (JSONRenderer,),
         'perms': {'list': list(build.perms), 'facets': list(build.perms)},
         'gtdesign_build': build,
+        'parent_url_kwarg': parent or 'parent_pk',
+        'gtdesign_target': lambda self: target_build(self.request),
         'openapi_parameters': {'facets': ['params', 'columns']},
         'list': list_view,
         'facets': action(detail=False, methods=['get'])(facets_view),
     })
 
 
-def facets_viewset_for(build, target=None):
+def facets_viewset_for(build, target=None, parent=''):
     """The endpoint GTFacets (djgentelella.datasources) reads: ``''`` is the
     description of the columns and ``facets`` the counts, over
     the rows of the target table -- or of the node over a model the panel
@@ -1148,10 +1173,22 @@ def facets_viewset_for(build, target=None):
     :class:`~djgentelella.designs.regions.RegionBuild`...), for code
     that serves the panel without a published page -- code generated from a
     design --; by default ``build.target_build``, else the one of the
-    page of the request."""
+    page of the request.
+
+    ``parent`` is the URL kwarg with the pk of the parent of an inline table
+    (``target.parent_field``): the counts are of its rows, under the rules of
+    the table (``parent_perms``, ``parent_site_field``). The class has
+    ``get_parent_queryset()`` to narrow the parents
+    (:class:`~djgentelella.parents.ParentObjectMixin`)."""
     if target is not None and build.target_build is not target:
         build = dataclasses.replace(build, target_build=target)
-    return cached(build, 'facets', _make_facets_viewset)
+    if not parent:
+        return cached(build, 'facets', _make_facets_viewset)
+    if not getattr(build.target_build, 'parent_field', None):
+        raise ValueError('facets panel %r: the target has no parent_field'
+                         % (build.id,))
+    return cached(build, 'facets:' + parent,
+                  lambda found: _make_facets_viewset(found, parent))
 
 
 # -- the classic CRUD ------------------------------------------------------------------

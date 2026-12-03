@@ -91,6 +91,23 @@ them twice:
                      tags=('ai',))
     tools = pipeline.catalogue(tag='ai')
 
+``owner`` is a free label of who registered the step. ``choices`` gives the
+values a param may have when they depend on the data:
+
+.. code:: python
+
+    register_process('shop.notify_group', notify_group, kind='process',
+                     schema={'type': 'object',
+                             'properties': {'group': {'type': 'string'}}},
+                     choices={'group': lambda request, site=None: group_names(site)})
+
+``catalogue()`` marks the param with ``"x-choices": true`` and runs nothing;
+``process_choices(name, param, request, site)`` lists ``(value, label)`` pairs.
+The value is checked when the page is published (with ``request`` ``None``) and
+again when the step runs: one that is gone, or a function that fails, is a
+``ProcessChoicesError`` and the step does not run. Validating a document does
+not call the functions. Values are compared with their type.
+
 The context
 ~~~~~~~~~~~
 

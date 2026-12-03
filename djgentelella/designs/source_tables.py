@@ -229,7 +229,7 @@ class SourceRowsMixin(SafeParsersMixin):
         if needed and not all_permission(request.user, needed):
             raise PermissionDenied()
         try:
-            self.source = get_datasource(build.datasource)
+            self.source = get_datasource(build.datasource, request)
         except (KeyError, LookupError):
             raise Http404()
         if not self.source.has_permission(request):

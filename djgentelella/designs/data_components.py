@@ -42,6 +42,7 @@ from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from rest_framework.exceptions import APIException
+from rest_framework.exceptions import PermissionDenied as APIPermissionDenied
 
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.datasources.base import get_datasource
@@ -617,7 +618,7 @@ def list_page_context(build, request, url, user):
                                 not all_permission(user, list(build.perms['list']))):
         return None
     try:
-        source = get_datasource(build.datasource)
+        source = get_datasource(build.datasource, request)
     except (KeyError, LookupError):
         source = None
     if source is None or not source.has_permission(request):
@@ -1295,6 +1296,32 @@ class ChartComponent(RuntimeComponent):
                          'gtdesign-%s' % build.id)]
 
 
+#: The template of a stat tile.
+STAT_TEMPLATE = 'gtdesigns/components/stat.html'
+
+
+def stat_page_context(build, request, url=''):
+    """What :data:`STAT_TEMPLATE` needs to draw the stat ``build`` for
+    ``request``: ``{'b', 'stat', 'template', 'url', 'preview'}``, or ``None``
+    without ``build.perms``, the model or data source, or its permission.
+
+    No published page is needed. A value that cannot be computed leaves
+    ``stat['value']`` in ``None`` and says why in ``stat['error']``."""
+    user = getattr(request, 'user', None)
+    if user is None or (build.model is None and not build.datasource) or \
+            not all_permission(user, list(build.perms)):
+        return None
+    context = {'b': build, 'preview': False, 'template': STAT_TEMPLATE, 'url': url}
+    try:
+        context['stat'] = factories.stat_value(build, request)
+    except (PermissionDenied, APIPermissionDenied):
+        return None
+    except APIException:
+        context['stat'] = {'value': None, 'previous': None, 'change': None,
+                           'error': _('The value could not be computed.')}
+    return context
+
+
 class StatComponent(RuntimeComponent):
     """A tile with one number: an aggregate of a model or a data source.
 
@@ -1363,7 +1390,7 @@ class StatComponent(RuntimeComponent):
             context['stat'] = {'value': None, 'previous': None, 'change': None}
         if not rctx.preview:
             context['url'] = endpoint_url(rctx, build)
-        return render_to_string('gtdesigns/components/stat.html', context)
+        return render_to_string(STAT_TEMPLATE, context)
 
     def endpoints(self, build):
         if build.model is None and not build.datasource:
@@ -1582,7 +1609,7 @@ def source_facets_context(build, request, user, datasource_url=None):
     if build.perms and (user is None or not all_permission(user, list(build.perms))):
         return None
     try:
-        source = get_datasource(build.datasource)
+        source = get_datasource(build.datasource, request)
         url = datasource_url or reverse('gtdatasource',
                                         kwargs={'name': build.datasource})
     except (KeyError, LookupError, NoReverseMatch):
@@ -1594,7 +1621,7 @@ def source_facets_context(build, request, user, datasource_url=None):
 
 
 def facets_page_context(build, request, datasource_url=None, *, url=None,
-                        target=None):
+                        target=None, parent=None):
     """What :data:`FACETS_TEMPLATE` needs to draw the facets panel ``build``
     -- one over a data source: its target is a component over a
     ``datasource`` (a region, a chart, a list in list mode) -- for
@@ -1615,7 +1642,8 @@ def facets_page_context(build, request, datasource_url=None, *, url=None,
     facets_viewset_for`): ``url`` is where it is mounted, and ``target`` the
     build of the table (by default ``build.target_build``), whose
     ``column_conditions`` leave out the facets of the columns it hides.
-    Without ``url``, ``ValueError``.
+    Without ``url``, ``ValueError``. ``parent`` is the object of an inline
+    table, which those conditions are about.
     """
     if not build.datasource:
         if url is None:
@@ -1625,21 +1653,21 @@ def facets_page_context(build, request, datasource_url=None, *, url=None,
             return None
         return model_facets_context(build, request, url,
                                     target if target is not None
-                                    else build.target_build)
+                                    else build.target_build, parent)
     if request is None:
         return None
     return source_facets_context(build, request, getattr(request, 'user', None),
                                  datasource_url)
 
 
-def model_facets_context(build, request, url, target=None):
+def model_facets_context(build, request, url, target=None, parent=None):
     """The context of :data:`FACETS_TEMPLATE` for a panel over a table of a
     model, served at ``url``; ``None`` without ``build.perms``."""
     user = getattr(request, 'user', None)
     if build.model is None or user is None or \
             not all_permission(user, list(build.perms)):
         return None
-    hidden = hidden_columns(target, request) \
+    hidden = hidden_columns(target, request, parent) \
         if getattr(target, 'column_conditions', None) else set()
     shown = copy.copy(build)
     shown.columns = [name for name in build.columns if name not in hidden]

@@ -563,6 +563,20 @@ another application, a job --, pass a request of that Site:
 ``available_formats(site_request(site, user))``
 (``djgentelella.sites.site_request``, see :doc:`sites`).
 
+``export(source, request, params, fmt, max_rows=None, max_bytes=None)`` raises
+``ExportTooLarge`` past a limit; ``max_rows`` and ``max_bytes`` attributes of
+the exporter are limits too, and the smallest counts. The API answers 413; a
+file already streaming is cut by failing, so it does not look complete. An
+exporter may have a ``gt_meta`` dict (``label``, ``group`` and whatever the
+project wants), which the info endpoint gives as ``format_meta``.
+
+**Sources that depend on the request.** ``register_datasource_resolver(fn)``
+(``datasources.base``) adds ``fn(request) -> {name: DataSource}``, asked once
+per request; a source registered in code wins over one with its name.
+``get_datasource(name, request)`` finds both and ``get_datasource(name)`` only
+those in code. Publishing a page asks with ``site_request(page.site)``. A
+resolver that raises is logged and adds nothing.
+
 Taking over the export endpoint
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

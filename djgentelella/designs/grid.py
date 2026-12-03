@@ -56,6 +56,7 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
 from djgentelella.parsers import SafeParsersMixin
+from djgentelella.sites import site_request
 from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.authorization import evaluate_condition
 from djgentelella.datasources.base import (
@@ -149,13 +150,13 @@ class InteractiveGridBuild(ObjectManagementBuild):
         return not grid_can_edit(self.datasource)
 
 
-def grid_can_edit(source):
+def grid_can_edit(source, request=None):
     """Whether a grid over ``source`` (a data source or its registered name)
     can edit its rows: a ``ModelDataSource`` over a model of the project.
     Any other is read only (:mod:`djgentelella.designs.source_tables`)."""
     if isinstance(source, str):
         try:
-            source = get_datasource(source)
+            source = get_datasource(source, request)
         except (KeyError, LookupError):
             return False
     return isinstance(source, ModelDataSource) and project_model_of(source) is not None
@@ -291,7 +292,8 @@ class InteractiveGridComponent(RuntimeComponent):
         cannot have one."""
         props = node.get('props') or {}
         name = props.get('datasource')
-        if not name or grid_can_edit(name):
+        if not name or grid_can_edit(
+                name, rctx.request or site_request(rctx.site)):
             rctx.error(path, _('node %r edits rows: a facets panel filters a '
                                'read-only grid over a "datasource"')
                        % (node.get('id'),))
@@ -604,7 +606,7 @@ def grid_page_context(build, request, url, *, form_class=None, columns=None,
 def source_allows(build, request):
     """Whether ``request`` may read the data source of the grid."""
     try:
-        source = get_datasource(build.datasource)
+        source = get_datasource(build.datasource, request)
     except (KeyError, LookupError):
         return False
     return source.has_permission(request)
@@ -1066,7 +1068,7 @@ class GridMixin(SafeParsersMixin):
         queryset = self.queryset.all()
         if build.datasource:
             try:
-                source = get_datasource(build.datasource)
+                source = get_datasource(build.datasource, self.request)
             except (KeyError, LookupError):
                 raise PermissionDenied()
             if not source.has_permission(self.request):

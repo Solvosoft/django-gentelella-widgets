@@ -13,14 +13,39 @@ New features
   400. The viewsets of djgentelella have it.
 * ``GT_DESIGNS_RESOLVE_TTL`` (300 seconds): a resolved page expires, so one
   that names a flow or a page that was taken away is noticed.
+* ``djgentelella.parents.ParentObjectMixin``: the parent of a view, with
+  ``parent_perms`` (a list or by action), ``parent_site_field`` and
+  ``has_parent_permission()``; overriding ``get_parent_queryset()`` skips none.
+  ``BaseInlineObjectManagement`` has it.
+* ``facets_viewset_for(build, target, parent='parent_pk')`` counts the rows of
+  an inline table, and ``facets_page_context(..., parent=)``.
+* ``stat_page_context(build, request)`` draws a stat without a page.
+* ``register_process(owner=, choices=)``: the values a param may have, checked
+  when the page is published and when the step runs (``process_choices``).
+* ``register_datasource_resolver(fn)``: data sources that depend on the
+  request; ``get_datasource(name, request)``.
+* ``export(..., max_rows=, max_bytes=)``, the same attributes and ``gt_meta`` on
+  an exporter, and ``ExportTooLarge`` (413).
+* ``ActionContext(render_text=)``, which every text of an action goes through.
+* ``delete_settings(key, site)``, ``get_theme(site, own=True)`` and
+  ``gtRegisterWidget(name, initializer)``.
+* System checks ``djgentelella.W001`` (``perms`` that no permission class reads)
+  and ``W002`` (an ``@action`` without an entry in ``perms``). A permission
+  class of the project that reads ``perms`` sets ``reads_perms = True``.
+* Blocks in ``sidebar.html``, ``top_navigation.html`` and
+  ``permissions_management.html``.
 * The names used by generated code are public and tested
   (see *Public names for generated code*).
 
 Bugs fixed
 """"""""""""""""""
 
+* **Security**: ``/gtapis/userbase/`` and ``/gtapis/groupbase/`` listed the
+  usernames and the groups to anyone: their ``perms`` were never read. They take
+  ``auth.change_user`` (``change_group``) or ``can_manage_permissions``.
 * ``BaseViewSetWithLogs`` passes ``get_log_related_objects()`` to the trash,
   and the deletion and its log entry are one transaction.
+* ``inspect_notification --fields`` failed with a ``NameError``.
 * A slow answer no longer replaces a later one in the cards and in the search
   of an address; the image crop forgets the last image when the picker is
   cancelled, the form is reset or the file is not an image; the modals of LOV

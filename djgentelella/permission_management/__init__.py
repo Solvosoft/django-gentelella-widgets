@@ -42,6 +42,9 @@ class AnyPermission(BasePermission):
 
 
 class AllPermissionByAction(BasePermission):
+    #: It reads the ``perms`` of the view (system check djgentelella.W001).
+    reads_perms = True
+
     def has_permission(self, request, view):
         action = getattr(view, 'action', None)
         perms_map = getattr(view, 'perms', {}) or {}
@@ -57,6 +60,9 @@ class AllPermissionByAction(BasePermission):
 
 
 class AnyPermissionByAction(BasePermission):
+    #: It reads the ``perms`` of the view (system check djgentelella.W001).
+    reads_perms = True
+
     def has_permission(self, request, view):
         action = getattr(view, 'action', None)
         perms_map = getattr(view, 'perms', {}) or {}

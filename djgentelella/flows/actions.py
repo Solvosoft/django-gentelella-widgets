@@ -66,7 +66,8 @@ class ActionContext:
 
     def __init__(self, obj=None, user=None, data=None, variables=None, site=None,
                  request=None, flow=None, instance=None, transition=None,
-                 activity=None, task=None, policy=None, render_context=None):
+                 activity=None, task=None, policy=None, render_context=None,
+                 render_text=None):
         self.obj = obj
         self.user = user
         self.data = data if data is not None else {}
@@ -91,6 +92,9 @@ class ActionContext:
         #: ``(context) -> dict``: the context the texts of the actions are
         #: rendered with, instead of :attr:`template_context`.
         self.render_context_hook = render_context
+        #: ``(context, text) -> str``: how the texts of the actions are
+        #: rendered, instead of as a Django template.
+        self.render_text_hook = render_text
 
     @property
     def template_context(self):
@@ -114,6 +118,16 @@ class ActionContext:
         if self.render_context_hook is not None:
             return dict(self.render_context_hook(self))
         return self.template_context
+
+    def render_text(self, text):
+        """A text of an action (a message, a title, a ``{{ }}`` value): what
+        the ``render_text`` hook returns, or the text as a Django template with
+        :meth:`render_context`. Every text of an action goes through here;
+        the body of an email template is rendered by async_notification, with
+        :meth:`render_context`."""
+        if self.render_text_hook is not None:
+            return self.render_text_hook(self, text)
+        return Template(text).render(Context(self.render_context()))
 
     def on_commit(self, function):
         """Run ``function()`` once the current transaction commits.
@@ -265,7 +279,10 @@ def render_context(context):
 
 
 def render(text, context):
-    """``text`` as a template, with the context's render context."""
+    """``text`` rendered by the context (:meth:`ActionContext.render_text`)."""
+    method = getattr(context, 'render_text', None)
+    if callable(method):
+        return method(text)
     return Template(text).render(Context(render_context(context)))
 
 

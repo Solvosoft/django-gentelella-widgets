@@ -694,12 +694,56 @@ def autodiscover():
     autodiscover_once('gtdatasources')
 
 
-def get_datasource(name):
-    """The registered data source called ``name``; KeyError if none."""
+#: Callables ``(request) -> {name: DataSource}`` for the sources that depend on
+#: the request: those of the current application, say.
+DATASOURCE_RESOLVERS = []
+_RESOLVED_ATTR = '_gt_datasources'
+
+
+def register_datasource_resolver(resolver):
+    """Add ``resolver`` to :data:`DATASOURCE_RESOLVERS` (once); usable as a
+    decorator. A source registered in code wins over a resolved one with its
+    name."""
+    if resolver not in DATASOURCE_RESOLVERS:
+        DATASOURCE_RESOLVERS.append(resolver)
+    return resolver
+
+
+def unregister_datasource_resolver(resolver):
+    if resolver in DATASOURCE_RESOLVERS:
+        DATASOURCE_RESOLVERS.remove(resolver)
+
+
+def resolved_datasources(request):
+    """``{name: DataSource}`` of every resolver for ``request``, asked once per
+    request. One that raises adds nothing (and is logged)."""
+    if request is None or not DATASOURCE_RESOLVERS:
+        return {}
+    request = getattr(request, '_request', request)  # a DRF request
+    cached = getattr(request, _RESOLVED_ATTR, None)
+    if cached is None:
+        cached = {}
+        for resolver in list(DATASOURCE_RESOLVERS):
+            try:
+                found = dict(resolver(request) or {})
+            except Exception:
+                logger.exception('Data source resolver %r failed', resolver)
+                continue
+            cached.update({name: source for name, source in found.items()
+                           if isinstance(name, str) and isinstance(source, DataSource)})
+        setattr(request, _RESOLVED_ATTR, cached)
+    return cached
+
+
+def get_datasource(name, request=None):
+    """The registered data source called ``name``, or -- with ``request`` --
+    the one a resolver gives it; KeyError if none."""
     if apps.ready:
         # Also when the app is not in INSTALLED_APPS, so ready() never ran.
         autodiscover()
-    return _registry[name]
+    if name in _registry:
+        return _registry[name]
+    return resolved_datasources(request)[name]
 
 
 def get_datasources():

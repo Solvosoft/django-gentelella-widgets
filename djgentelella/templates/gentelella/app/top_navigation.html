@@ -1,10 +1,12 @@
 <nav class="navbar navbar-expand-lg nav_menu">
   {% load i18n gentelellamenu gtsettings urlname_tags gtsearch %}
   <div class="container-fluid">
+    {% block top_navigation_left %}
     <div class="nav toggle ">
       <a id="menu_toggle" style="cursor:pointer;" role="button" tabindex="0"
          aria-controls="sidebar-menu" aria-expanded="false"><i class="fa fa-bars"></i></a>
     </div>
+    {% endblock %}
     <div class="container-fluid">
       <a class=" float-end menu-top-navbar" style="margin-top:-25px;" role="button" data-bs-toggle="collapse"
          href="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false"
@@ -13,6 +15,7 @@
       </a>
       <div class="collapse navbar-collapse float-lg-end" id="navbarNavDropdown">
         <ul id="items-top-navbar" class="nav navbar-nav d-flex me-lg-4 flex-row-reverse">
+          {% block top_navigation_right %}
           {% top_menu %}
           {% if perms.djgentelella.can_manage_permissions %}
           {% get_urlname_action as urlnameactions %}
@@ -24,6 +27,7 @@
           {% endif %}
           {% endif %}
           {% global_search_box %}
+          {% endblock %}
         </ul>
       </div>
     </div>

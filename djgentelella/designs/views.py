@@ -1,7 +1,7 @@
 """The catch-all page view and the router of node endpoints."""
 
 from django.contrib.auth.views import redirect_to_login
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import render
@@ -11,6 +11,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from djgentelella.designs import conf, engine, pipeline
 from djgentelella.designs.models import Page, normalize_path
+from djgentelella.parents import find_parent
 from djgentelella.sites import get_current_site, site_q
 
 CHANGE_PERMISSION = 'gtdesigns.change_page'
@@ -85,20 +86,12 @@ def parent_object(request, resolved, parent_pk):
     found = resolved.exposure(parent['model'])
     if parent_pk is None or found is None:
         raise Http404(_('No page at this path.'))
-    if not request.user.has_perms(found.permissions('view')):
-        raise PermissionDenied
     queryset = found.model._default_manager.all()
     if found.site_field:
         # The Site rule (C1): an object of another Site is not found.
         queryset = queryset.filter(site_q(get_current_site(request),
                                           found.site_field))
-    try:
-        obj = queryset.filter(pk=parent_pk).first()
-    except (ValueError, TypeError, ValidationError):
-        obj = None
-    if obj is None:
-        raise Http404(_('No page at this path.'))
-    return obj
+    return find_parent(request.user, queryset, parent_pk, found.permissions('view'))
 
 
 #: How many objects the page without a chosen object lists.

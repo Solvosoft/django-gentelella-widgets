@@ -11,7 +11,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils.translation import gettext as _
 
-from djgentelella.designs import engine, format
+from djgentelella.designs import engine, format, pipeline
 from djgentelella.designs.data_components import publishing_path
 from djgentelella.designs.models import Page, normalize_path
 from djgentelella.sites import lock_scope, resolve_site
@@ -70,6 +70,10 @@ def publish(document, *, site=None, path=None, user=None, published=True,
     # A row link to "page:<path>" names this very page (master-detail).
     with publishing_path(path):
         errors = validate(document, user, site=site, context=context)
+    if not errors:
+        # Only here, not in validate(): the choices read the data of the Site.
+        errors = [format.Error(where, message) for where, message in
+                  pipeline.document_choice_errors(document, resolve_site(site))]
     if errors:
         return None, errors
     path = normalize_path(path) if path else default_path(document)

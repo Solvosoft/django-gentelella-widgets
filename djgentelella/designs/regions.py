@@ -249,13 +249,13 @@ class MapBuild(RegionBuild):
 
 # -- the rows ------------------------------------------------------------------------
 
-def region_source(build):
+def region_source(build, request=None):
     """The data source of the rows of ``build``: its ``datasource``, or a
     ``ModelDataSource`` over its model (with its ``site_field`` and
     ``perms``). ``None`` when the data source is gone."""
     if build.datasource:
         try:
-            return get_datasource(build.datasource)
+            return get_datasource(build.datasource, request)
         except (KeyError, LookupError):
             return None
     return ModelDataSource(build.model, name='gtdesign.%s' % build.id,
@@ -273,7 +273,7 @@ def check_access(build, request):
     :func:`region_page_context` applies the same rule to the page."""
     if build.perms and not all_permission(request.user, list(build.perms)):
         raise PermissionDenied()
-    source = region_source(build)
+    source = region_source(build, request)
     if source is None:
         raise Http404()
     if not source.has_permission(request):
