@@ -88,47 +88,47 @@ class AutocompleteSelectMultipleBase(BaseAutocomplete, SelectMultiple):
                                                              extraskwargs=True)
 
 
-def AutocompleteSelect(url, url_suffix='-list', url_args=[], url_kwargs={}, attrs={},
-                       depends=None, params=None):
+def AutocompleteSelect(url, url_suffix='-list', url_args=None, url_kwargs=None,
+                       attrs=None, depends=None, params=None):
     depends_map, fixed_params = lookup_params(depends, params)
 
     class AutocompleteSelect(AutocompleteSelectBase):
         baseurl = url + url_suffix
-        extra_attrs = attrs.copy()
-        extra_url_kwargs = url_kwargs.copy()
-        extra_url_args = url_args.copy()
+        extra_attrs = (attrs or {}).copy()
+        extra_url_kwargs = (url_kwargs or {}).copy()
+        extra_url_args = (url_args or []).copy()
         depends = depends_map
         params = fixed_params
 
     return AutocompleteSelect
 
 
-def AutocompleteSelectMultiple(url, url_suffix='-list', url_args=[], url_kwargs={},
-                               attrs={},
+def AutocompleteSelectMultiple(url, url_suffix='-list', url_args=None, url_kwargs=None,
+                               attrs=None,
                                depends=None, params=None):
     depends_map, fixed_params = lookup_params(depends, params)
 
     class AutocompleteSelectMultiple(AutocompleteSelectMultipleBase):
         baseurl = url + url_suffix
-        extra_attrs = attrs.copy()
-        extra_url_kwargs = url_kwargs.copy()
-        extra_url_args = url_args.copy()
+        extra_attrs = (attrs or {}).copy()
+        extra_url_kwargs = (url_kwargs or {}).copy()
+        extra_url_args = (url_args or []).copy()
         depends = depends_map
         params = fixed_params
 
     return AutocompleteSelectMultiple
 
 
-def AutocompleteSelectImage(url, url_suffix='-list', url_args=[], url_kwargs={},
-                            attrs={},
+def AutocompleteSelectImage(url, url_suffix='-list', url_args=None, url_kwargs=None,
+                            attrs=None,
                             depends=None, params=None):
     depends_map, fixed_params = lookup_params(depends, params)
 
     class ImgAutocompleteSelect(AutocompleteSelectBase):
         baseurl = url + url_suffix
-        extra_attrs = attrs.copy()
-        extra_url_kwargs = url_kwargs.copy()
-        extra_url_args = url_args.copy()
+        extra_attrs = (attrs or {}).copy()
+        extra_url_kwargs = (url_kwargs or {}).copy()
+        extra_url_args = (url_args or []).copy()
         depends = depends_map
         params = fixed_params
 
@@ -147,16 +147,16 @@ def AutocompleteSelectImage(url, url_suffix='-list', url_args=[], url_kwargs={},
     return ImgAutocompleteSelect
 
 
-def AutocompleteSelectMultipleImage(url, url_suffix='-list', url_args=[], url_kwargs={},
-                                    attrs={},
+def AutocompleteSelectMultipleImage(url, url_suffix='-list', url_args=None,
+                                    url_kwargs=None, attrs=None,
                                     depends=None, params=None):
     depends_map, fixed_params = lookup_params(depends, params)
 
     class ImgAutocompleteSelectMultiple(AutocompleteSelectMultipleBase):
         baseurl = url + url_suffix
-        extra_attrs = attrs.copy()
-        extra_url_kwargs = url_kwargs.copy()
-        extra_url_args = url_args.copy()
+        extra_attrs = (attrs or {}).copy()
+        extra_url_kwargs = (url_kwargs or {}).copy()
+        extra_url_args = (url_args or []).copy()
         depends = depends_map
         params = fixed_params
 

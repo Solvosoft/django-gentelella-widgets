@@ -86,7 +86,7 @@ class RecipientListField(serializers.JSONField):
         try:
             validate_recipient_list(data)
         except DjangoValidationError as exc:
-            raise serializers.ValidationError(exc.messages)
+            raise serializers.ValidationError(exc.messages) from exc
         return data
 
 

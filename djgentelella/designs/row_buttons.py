@@ -282,7 +282,7 @@ class RowButtonsMixin:
         pks = [row.get('id', row.get('pk')) for row in rows]
         objects = {str(pk): obj for pk, obj in
                    self.get_queryset().in_bulk([pk for pk in pks if pk]).items()}
-        for pk, row in zip(pks, rows):
+        for pk, row in zip(pks, rows, strict=True):
             obj = objects.get(str(pk))
             flags = {'button_' + button.key: obj is not None
                      and button_allowed(button, request, obj,

@@ -84,7 +84,7 @@ def _groups(queryset, levels, specs, keys):
         condition = Q(pk__in=[])
         for key in keys[start:start + CHUNK]:
             one = Q()
-            for alias, value in zip(aliases, key):
+            for alias, value in zip(aliases, key, strict=True):
                 one &= Q(**{alias + '__isnull': True}) if value is None \
                     else Q(**{alias: value})
             condition |= one

@@ -277,12 +277,11 @@ quote-style = "single"
 #
 # F401/F811/F841: unused imports, redefinitions and unused variables. A name kept
 # only so that others can import it is marked `# noqa: F401 -- re-export`.
-select = ["PLC0415", "Q", "F401", "F811", "F841"]
-
-# pending Q8: files being edited elsewhere when the rule was enabled.
-[tool.ruff.lint.per-file-ignores]
-"demo/demoapp/gtselects.py" = ["F401"]
-"djgentelella/designs/grid.py" = ["F401"]
+# B006/B017/B904/B905/BLE001: mutable defaults, assertRaises(Exception), raise
+# without from, zip without strict and blind excepts. A blind except that is meant
+# says why: `# noqa: BLE001 -- <reason>`.
+select = ["PLC0415", "Q", "F401", "F811", "F841", "B006", "B017", "B904", "B905",
+          "BLE001"]
 
 [tool.ruff.lint.flake8-quotes]
 inline-quotes = "single"

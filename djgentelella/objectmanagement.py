@@ -140,7 +140,7 @@ class BaseObjectManagement(SafeParsersMixin, viewsets.ModelViewSet):
         that has ``actions`` already is left as it is."""
         if not self.row_actions:
             return
-        for row, obj in zip(rows, objects or ()):
+        for row, obj in zip(rows, objects or (), strict=False):
             if isinstance(row, dict) and 'actions' not in row:
                 row['actions'] = self.get_row_actions(obj)
 

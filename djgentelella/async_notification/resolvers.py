@@ -117,7 +117,7 @@ class ContentTypeResolver(RecipientResolver):
             instance = model.objects.get(pk=identifier)
         except (ContentType.DoesNotExist, ValueError, TypeError):
             return []
-        except Exception:
+        except Exception:  # noqa: BLE001 -- a recipient that cannot be read is none
             # Includes model.DoesNotExist for the resolved model.
             return []
 

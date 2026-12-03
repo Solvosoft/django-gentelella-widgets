@@ -307,7 +307,7 @@ class EmailNotificationManagement(AuthAllPermBaseObjectManagement):
             try:
                 do_send_notification(pk)
                 sent += 1
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- one failure must not stop the rest
                 logger.error('Error sending notification %s: %s', pk, e)
         return Response(
             {
@@ -763,8 +763,8 @@ def preview_file_view(request, pk):
         raise Http404()
     try:
         handle = attached.file.open('rb')
-    except (OSError, ValueError):
-        raise Http404()
+    except (OSError, ValueError) as exc:
+        raise Http404() from exc
     # Streamed and closed with the response; FileResponse escapes the name
     # (RFC 6266/5987, content_disposition_header), never pasted into quotes.
     return FileResponse(handle, content_type='application/octet-stream',
@@ -786,8 +786,8 @@ def preview_video_view(request, pk):
         content_type = 'application/octet-stream'
     try:
         handle = attached.file.open('rb')
-    except (OSError, ValueError):
-        raise Http404()
+    except (OSError, ValueError) as exc:
+        raise Http404() from exc
     return FileResponse(handle, content_type=content_type,
                         filename=os.path.basename(attached.file.name))
 

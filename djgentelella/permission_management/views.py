@@ -58,8 +58,8 @@ def get_permissions(request, pk):
         instance = ObjManager.get_class(request, form)
         try:
             response = {'result': instance.get_django_permissions(pk=pk)}
-        except User.DoesNotExist or Group.DoesNotExist:
-            raise Http404
+        except (User.DoesNotExist, Group.DoesNotExist) as exc:
+            raise Http404 from exc
     else:
         response['message'] = 'Form data has errors, please try again'
         response['errors'] = form.errors

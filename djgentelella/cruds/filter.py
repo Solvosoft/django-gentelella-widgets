@@ -49,7 +49,7 @@ class FormFilter:
         params.append('%s=%s' % (value, str(data)))
         return params
 
-    def get_params(self, exclude=[]):
+    def get_params(self, exclude=()):
         params = []
         for value in self.form_instance.cleaned_data:
             if value in exclude:

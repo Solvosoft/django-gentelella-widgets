@@ -24,7 +24,7 @@ class Command(BaseCommand):
             model_list = [apps.get_model(label)
                           for label in options['models']] or None
         except (LookupError, ValueError) as error:
-            raise CommandError(str(error))
+            raise CommandError(str(error)) from error
         fields = encrypted_fields(model_list)
         if not fields:
             self.stdout.write('No encrypted fields.')

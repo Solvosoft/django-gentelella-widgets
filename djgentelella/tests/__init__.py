@@ -110,3 +110,4 @@ from .ScopeField_Test import *
 from .HistoryDiffs_Test import *
 from .ExportJobs_Test import *
 from .Widgets090_Test import *
+from .ErrorHandling_Test import *

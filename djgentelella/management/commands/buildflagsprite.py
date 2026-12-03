@@ -16,7 +16,7 @@ from django.core.management import BaseCommand, CommandError
 
 try:
     import requests
-except BaseException:  # pragma: no cover - same guard as loaddevstatic
+except ImportError:  # pragma: no cover - same guard as loaddevstatic
     print('Requests is required try pip install requests')
     exit(1)
 

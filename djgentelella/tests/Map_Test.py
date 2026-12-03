@@ -29,7 +29,7 @@ class RequiredFormClass(forms.Form):
 
 
 class MapPointWidgetUnitTest(TestCase):
-    def render(self, msg, context={}):
+    def render(self, msg, context=None):
         return Template(msg).render(Context(context))
 
     def setUp(self):

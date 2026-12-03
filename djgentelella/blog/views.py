@@ -36,7 +36,7 @@ class EntriesList(ListView):
         return queryset.order_by('is_published',
                                  '-published_timestamp')  # Put 'drafts' first.
 
-    def get_query_get_params(self, exclude=[]):
+    def get_query_get_params(self, exclude=()):
         values = []
         dev = '?'
         for key in self.request.GET.keys():

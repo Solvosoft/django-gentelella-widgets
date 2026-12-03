@@ -47,8 +47,8 @@ class ThresholdField:
     def to_python(self, raw):
         try:
             value = self.type(str(raw).strip())
-        except (TypeError, ValueError, InvalidOperation):
-            raise ValidationError(_('Enter a number.'), code='invalid')
+        except (TypeError, ValueError, InvalidOperation) as exc:
+            raise ValidationError(_('Enter a number.'), code='invalid') from exc
         if self.min_value is not None and value < self.min_value:
             raise ValidationError(
                 _('Ensure this value is greater than or equal to %(min)s.'),
@@ -88,8 +88,8 @@ def register_trigger(code, label, threshold_fields=None):
 def get_trigger(code):
     try:
         return TRIGGERS[code]
-    except KeyError:
-        raise ValidationError(_('Unknown trigger.'), code='unknown_trigger')
+    except KeyError as exc:
+        raise ValidationError(_('Unknown trigger.'), code='unknown_trigger') from exc
 
 
 def trigger_choices(codes=None):

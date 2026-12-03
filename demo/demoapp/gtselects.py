@@ -8,7 +8,6 @@ from djgentelella.views.select2autocomplete import (
 )
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.permissions import IsAuthenticated
-from djgentelella.permission_management import AllPermission
 from django.contrib.auth import get_user_model
 
 User = get_user_model()

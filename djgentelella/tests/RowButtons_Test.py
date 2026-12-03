@@ -465,7 +465,7 @@ class RowButtonRaceTests(TransactionTestCase):
             try:
                 result = row_buttons.run_button(button, request, read)
                 results.append('ok' if result.ok else 'error')
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 -- it is the result
                 results.append(type(error).__name__)
             finally:
                 connection.close()

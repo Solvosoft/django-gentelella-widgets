@@ -562,8 +562,8 @@ def parse_filters(raw):
     parameter document (:mod:`djgentelella.datasources.query`)."""
     try:
         filters = json_loads(raw)
-    except ValueError:
-        raise ValidationError({'gtfilters': [_('not valid JSON')]})
+    except ValueError as exc:
+        raise ValidationError({'gtfilters': [_('not valid JSON')]}) from exc
     if not isinstance(filters, list) or not all(isinstance(item, dict)
                                                 for item in filters):
         raise ValidationError({'gtfilters': [_('must be a list of filter objects')]})
@@ -577,7 +577,7 @@ def apply_filters(source, request, queryset, filters):
         return query.apply_filters(source, request, queryset, filters,
                                    source.column_map(request))
     except DjangoValidationError as error:
-        raise api_error(error, 'gtfilters')
+        raise api_error(error, 'gtfilters') from error
 
 
 class GTFiltersMixin:
@@ -966,8 +966,8 @@ def source_for(build, request):
     if build.datasource:
         try:
             source = get_datasource(build.datasource, request)
-        except KeyError:
-            raise PermissionDenied()
+        except KeyError as exc:
+            raise PermissionDenied() from exc
         if not source.has_permission(request):
             raise PermissionDenied()
         return computed_source(build, source, request)[0]
@@ -1038,7 +1038,7 @@ def chart_rows(build, request):
         rows = query.aggregate(source, request, params,
                                order_by_value=not build.period, limit=build.limit)
     except DjangoValidationError as error:
-        raise api_error(error)
+        raise api_error(error) from error
     result = []
     for row in rows:
         value = row[build.group_by]
@@ -1128,7 +1128,7 @@ def stat_value(build, request):
         value, previous = (_aggregate_value(source, request, spec, key, filters)
                            for filters in periods)
     except DjangoValidationError as error:
-        raise api_error(error)
+        raise api_error(error) from error
     change = None
     if previous:
         change = round(((value or 0) - previous) * 100.0 / abs(previous), 1)
@@ -1258,7 +1258,7 @@ def _make_facets_viewset(build, parent=''):
                 return Response({name: [] for name in names})
             return Response(query.facets(data_source, request, params, names))
         except DjangoValidationError as error:
-            raise api_error(error)
+            raise api_error(error) from error
 
     facets_view.__name__ = 'facets'
     return type(class_name(build, 'FacetsViewSet'), (

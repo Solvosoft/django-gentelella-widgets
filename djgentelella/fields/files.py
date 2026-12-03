@@ -105,7 +105,7 @@ class ChunkedFileField(serializers.FileField):
             if not isinstance(dev, dict) or not (
                     'url' in dev or 'token' in dev or 'actions' in dev):
                 dev = None
-        except Exception:
+        except (TypeError, ValueError):
             pass
         return dev
 

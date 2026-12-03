@@ -32,6 +32,7 @@ from djgentelella.flows import (
     register_flow,
 )
 from djgentelella.flows.diagram import collapse_any, render_svg
+from djgentelella.flows.exceptions import TaskNotAllowed
 from djgentelella.flows.models import FlowInstance, FlowTransitionLog, Task
 from djgentelella.flows.timers import process_due
 
@@ -366,7 +367,7 @@ class QuorumTests(TestCase):
         self.flow.run(self.country, 'submit', self.root)
         self.assertEqual(self.flow.tasks(self.country).count(), 3)
         self.assertEqual(Task.objects.inbox(self.outsider).count(), 0)
-        with self.assertRaises(Exception):
+        with self.assertRaises(TaskNotAllowed):
             self.task(self.ana).complete(self.outsider, 'approve')
 
     def test_the_quorum_moves_it(self):

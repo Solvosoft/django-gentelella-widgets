@@ -85,8 +85,8 @@ class DataSourceView(SafeParsersMixin, APIView):
     def get_source(self, name):
         try:
             source = get_datasource(name, self.request)
-        except KeyError:
-            raise Http404(_('No data source %s') % name)
+        except KeyError as exc:
+            raise Http404(_('No data source %s') % name) from exc
         if not source.has_permission(self.request):
             raise PermissionDenied()
         return source

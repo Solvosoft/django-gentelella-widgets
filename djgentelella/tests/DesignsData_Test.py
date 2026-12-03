@@ -512,7 +512,8 @@ class ChartAndStatTests(DataDesignTestCase):
         data = self.chart('by_status').json()
         self.assertEqual(data['type'], 'pie')
         self.assertEqual(dict(zip(data['data']['labels'],
-                                  data['data']['datasets'][0]['data'])),
+                                  data['data']['datasets'][0]['data'],
+                                  strict=True)),
                          {'Active': 2, 'Draft': 1})
         data = self.chart('price_by_month').json()
         this_month = timezone.localdate().strftime('%Y-%m')

@@ -36,7 +36,7 @@ class ApiFormClass(forms.Form):
 # not versioned, is compiled, and a local run would disagree with CI.
 @override_settings(LANGUAGE_CODE='en')
 class FilteredSelectMultipleUnitTest(TestCase):
-    def render(self, msg, context={}):
+    def render(self, msg, context=None):
         return Template(msg).render(Context(context))
 
     def setUp(self):

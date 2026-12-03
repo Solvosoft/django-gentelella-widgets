@@ -521,7 +521,7 @@ def export_tree(site=None, *, warnings=None):
 
     data = [node(item) for item in roots]
     if warnings is not None:
-        for index, (item, exported) in enumerate(zip(roots, data)):
+        for index, (item, exported) in enumerate(zip(roots, data, strict=True)):
             if item.parent_id is not None and 'global_parent' not in exported:
                 parent = item.parent
                 warnings.append(Error('$[%d]' % index, _(

@@ -128,7 +128,7 @@ def parse_params(params):
             params = json_loads(params)
         except ValueError as e:
             raise ValidationError(_('The query parameters are not valid JSON: %s')
-                                  % e)
+                                  % e) from e
     if not isinstance(params, dict):
         raise ValidationError(_('The query parameters must be a JSON object.'))
     defaults = {'search': '', 'filters': [], 'ordering': [], 'columns': [],
@@ -311,9 +311,9 @@ def coerce_value(column, value, target=None):
             return value
         return value
     except (ValueError, TypeError, InvalidOperation, ArithmeticError,
-            ValidationError):
+            ValidationError) as exc:
         raise ValidationError(_('%(value)r is not a valid value for %(column)s.')
-                              % {'value': value, 'column': column.name})
+                              % {'value': value, 'column': column.name}) from exc
 
 
 def period_range(column, value):
@@ -338,9 +338,9 @@ def period_range(column, value):
         start = _period_start(ref, period)
         start = _shift(start, period, offset)
         end = _shift(start, period, 1)
-    except (ValueError, TypeError, OverflowError):
+    except (ValueError, TypeError, OverflowError) as exc:
         # Also an offset that leaves the calendar (year 0 or 10000).
-        raise ValidationError(_('date_period: invalid date or offset.'))
+        raise ValidationError(_('date_period: invalid date or offset.')) from exc
     if column.kind == 'datetime':
         return _as_datetime(start), _as_datetime(end)
     return start, end
@@ -410,8 +410,8 @@ def filter_q(source, request, flt, colmap=None, model=None):
     if op == 'isnull':
         try:
             value = _as_bool(True if value is None else value)
-        except ValueError:
-            raise ValidationError(_('isnull takes true or false.'))
+        except ValueError as exc:
+            raise ValidationError(_('isnull takes true or false.')) from exc
         q = Q(**{name + '__isnull': value})
     elif op == 'date_period':
         start, end = period_range(column, value)
@@ -473,7 +473,7 @@ def _filter(queryset, *args, **kwargs):
     try:
         return queryset.filter(*args, **kwargs)
     except (ValueError, TypeError, OverflowError) as e:
-        raise ValidationError(_('Invalid filter value: %s') % (e,))
+        raise ValidationError(_('Invalid filter value: %s') % (e,)) from e
 
 
 # -- search -----------------------------------------------------------------
@@ -790,7 +790,7 @@ def aggregate(source, request, params, *, order_by_value=None, limit=None):
         aggs.append(('_gt_a%d' % index, key, expr))
     # A many-to-many column joins its rows, which would multiply those of the
     # other aggregates.
-    joined = {alias for (alias, _k, _e), spec in zip(aggs, specs)
+    joined = {alias for (alias, _k, _e), spec in zip(aggs, specs, strict=True)
               if spec.get('column') in colmap
               and colmap[spec['column']].kind == 'm2m'}
     if not params['group_by']:

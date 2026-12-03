@@ -53,8 +53,8 @@ def serve_static(request, path, show_indexes=False):
             response.headers['Content-Encoding'] = encoding
 
         return response
-    except Exception:
-        raise Http404()
+    except Exception as exc:  # noqa: BLE001 -- the demo answers 404 to any failure
+        raise Http404() from exc
 
 
 class ExampleForm(GTForm):

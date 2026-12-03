@@ -92,7 +92,8 @@ def _matches(path, patterns):
     for pattern in patterns:
         pieces = pattern.split('.')
         if len(pieces) == len(parts) and all(
-                fnmatch.fnmatchcase(part, piece) for part, piece in zip(parts, pieces)):
+                fnmatch.fnmatchcase(part, piece)
+                for part, piece in zip(parts, pieces, strict=True)):
             return True
     return False
 

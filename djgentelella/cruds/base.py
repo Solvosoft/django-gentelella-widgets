@@ -789,7 +789,7 @@ class CRUDView(object):
         try:
             model, created = ContentType.objects.get_or_create(
                 app_label=applabel, model=name)
-        except BaseException:
+        except Exception:  # noqa: BLE001 -- without its tables there is no permission
             notfollow = True
         if not notfollow and not Permission.objects.filter(
             content_type=model, codename='view_%s' %

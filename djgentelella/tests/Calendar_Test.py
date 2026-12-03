@@ -117,7 +117,7 @@ class FormCalendarWidgetTest(TestCase):
     def setUp(self):
         self.form = CalendarForm()
 
-    def render(self, msg, context={}):
+    def render(self, msg, context=None):
         template = Template(msg)
         context = Context(context)
         return template.render(context)

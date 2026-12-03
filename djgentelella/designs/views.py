@@ -155,7 +155,7 @@ def design_page(request, path):
         if refused.status == 401:
             return redirect_to_login(request.get_full_path())
         if refused.status == 403:
-            raise PermissionDenied
+            raise PermissionDenied from refused
         raise Http404(_('No page at this path.')) from None
     if errors:
         if not can_preview(request.user):

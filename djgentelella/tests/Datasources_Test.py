@@ -539,7 +539,7 @@ class PivotTest(DataSourceFixture, TestCase):
             'value': {'column': 'knob_number', 'fn': 'sum'}}})
         self.assertEqual(result['columns'], [1, 2, 3, 4])
         self.assertEqual(result['column_labels'], ['A', 'B', 'C', 'D'])
-        rows = dict(zip(result['row_labels'], result['data']))
+        rows = dict(zip(result['row_labels'], result['data'], strict=True))
         self.assertEqual(rows['Costa Rica'], [10, None, 30, None])
         self.assertEqual(rows['Panama'], [None, 20, None, None])
 
@@ -547,7 +547,7 @@ class PivotTest(DataSourceFixture, TestCase):
         result = query.pivot(self.source, self.request, {'pivot': {
             'rows': 'field_autocomplete', 'columns': 'yes_no'}})
         self.assertEqual(result['columns'], [True, False])
-        rows = dict(zip(result['rows'], result['data']))
+        rows = dict(zip(result['rows'], result['data'], strict=True))
         self.assertEqual(rows[self.cr.pk], [2, 0])
         self.assertEqual(rows[self.pa.pk], [0, 1])
 

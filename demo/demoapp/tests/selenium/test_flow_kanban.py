@@ -114,7 +114,7 @@ class FlowKanbanTest(SeleniumTestCase):
             self.card(self.printer), self.column('in_progress')).perform()
         try:
             self.wait.until(lambda d: self.column_of(self.printer) == 'in_progress')
-        except Exception:
+        except Exception:  # noqa: BLE001 -- depends on the chromedriver
             self.skipTest('this chromedriver does not fire HTML5 drag events')
         self.assertEqual(self.flow.state(self.printer), 'in_progress')
 

@@ -11,7 +11,7 @@ from djgentelella.widgets.calendar import CalendarInput
 
 class FormCalendarWidgetTest(TestCase):
 
-    def render(self, msg, context={}):
+    def render(self, msg, context=None):
         template = Template(msg)
         context = Context(context)
         return template.render(context)

@@ -35,7 +35,7 @@ def _mailhog_up():
         urllib.request.urlopen(f'{MAILHOG_API}/api/v2/messages?limit=1',
                                timeout=3).read()
         return True
-    except Exception:
+    except OSError:
         return False
 
 

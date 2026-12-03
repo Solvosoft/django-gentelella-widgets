@@ -302,7 +302,7 @@ def request_params(build, request, hidden=()):
     try:
         params = query.parse_params(request.query_params.get('params'))
     except DjangoValidationError as error:
-        raise ValidationError({'detail': error.messages})
+        raise ValidationError({'detail': error.messages}) from error
     if params.get('computed') or params.get('break'):
         raise ValidationError({'detail': _('the design defines its computed columns '
                                            'and breaks')})
@@ -331,7 +331,7 @@ def region_queryset(build, source, request, params, hidden=(), colmap=None):
         return query.apply_params_over(source, request, params, colmap,
                                        searched=searched)
     except DjangoValidationError as error:
-        raise api_error(error)
+        raise api_error(error) from error
 
 
 def file_url(model_field, name):
@@ -827,7 +827,8 @@ class RegionMixin(SafeParsersMixin):
             #: The columns of the source, read once for the request.
             self.colmap = self.source.column_map(request)
         except DjangoValidationError as error:
-            raise api_error(error)  # a computed column the source takes no more
+            # A computed column the source takes no more.
+            raise api_error(error) from error
         self.params = request_params(self.build, request, self.hidden)
         breaks = computed.visible_breaks(self.build, {
             name: column for name, column in self.colmap.items()
@@ -947,7 +948,7 @@ class CardsViewSet(row_buttons.RowButtonsMixin, RegionMixin, ListAreaViewset):
             return break_groups(self.source, self.request, self.params,
                                 [by_pk[pk] for pk in pks if pk in by_pk])
         except DjangoValidationError as error:
-            raise api_error(error)
+            raise api_error(error) from error
 
     def get_row_buttons(self):
         return getattr(self.build, 'row_buttons', ())

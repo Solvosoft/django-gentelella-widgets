@@ -360,7 +360,7 @@ class Run:
                 activity.enter(self, token)
         except ImproperlyConfigured:
             raise
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 -- any failure leaves the activity in error
             # The savepoint undid the database; undo the instance in memory.
             # What the activity queued is undone with it.
             self.instance.tokens = tokens

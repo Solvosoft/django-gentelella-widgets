@@ -172,11 +172,11 @@ class HiddenInput(Input):
     template_name = 'gentelella/widgets/text.html'
 
 
-def GridSlider(attrs={}):
+def GridSlider(attrs=None):
     class GridSlider(Input):
         input_type = 'text'
         template_name = 'gentelella/widgets/input.html'
-        extra_attrs = attrs.copy()
+        extra_attrs = (attrs or {}).copy()
 
         def __init__(self, attrs=None, extraskwargs=True):
             attrs = update_kwargs(attrs, js_widget_name(self))
@@ -187,11 +187,11 @@ def GridSlider(attrs={}):
     return GridSlider
 
 
-def DateGridSlider(attrs={}):
+def DateGridSlider(attrs=None):
     class DateGridSlider(Input):
         input_type = 'text'
         template_name = 'gentelella/widgets/input.html'
-        extra_attrs = attrs.copy()
+        extra_attrs = (attrs or {}).copy()
 
         def __init__(self, attrs=None, extraskwargs=True):
             attrs = update_kwargs(attrs, js_widget_name(self))
@@ -202,11 +202,11 @@ def DateGridSlider(attrs={}):
     return DateGridSlider
 
 
-def SingleGridSlider(attrs={}):
+def SingleGridSlider(attrs=None):
     class SingleGridSlider(Input):
         input_type = 'text'
         template_name = 'gentelella/widgets/input.html'
-        extra_attrs = attrs.copy()
+        extra_attrs = (attrs or {}).copy()
 
         def __init__(self, attrs=None, extraskwargs=True):
             attrs = update_kwargs(attrs, js_widget_name(self))

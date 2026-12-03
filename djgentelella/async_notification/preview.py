@@ -207,5 +207,5 @@ def render_preview(content, context, base_template_key=None):
     try:
         inner_html = Template(content).render(Context(context))
         return wrap_in_base_template(inner_html, base_template_key, context)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 -- the preview shows the error
         return f'<div style="color:red;padding:10px;">Template Error: {e}</div>'

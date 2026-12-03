@@ -51,7 +51,6 @@ from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
-from rest_framework.relations import PrimaryKeyRelatedField
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
@@ -1011,7 +1010,7 @@ class Batch:
                 connections[self.using].features.can_return_rows_from_bulk_insert:
             objects = manager.bulk_create([
                 model(**row.serializer.validated_data) for row in creates])
-            for row, obj in zip(creates, objects):
+            for row, obj in zip(creates, objects, strict=True):
                 row.instance = obj
         else:
             for row in creates:
@@ -1087,8 +1086,8 @@ class GridMixin(SafeParsersMixin):
         if build.datasource:
             try:
                 source = get_datasource(build.datasource, self.request)
-            except (KeyError, LookupError):
-                raise PermissionDenied()
+            except (KeyError, LookupError) as exc:
+                raise PermissionDenied() from exc
             if not source.has_permission(self.request):
                 raise PermissionDenied()
             queryset = queryset.filter(

@@ -283,7 +283,7 @@ class BreakTests(ComputedBase):
         data = self.page(**{'break': [self.BREAK], 'ordering': ['-price']})
         groups = data['break']
         by_name = {row['name']: groups['groups'][indexes[0]]['display'] for row, indexes
-                   in zip(data['data'], groups['rows'])}
+                   in zip(data['data'], groups['rows'], strict=True)}
         self.assertEqual(by_name, {'Apple': 'Food', 'Bread': 'Food', 'Cheese': 'Food',
                                    'Drill': 'Tools', '=Evil': by_name['=Evil']})
         sums = {group['display']: Decimal(group['aggregates']['price__sum'])

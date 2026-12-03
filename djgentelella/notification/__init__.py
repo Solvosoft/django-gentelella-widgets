@@ -31,7 +31,7 @@ def create_notification(
     send_email=False,
     email_subject=None,
     email_template=None,
-    email_context={}
+    email_context=None
 ):
     """
     Create a notification for provided user, and send email notification if it's set
@@ -88,7 +88,7 @@ def create_notification(
             email_subject = settings.NOTIFICATION_DEFAULT_SUBJECT
         if email_template is None:
             email_template = settings.NOTIFICATION_DEFAULT_TEMPLATE
-        email_context['object'] = dev
+        email_context = {**(email_context or {}), 'object': dev}
         if user.email:
             django_send_email(
                 email_subject,

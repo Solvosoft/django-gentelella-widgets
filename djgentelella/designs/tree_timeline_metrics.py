@@ -870,7 +870,7 @@ def metric_values(build, source, request, queryset, now=None, colmap=None):
             else:
                 aggregates['m%d' % index] = make(name, q if q else None)
     except DjangoValidationError as error:
-        raise api_error(error)
+        raise api_error(error) from error
     # A many-to-many column joins its rows, which would multiply those of the
     # other cards: each one of those has a query of its own.
     alone = {index for index, metric in enumerate(metrics)

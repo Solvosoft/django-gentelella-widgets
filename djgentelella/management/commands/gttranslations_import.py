@@ -21,7 +21,8 @@ class Command(BaseCommand):
             with open(options['file'], encoding='utf-8') as source:
                 data = json.load(source)
         except (OSError, ValueError) as error:
-            raise CommandError('Cannot read %s: %s' % (options['file'], error))
+            raise CommandError(
+                'Cannot read %s: %s' % (options['file'], error)) from error
         summary, errors = transfer.import_translations(
             data, dry_run=options['dry_run'])
         if errors:

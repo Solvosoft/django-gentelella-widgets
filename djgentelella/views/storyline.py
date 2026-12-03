@@ -38,8 +38,8 @@ class StorylineBuilder(ReadOnlyModelViewSet):
         except TypeError as e:
             resp = {'error': e.args[0]}
             return JsonResponse(resp, status=400)
-        except Exception as e:
-            return JsonResponse(e, status=400)
+        except Exception as e:  # noqa: BLE001 -- the widget shows what went wrong
+            return JsonResponse({'error': str(e)}, status=400)
 
     def get_csv(self):
         raise NotImplementedError('You must create get_csv method in your class')

@@ -237,8 +237,8 @@ class SourceRowsMixin(SafeParsersMixin):
             raise PermissionDenied()
         try:
             self.source = get_datasource(build.datasource, request)
-        except (KeyError, LookupError):
-            raise Http404()
+        except (KeyError, LookupError) as exc:
+            raise Http404() from exc
         if not self.source.has_permission(request):
             raise PermissionDenied()
         try:
@@ -247,7 +247,8 @@ class SourceRowsMixin(SafeParsersMixin):
             #: The columns of the source, read once for the request.
             self.colmap = self.source.column_map(request)
         except DjangoValidationError as error:
-            raise api_error(error)  # a computed column the source takes no more
+            # A computed column the source takes no more.
+            raise api_error(error) from error
         self.columns = [column['name']
                         for column in visible_columns(build, self.hidden)]
         #: The breaks the request sees.
@@ -270,8 +271,8 @@ class SourceRowsMixin(SafeParsersMixin):
             return []
         try:
             filters = json_loads(raw)
-        except ValueError:
-            raise ValidationError({'gtfilters': [_('not valid JSON')]})
+        except ValueError as exc:
+            raise ValidationError({'gtfilters': [_('not valid JSON')]}) from exc
         if not isinstance(filters, list) or not all(isinstance(item, dict)
                                                     for item in filters):
             raise ValidationError({'gtfilters': [_('must be a list of filters')]})
@@ -313,7 +314,7 @@ class SourceRowsMixin(SafeParsersMixin):
             return query.apply_params_over(source, request, params, visible,
                                            searched=searched)
         except DjangoValidationError as error:
-            raise api_error(error)
+            raise api_error(error) from error
 
     def break_names(self):
         return {name for item in self.breaks for name in [item['column']] + [
@@ -333,7 +334,7 @@ class SourceRowsMixin(SafeParsersMixin):
                                 queryset=self.rows_queryset(filters)
                                 if search.strip() else None)
         except DjangoValidationError as error:
-            raise api_error(error)
+            raise api_error(error) from error
 
     def total(self, filtered=None, filters=()):
         """Every row of the source. Without filters nor a search it is the

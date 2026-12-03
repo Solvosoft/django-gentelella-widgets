@@ -172,8 +172,8 @@ def _b64url(value, field):
         raise ValidationError(_('Invalid %(field)s.') % {'field': field})
     try:
         base64.urlsafe_b64decode(value + '=' * (-len(value) % 4))
-    except (binascii.Error, ValueError):
-        raise ValidationError(_('Invalid %(field)s.') % {'field': field})
+    except (binascii.Error, ValueError) as exc:
+        raise ValidationError(_('Invalid %(field)s.') % {'field': field}) from exc
     return value
 
 

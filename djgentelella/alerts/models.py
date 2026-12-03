@@ -127,7 +127,7 @@ class AbstractAlertRule(models.Model):
         try:
             self.threshold = validate_threshold(self.trigger, self.threshold)
         except ValidationError as error:
-            raise ValidationError({'threshold': error.messages})
+            raise ValidationError({'threshold': error.messages}) from error
 
 
 class AbstractAlertEvent(models.Model):

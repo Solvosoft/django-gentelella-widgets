@@ -29,7 +29,7 @@ def validate_context(val):
 def get_or_create_permission_context(val, app, perms_code, names, category):
     permissions = []
     for urlname, codename, name in zip(val.split(','), perms_code.split(','),
-                                       names.split(',')):
+                                       names.split(','), strict=False):
         permissions.append(
             {'urlname': urlname, 'app': app, 'codename': codename, 'name': name})
     for instance in permissions:

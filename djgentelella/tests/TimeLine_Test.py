@@ -24,7 +24,7 @@ class TimeLineMultiItemsFormClass(forms.Form):
 
 class UrlTimeWidgetUnitTest(TestCase):
 
-    def render(self, msg, context={}):
+    def render(self, msg, context=None):
         template = Template(msg)
         context = Context(context)
         return template.render(context)

@@ -12,6 +12,7 @@ from unittest import mock, skipUnless
 from django import forms
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ImproperlyConfigured
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.template import Context, Template
 from django.test import Client, SimpleTestCase, TestCase, override_settings
@@ -502,7 +503,7 @@ class GeocodingTests(TestCase):
 
     @override_settings(GT_GEOCODER='djgentelella.nope.Geocoder')
     def test_a_bad_path(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(ImproperlyConfigured):
             geocoding.get_geocoder()
 
     def test_nominatim_parses_without_network(self):

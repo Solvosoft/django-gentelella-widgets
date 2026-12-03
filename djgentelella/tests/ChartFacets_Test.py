@@ -81,7 +81,7 @@ class ChartFacetsServeTests(DataDesignTestCase):
         if response.status_code != 200:
             return response.status_code
         data = response.json()['data']
-        return dict(zip(data['labels'], data['datasets'][0]['data']))
+        return dict(zip(data['labels'], data['datasets'][0]['data'], strict=True))
 
     def test_the_page_binds_the_chart_to_the_panel(self):
         self.publish(page(chart()), path='dash')
@@ -154,11 +154,13 @@ class ChartFacetsOverASourceTests(DataDesignTestCase):
         dash = self.publish(self.document(), path='purchases')
         url = self.api(dash, 'by_supplier')
         data = self.client.get(url).json()['data']
-        self.assertEqual(dict(zip(data['labels'], data['datasets'][0]['data'])),
+        self.assertEqual(dict(zip(data['labels'], data['datasets'][0]['data'],
+                                  strict=True)),
                          {'Acme': 2.0, 'Office': 1.0})
         filters = [{'column': 'title', 'op': 'in', 'value': ['Ink', 'Chairs']}]
         data = self.client.get(url, {'gtfilters': json.dumps(filters)}).json()['data']
-        self.assertEqual(dict(zip(data['labels'], data['datasets'][0]['data'])),
+        self.assertEqual(dict(zip(data['labels'], data['datasets'][0]['data'],
+                                  strict=True)),
                          {'Acme': 1.0, 'Office': 1.0})
 
     def test_a_panel_of_another_source(self):

@@ -96,7 +96,7 @@ class Command(BaseCommand):
         """Return the concatenated decoded text of all message parts."""
         try:
             msg = message_from_string(raw)
-        except Exception:
+        except Exception:  # noqa: BLE001 -- the raw text is the fallback
             return raw
         chunks = []
         for part in msg.walk():
@@ -108,7 +108,7 @@ class Command(BaseCommand):
             try:
                 chunks.append(payload.decode(
                     part.get_content_charset() or 'utf-8', 'replace'))
-            except Exception:
+            except LookupError:  # unknown charset
                 chunks.append(str(payload))
         return '\n'.join(chunks)
 

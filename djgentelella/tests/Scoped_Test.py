@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from asgiref.sync import async_to_sync
 from django.contrib.auth.models import AnonymousUser, Group, User
 from django.contrib.sites.models import Site
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse, StreamingHttpResponse
 from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from rest_framework.permissions import BasePermission
@@ -651,7 +652,7 @@ class PlacesTests(ScopedBase):
         self.assertEqual(find_parent(user, rows, self.category.pk, perms),
                          self.category)
         ROLES.clear()
-        with self.assertRaises(Exception):
+        with self.assertRaises(PermissionDenied):
             find_parent(user, rows, self.category.pk, perms)
 
     def test_the_old_pattern_is_gone(self):
@@ -750,7 +751,7 @@ class FlowTests(ScopedBase):
         PARENTS['p'] = [self.a]
         self.assertFalse(flow.check(step, product, user)[0])
         # Whoever lost the role between seeing it and running it.
-        with self.assertRaises(Exception):
+        with self.assertRaises(PermissionDenied):
             flow.run(product, 'start', user)
 
     @override_settings(GT_PERMISSION_PROVIDERS=[HERE + 'strict'],

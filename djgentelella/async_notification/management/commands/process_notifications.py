@@ -80,7 +80,7 @@ class Command(BaseCommand):
             try:
                 do_send_notification(pk)
                 sent_count += 1
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- one failure must not stop the batch
                 failed_count += 1
                 self.stderr.write(
                     f'Error processing notification {pk}: {e}')
@@ -105,7 +105,7 @@ class Command(BaseCommand):
             try:
                 do_send_newsletter(task_pk)
                 sent_count += 1
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 -- one failure must not stop the batch
                 failed_count += 1
                 self.stderr.write(
                     f'Error processing newsletter task {task_pk}: {e}')

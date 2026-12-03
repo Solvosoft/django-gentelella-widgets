@@ -634,9 +634,10 @@ def export_xlsx(source, request, params):
         from openpyxl.formatting.rule import FormulaRule  # noqa: PLC0415 -- optional dependency
         from openpyxl.styles import Font, PatternFill  # noqa: PLC0415 -- optional dependency
         from openpyxl.utils import get_column_letter  # noqa: PLC0415 -- optional dependency
-    except ImportError:
+    except ImportError as exc:
         raise ImproperlyConfigured(
-            'The xlsx export needs openpyxl: pip install "djgentelella[export]"')
+            'The xlsx export needs openpyxl: pip install "djgentelella[export]"'
+        ) from exc
     params = parse_params(params)
     queryset = apply_params(source, request, params)
     columns = selected_columns(source, request, params)
@@ -864,9 +865,9 @@ def render_pdf(html):
     try:
         # Optional dependency: the `pdf` extra.
         from xhtml2pdf import pisa  # noqa: PLC0415 -- optional dependency
-    except ImportError:
+    except ImportError as exc:
         raise ImproperlyConfigured(
-            'The pdf export needs xhtml2pdf: pip install "djgentelella[pdf]"')
+            'The pdf export needs xhtml2pdf: pip install "djgentelella[pdf]"') from exc
     out = BytesIO()
     result = pisa.CreatePDF(html, dest=out, encoding='utf-8')
     if result.err:

@@ -133,9 +133,10 @@ class LOVFieldMixin:
             return value
         try:
             return self.coerce(value)
-        except (ValueError, TypeError, ValidationError):
+        except (ValueError, TypeError, ValidationError) as exc:
             raise ValidationError(self.error_messages['invalid_choice'],
-                                  code='invalid_choice', params={'value': value})
+                                  code='invalid_choice',
+                                  params={'value': value}) from exc
 
 
 class LOVChoiceField(LOVFieldMixin, forms.Field):

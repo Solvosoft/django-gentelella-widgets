@@ -47,7 +47,7 @@ class PDFViewerWidget(FileChunkedUpload):
             try:
                 context['pdf_url'] = value.url
                 context['pdf_name'] = Path(value.name).name
-            except Exception:
+            except Exception:  # noqa: BLE001 -- a storage that cannot say: no file
                 context['pdf_url'] = None
                 context['pdf_name'] = None
         else:
