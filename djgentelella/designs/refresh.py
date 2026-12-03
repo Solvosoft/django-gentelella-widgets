@@ -49,7 +49,7 @@ def resolve_refresh(rctx, props, path, nodes):
     """The ``refresh`` prop checked against ``nodes`` (``{id: type}``): a list of
     dicts."""
     # The registry imports the components, which import this module.
-    from djgentelella.designs.registry import get_components  # noqa: PLC0415
+    from djgentelella.designs.registry import get_components  # noqa: PLC0415 -- circular
     components = get_components()
     result = []
     for index, item in enumerate(props.get('refresh') or []):
@@ -91,7 +91,7 @@ def refused(status):
 def node_html(request, page, resolved, node_id):
     """The answer of ``<node>/_html/``: ``{"html"}``."""
     # They import the components, which import this module.
-    from djgentelella.designs import engine, pipeline, views  # noqa: PLC0415
+    from djgentelella.designs import engine, pipeline, views  # noqa: PLC0415 -- circular
     if request.method != 'GET':
         return refused(403)
     node = resolved.nodes.get(node_id)
@@ -125,7 +125,7 @@ def region_html_view_for(build, *, perms, parent=''):
     is the URL kwarg of the parent of an inline node (``build.parent_model``).
     """
     # They import the components, which import this module.
-    from djgentelella.designs import factories  # noqa: PLC0415 (circular)
+    from djgentelella.designs import factories  # noqa: PLC0415 -- circular
     if build.type not in ('stat', 'metrics'):
         raise ValueError('%r has no HTML to draw again' % (build.type,))
     bases = (factories.BuildParentMixin, RegionHtmlView) if parent \
@@ -167,10 +167,10 @@ class RegionHtmlView(View):
 
     def get_region_context(self):
         """The page context of the build for the request, or ``None``."""
-        from djgentelella.designs.data_components import (  # noqa: PLC0415 (circular)
+        from djgentelella.designs.data_components import (  # noqa: PLC0415 -- circular
             stat_page_context,
         )
-        from djgentelella.designs.regions import (  # noqa: PLC0415 (circular)
+        from djgentelella.designs.regions import (  # noqa: PLC0415 -- circular
             region_page_context,
         )
         if self.build.type == 'stat':

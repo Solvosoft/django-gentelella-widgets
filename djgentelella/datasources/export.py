@@ -630,10 +630,10 @@ def export_xlsx(source, request, params):
     ``highlights`` as conditional formatting of the data range."""
     try:
         # Optional dependency: the `export` extra.
-        from openpyxl import Workbook  # noqa: PLC0415
-        from openpyxl.formatting.rule import FormulaRule  # noqa: PLC0415
-        from openpyxl.styles import Font, PatternFill  # noqa: PLC0415
-        from openpyxl.utils import get_column_letter  # noqa: PLC0415
+        from openpyxl import Workbook  # noqa: PLC0415 -- optional dependency
+        from openpyxl.formatting.rule import FormulaRule  # noqa: PLC0415 -- optional dependency
+        from openpyxl.styles import Font, PatternFill  # noqa: PLC0415 -- optional dependency
+        from openpyxl.utils import get_column_letter  # noqa: PLC0415 -- optional dependency
     except ImportError:
         raise ImproperlyConfigured(
             'The xlsx export needs openpyxl: pip install "djgentelella[export]"')
@@ -739,8 +739,8 @@ def export_xlsx(source, request, params):
 
 def _ods_cell(table, value, style=None):
     # Optional dependency: the `export` extra.
-    from odf.table import TableCell  # noqa: PLC0415
-    from odf.text import P  # noqa: PLC0415
+    from odf.table import TableCell  # noqa: PLC0415 -- optional dependency
+    from odf.text import P  # noqa: PLC0415 -- optional dependency
     if isinstance(value, bool) or value is None:
         value = format_value(value)
     if isinstance(value, (int, float, Decimal)):
@@ -761,9 +761,9 @@ def export_ods(source, request, params):
     """One sheet: header, rows (with the rows of the groups of a ``break``) and the
     totals."""
     # Optional dependency: the `export` extra.
-    from odf.opendocument import OpenDocumentSpreadsheet  # noqa: PLC0415
-    from odf.style import Style, TextProperties  # noqa: PLC0415
-    from odf.table import Table, TableRow  # noqa: PLC0415
+    from odf.opendocument import OpenDocumentSpreadsheet  # noqa: PLC0415 -- optional dependency
+    from odf.style import Style, TextProperties  # noqa: PLC0415 -- optional dependency
+    from odf.table import Table, TableRow  # noqa: PLC0415 -- optional dependency
     params = parse_params(params)
     queryset = apply_params(source, request, params)
     columns = selected_columns(source, request, params)
@@ -863,7 +863,7 @@ def render_pdf(html):
     """PDF bytes of ``html`` with xhtml2pdf."""
     try:
         # Optional dependency: the `pdf` extra.
-        from xhtml2pdf import pisa  # noqa: PLC0415
+        from xhtml2pdf import pisa  # noqa: PLC0415 -- optional dependency
     except ImportError:
         raise ImproperlyConfigured(
             'The pdf export needs xhtml2pdf: pip install "djgentelella[pdf]"')

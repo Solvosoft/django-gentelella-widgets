@@ -19,7 +19,7 @@ class AsgiConfig:
         # App registry: the consumers reached through websocket_urls import
         # models, so this cannot move to the top of the module -- it is only
         # importable once get_asgi_application() above has run django.setup().
-        from djgentelella.firmador_digital.config.websocket_urls import (  # noqa: PLC0415, E501
+        from djgentelella.firmador_digital.config.websocket_urls import (  # noqa: PLC0415 -- app registry
             websocket_urlpatterns,
         )
 

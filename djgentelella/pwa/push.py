@@ -139,7 +139,7 @@ def queued():
     if mode == 'auto':
         # The rule of djgentelella.async_notification's dispatch backend.
         try:
-            import celery  # noqa: F401,PLC0415 optional dependency
+            import celery  # noqa: F401,PLC0415 -- optional dependency
         except ImportError:
             return False
         return bool(getattr(settings, 'CELERY_BROKER_URL', None))
@@ -150,7 +150,7 @@ def dispatch_notification(notification):
     """Send ``notification`` as push now, or queue it (:func:`queued`)."""
     if queued():
         # Defined only when Celery is installed.
-        from djgentelella.pwa.tasks import push_notification_task  # noqa: PLC0415
+        from djgentelella.pwa.tasks import push_notification_task  # noqa: PLC0415 -- optional dependency
         push_notification_task.delay(notification.pk)
         return None
     return push_notification(notification)

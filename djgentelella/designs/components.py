@@ -258,7 +258,7 @@ class ResolveContext:
         if self.components is None:
             # The registry imports the components with data, which import
             # this module.
-            from djgentelella.designs import registry  # noqa: PLC0415 (circular)
+            from djgentelella.designs import registry  # noqa: PLC0415 -- circular
             return registry.get_component(node_type)
         return self.components.get(node_type)
 
@@ -276,7 +276,7 @@ class ResolveContext:
         ``super()`` for the rest.
         """
         # The components with data import this module.
-        from djgentelella.designs.data_components import (  # noqa: PLC0415 (circular)
+        from djgentelella.designs.data_components import (  # noqa: PLC0415 -- circular
             resolve_row_link,
         )
         return resolve_row_link(self, link, model, path)
@@ -301,7 +301,7 @@ class ResolveContext:
                            % (name,))
             return None
         # Optional app: only importable when it is installed (checked above).
-        from djgentelella.flows.base import get_flow  # noqa: PLC0415
+        from djgentelella.flows.base import get_flow  # noqa: PLC0415 -- optional app
         found = get_flow(name, site=self.site)
         if found is None and '.' not in name and self.design.get('app'):
             found = get_flow('%s.%s' % (self.design['app'], name), site=self.site)
@@ -379,7 +379,7 @@ class ResolveContext:
         """
         # Optional app: only importable when it is installed (the source
         # comes from it).
-        from djgentelella.datasources.base import source_column_map  # noqa: PLC0415
+        from djgentelella.datasources.base import source_column_map  # noqa: PLC0415 -- optional app
         try:
             return source_column_map(source, self.request, site=self.site)
         except Exception:  # noqa: BLE001 -- a function source may need a request
@@ -393,7 +393,7 @@ class ResolveContext:
                                'INSTALLED_APPS') % (name,))
             return None
         # Optional app: only importable when it is installed (checked above).
-        from djgentelella.datasources.base import get_datasource  # noqa: PLC0415
+        from djgentelella.datasources.base import get_datasource  # noqa: PLC0415 -- optional app
         try:
             # Publishing has no request: the sources of the Site are asked for.
             source = get_datasource(name, self.request or site_request(self.site))

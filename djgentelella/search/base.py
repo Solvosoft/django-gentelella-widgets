@@ -17,7 +17,7 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.module_loading import import_string
 
 from djgentelella.datasources.base import (
-    TEXT_KINDS, get_datasources, project_model_of, resolve_field_path,
+    TEXT_KINDS, get_datasources, project_model_of,
 )
 
 #: The full-text weights, from the most to the least important.

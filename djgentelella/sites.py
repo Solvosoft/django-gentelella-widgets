@@ -174,7 +174,7 @@ def site_request(site, user=None):
     if user is None:
         # auth.models needs the app registry; this module is imported before
         # it is ready (djgentelella.authorization imports it).
-        from django.contrib.auth.models import AnonymousUser  # noqa: PLC0415
+        from django.contrib.auth.models import AnonymousUser  # noqa: PLC0415 -- app registry
 
         user = AnonymousUser()
     request = HttpRequest()

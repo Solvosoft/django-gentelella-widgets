@@ -22,7 +22,6 @@ from django.http import JsonResponse
 from django.urls import include, path, reverse
 from django.views import View
 from rest_framework import serializers, viewsets
-from rest_framework.exceptions import ValidationError as APIValidationError
 
 from demoapp.models import Department, NewHire, PurchaseRequest
 from demoapp.wizard.forms import JobForm, PersonalForm, VehicleForm

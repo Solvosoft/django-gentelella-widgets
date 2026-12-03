@@ -428,7 +428,7 @@ class BreakTests(ComputedBase):
 
     def test_xlsx(self):
         try:
-            from openpyxl import load_workbook  # noqa: PLC0415 (optional)
+            from openpyxl import load_workbook  # noqa: PLC0415 -- optional dependency
         except ImportError:
             self.skipTest('openpyxl is not installed')
         params = {'break': [self.BREAK], 'columns': ['name', 'price'],

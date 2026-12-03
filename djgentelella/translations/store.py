@@ -55,7 +55,7 @@ def merge(current, update):
 def page_texts(page):
     """The translatable :class:`~djgentelella.designs.translations.Text`
     list of a Page."""
-    from djgentelella.designs import translations  # noqa: PLC0415 optional app
+    from djgentelella.designs import translations  # noqa: PLC0415 -- optional app
     return translations.translatable_texts(page.document)
 
 
@@ -72,7 +72,7 @@ def save_page(page, update):
     Only the document changes (and its hash): the publisher, and so the
     trust of the page (``engine.page_trust``), stays the same. A translation
     is plain text, it never needs that trust."""
-    from djgentelella.designs import format, translations  # noqa: PLC0415 optional app
+    from djgentelella.designs import format, translations  # noqa: PLC0415 -- optional app
     errors = []
     for code, texts in update.items():
         errors.extend(core.validate_language(code, '$.%s' % code))

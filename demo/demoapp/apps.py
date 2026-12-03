@@ -10,7 +10,7 @@ class DemoappConfig(AppConfig):
         # dummy-data preview work in the async_notification demo.
         # ready() runs while the app registry is loading: importing the
         # registry (and through it the models) at module level is not allowed.
-        from djgentelella.async_notification.registry import (  # noqa: PLC0415
+        from djgentelella.async_notification.registry import (  # noqa: PLC0415 -- app registry
             register_context,
         )
         register_context(

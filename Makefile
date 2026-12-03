@@ -73,6 +73,7 @@ clean-pyc:
 lint:
 	pycodestyle djgentelella demo
 	ruff check djgentelella demo
+	python scripts/check_noqa.py djgentelella demo
 
 # Apply the mechanical part of `make lint`: blank lines, trailing whitespace,
 # end-of-file, then re-wrap what is still too long. Only long strings, comments

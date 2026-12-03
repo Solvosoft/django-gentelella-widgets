@@ -24,7 +24,7 @@ def add_model_formset(request):
         fset = formset(request.POST, queryset=Community.objects.all(), prefix='pff')
         valid = fset.is_valid()
         if valid:
-            r = fset.save()
+            fset.save()
             messages.success(request, 'Formset saved successfully')
     if valid:
         fset = formset(queryset=Community.objects.all(), prefix='pff')

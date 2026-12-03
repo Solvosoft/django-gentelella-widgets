@@ -29,7 +29,7 @@ def render_markdown(text):
     """The cleaned HTML of the Markdown ``text``, as a safe string."""
     try:
         # Optional dependency: the [markdown] extra.
-        import markdown  # noqa: PLC0415
+        import markdown  # noqa: PLC0415 -- optional dependency
     except ImportError:  # pragma: no cover - depends on the environment
         raise ImproperlyConfigured(
             'Markdown needs Python-Markdown and nh3: '

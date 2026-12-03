@@ -67,7 +67,7 @@ def digital_signature_formset(request):
                        prefix='pff')
         valid = fset.is_valid()
         if valid:
-            r = fset.save()
+            fset.save()
             messages.success(request, 'Formset saved successfully')
     if valid:
         fset = formset(queryset=models.DigitalSignature.objects.all(), prefix='pff')

@@ -483,9 +483,9 @@ class ExportViewsetTests(DiffBase):
 
     @skipUnless(find_spec('odf'), 'odfpy is not installed')
     def test_ods(self):
-        from odf import teletype  # noqa: PLC0415 (optional dependency)
-        from odf.opendocument import load  # noqa: PLC0415
-        from odf.table import TableCell, TableRow  # noqa: PLC0415
+        from odf import teletype  # noqa: PLC0415 -- optional dependency
+        from odf.opendocument import load  # noqa: PLC0415 -- optional dependency
+        from odf.table import TableCell, TableRow  # noqa: PLC0415 -- optional dependency
         status, content = self.export(fmt='ods')
         self.assertEqual(status, 200)
         rows = load(BytesIO(content)).getElementsByType(TableRow)

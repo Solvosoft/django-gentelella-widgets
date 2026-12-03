@@ -2,7 +2,6 @@ from django.db.models import Q
 from django_filters import (
     CharFilter,
     FilterSet,
-    DateFromToRangeFilter,
     DateTimeFromToRangeFilter,
 )
 from djgentelella.async_notification.models import (
@@ -11,7 +10,7 @@ from djgentelella.async_notification.models import (
     EmailTemplate,
     NewsLetterTask,
 )
-from djgentelella.fields.drfdatetime import DateRangeTextWidget, DateTimeRangeTextWidget
+from djgentelella.fields.drfdatetime import DateTimeRangeTextWidget
 
 
 class NewsletterFilterSet(FilterSet):

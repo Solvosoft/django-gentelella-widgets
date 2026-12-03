@@ -82,7 +82,7 @@ def _lov_site(request, site):
 def _pages(site=ALL_SITES, with_global=True):
     if not store.designs_installed():
         return []
-    from djgentelella.designs.models import Page  # noqa: PLC0415 optional app
+    from djgentelella.designs.models import Page  # noqa: PLC0415 -- optional app
     return _scoped(Page.objects.select_related('site'), site, with_global).order_by(
         'site_id', 'path')
 
@@ -149,7 +149,7 @@ def export_translations(*, languages=None, sections=SECTIONS, request=None,
 
 
 def _page(domain, path, site=ALL_SITES, with_global=True):
-    from djgentelella.designs.models import Page  # noqa: PLC0415 optional app
+    from djgentelella.designs.models import Page  # noqa: PLC0415 -- optional app
     query = _scoped(Page.objects.filter(path=path), site, with_global)
     return (query.filter(site__isnull=True) if domain is None
             else query.filter(site__domain=domain)).first()

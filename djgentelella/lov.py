@@ -45,6 +45,7 @@ from django.db.models.query import ModelIterable
 from djgentelella import translations
 from djgentelella.autodiscover import autodiscover_once
 from djgentelella.scoped import for_request
+from djgentelella.sites import get_current_site
 
 logger = logging.getLogger(__name__)
 
@@ -278,7 +279,7 @@ def get_lov(name, site=CODE_ONLY, request=None):
     found = code_lov(name)
     if site is not CODE_ONLY and (found is None or found.overridable):
         # It imports this module.
-        from djgentelella.lov_store import stored_lov  # noqa: PLC0415 (circular)
+        from djgentelella.lov_store import stored_lov  # noqa: PLC0415 -- circular
         hidden, stored = stored_lov(name, site, request)
         if hidden:
             found = None
@@ -296,7 +297,7 @@ def get_lovs(owner=None, site=CODE_ONLY):
     found = dict(_registry)
     if site is not CODE_ONLY:
         # It imports this module.
-        from djgentelella.lov_store import stored_lovs  # noqa: PLC0415 (circular)
+        from djgentelella.lov_store import stored_lovs  # noqa: PLC0415 -- circular
         for name, (hidden, stored) in stored_lovs(site).items():
             if name in found and not found[name].overridable:
                 continue
@@ -314,8 +315,6 @@ def form_lov(name, request=None, site=CODE_ONLY):
     a Site that is gone is a :class:`MissingLOV`; one only in code raises
     ``LookupError``, a mistake of the code."""
     if request is not None:
-        # sites imports the models.
-        from djgentelella.sites import get_current_site  # noqa: PLC0415
         site = get_current_site(request)
     if site is CODE_ONLY:
         return get_lov(name)

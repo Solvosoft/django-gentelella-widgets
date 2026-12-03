@@ -159,7 +159,7 @@ def row_buttons_context(buttons, request, *, url, model):
     for who is not signed in. Which ones a row shows is said by the row
     (``actions``), from :class:`RowButtonsMixin`."""
     # The components with data import this module.
-    from djgentelella.designs.data_components import (  # noqa: PLC0415 (circular)
+    from djgentelella.designs.data_components import (  # noqa: PLC0415 -- circular
         PK_PLACEHOLDERS, link_target,
     )
     user = getattr(request, 'user', None)

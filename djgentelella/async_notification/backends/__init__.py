@@ -21,7 +21,7 @@ def _get_default_backend_path():
     """
     try:
         # Optional dependency: absence is the signal to fall back to sync.
-        import celery  # noqa: F401,PLC0415
+        import celery  # noqa: F401,PLC0415 -- optional dependency
         if getattr(settings, 'CELERY_BROKER_URL', None):
             return 'djgentelella.async_notification.backends.celery.CeleryBackend'
     except ImportError:

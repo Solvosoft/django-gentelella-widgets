@@ -10,8 +10,8 @@ class DjgentelellaConfig(AppConfig):
     def ready(self):
         # The app registry is not ready at import time, and authorization
         # imports models.
-        from djgentelella.authorization import autodiscover  # noqa: PLC0415
+        from djgentelella.authorization import autodiscover  # noqa: PLC0415 -- app registry
         autodiscover()
         # Same reason: the push module imports the models.
-        from djgentelella.pwa.signals import connect  # noqa: PLC0415
+        from djgentelella.pwa.signals import connect  # noqa: PLC0415 -- app registry
         connect()

@@ -503,7 +503,7 @@ def apply_search(source, request, queryset, text, colmap=None):
     if use_fulltext(source, queryset):
         # Optional dependency: importing it needs psycopg, which only a
         # PostgreSQL project has installed.
-        from django.contrib.postgres.search import SearchVector  # noqa: PLC0415
+        from django.contrib.postgres.search import SearchVector  # noqa: PLC0415 -- optional dependency
         config = getattr(source, 'search_config', None)
         vector = SearchVector(*names, config=config)
         query = fulltext_query(text, config)
@@ -523,7 +523,7 @@ def fulltext_query(text, config=None):
     """
     # Optional dependency: importing it needs psycopg, which only a
     # PostgreSQL project has installed.
-    from django.contrib.postgres.search import SearchQuery  # noqa: PLC0415
+    from django.contrib.postgres.search import SearchQuery  # noqa: PLC0415 -- optional dependency
     words = _WORD.findall(text)
     if words and not _SEARCH_SYNTAX.search(text):
         # Built from \w+ only, so the raw tsquery cannot carry operators of

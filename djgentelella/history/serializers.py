@@ -1,5 +1,4 @@
 from django.contrib.admin.models import ADDITION, CHANGE, DELETION, LogEntry
-from django.contrib.contenttypes.models import ContentType
 from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
@@ -9,7 +8,6 @@ from djgentelella.history.diffs import (
 from djgentelella.history.utils import ACTIONS
 from djgentelella.serializers import (
     DataTableSerializer,
-    GTDateField,
     GTDateTimeField,
 )
 

@@ -39,6 +39,8 @@ from djgentelella.designs.models import Page
 from djgentelella.tests.Designs_Test import design, node
 from djgentelella.tests.DesignsData_Test import DataDesignTestCase, load
 from djgentelella.utils import set_settings
+from djgentelella.designs import factories
+from djgentelella.flows import Flow, Transition
 
 LOCMEM = 'djgentelella.pwa.backends.LocmemPushBackend'
 FAST = ['django.contrib.auth.hashers.MD5PasswordHasher']
@@ -365,13 +367,11 @@ class E15ProposalTests(DataDesignTestCase):
         self.assertEqual(self.client.get(url).status_code, 403)
 
     def test_site_rows_is_public(self):
-        from djgentelella.designs import factories  # noqa: PLC0415 test
         self.assertIn('site_rows', factories.__all__)
 
 
 class FlowCheckTests(TestCase):
     def flow(self, **attrs):
-        from djgentelella.flows import Flow, Transition  # noqa: PLC0415 app
         defaults = {
             'model': Product, 'name': 'tests.w34.check',
             'states': [('new', 'New'), ('review', 'Review'), ('stuck', 'Stuck'),
@@ -391,7 +391,6 @@ class FlowCheckTests(TestCase):
         self.assertEqual(flow.dead_ends(), ['stuck'])
 
     def test_a_sound_flow(self):
-        from djgentelella.flows import Transition  # noqa: PLC0415 app
         flow = self.flow(states=[('new', 'New'), ('done', 'Done')],
                          transitions=[Transition('go', 'new', 'done')])
         self.assertEqual((flow.unreachable_states(), flow.dead_ends()), ([], []))

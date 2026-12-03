@@ -44,6 +44,11 @@ from djgentelella.tests.ThemeDiagramFeedback_Test import FAST_HASHERS, make_user
 from djgentelella.theme import values
 from djgentelella.theme.forms import SiteThemeForm
 from djgentelella.widgets.core import Textarea, WidgetAction
+from djgentelella.designs.openapi import openapi_parameters
+from djgentelella.designs.regions import CardsViewSet
+from djgentelella.flows import Flow, Transition
+from djgentelella.designs.factories import site_rows_by_field
+from djgentelella.designs.factories import __all__ as public
 
 
 # -- D20 1: reviewers of the feedback per Site -----------------------------------------
@@ -611,14 +616,11 @@ class MasterDetailTests(DataDesignTestCase):
 
 class E16ProposalTests(DataDesignTestCase):
     def test_the_cards_declare_page_size(self):
-        from djgentelella.designs.openapi import openapi_parameters  # noqa: PLC0415 test
-        from djgentelella.designs.regions import CardsViewSet  # noqa: PLC0415 test
         self.assertEqual([item['name'] for item in openapi_parameters(CardsViewSet,
                                                                       'list')],
                          ['params', 'search', 'page', 'page_size'])
 
     def test_a_flow_without_finals_has_no_dead_ends(self):
-        from djgentelella.flows import Flow, Transition  # noqa: PLC0415 app
         cyclic = Flow(model=Product, name='tests.w35.cyclic',
                       states=[('open', 'Open'), ('closed', 'Closed')],
                       initial='open',
@@ -632,9 +634,6 @@ class E16ProposalTests(DataDesignTestCase):
         self.assertFalse(linear.is_endless())
 
     def test_site_rows_by_field(self):
-        from djgentelella.designs.factories import (  # noqa: PLC0415 test
-            __all__ as public, site_rows_by_field,
-        )
         self.assertIn('site_rows_by_field', public)
         queryset = Product.objects.all()
         request = RequestFactory().get('/')

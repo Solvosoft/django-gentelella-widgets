@@ -990,13 +990,3 @@ class PhoneNumberMaskInput(TextInput):
         attrs = update_kwargs(attrs, js_widget_name(self))
 
         super().__init__(attrs)
-
-
-class PhoneNumberMaskInput(TextInput):
-    input_type = 'text'
-    template_name = 'gentelella/widgets/phone_number_input_mask.html'
-
-    def __init__(self, attrs=None):
-        attrs = update_kwargs(attrs, js_widget_name(self))
-
-        super().__init__(attrs)

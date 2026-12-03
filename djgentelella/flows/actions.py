@@ -482,7 +482,7 @@ class SendEmail(Action):
 
     def run(self, context):
         # async_notification is an optional app: only flows that email need it.
-        from djgentelella.async_notification.sending import (  # noqa: PLC0415
+        from djgentelella.async_notification.sending import (  # noqa: PLC0415 -- optional app
             send_email_from_template,
         )
         addresses = [getattr(found, 'email', found)
@@ -577,7 +577,7 @@ class StartFlow(Action):
         self.variables = variables
 
     def run(self, context):
-        from djgentelella.flows.base import get_flow  # noqa: PLC0415 (circular)
+        from djgentelella.flows.base import get_flow  # noqa: PLC0415 -- circular
         flow = get_flow(self.flow, site=context.site)
         if flow is None:
             raise ImproperlyConfigured('start_flow: no flow named %r' % self.flow)

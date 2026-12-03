@@ -16,7 +16,7 @@ class DateRangeTextWidget(forms.Widget):
         for formattest in formats.get_format(self.format_key):
             try:
                 dev = datetime.strptime(value, formattest)
-            except ValueError as e:
+            except ValueError:
                 dev = None
             if dev is not None:
                 break
@@ -57,7 +57,7 @@ class DateTimeRangeTextWidget(forms.Widget):
         dev = None
         try:
             dev = datetime.strptime(value, self.get_date_format())
-        except ValueError as e:
+        except ValueError:
             pass
         return dev
 

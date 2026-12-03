@@ -69,7 +69,7 @@ def clean_html(html):
     """``html`` with only the allowed tags, attributes and URL schemes left."""
     try:
         # Optional dependency: the [designs] extra.
-        import nh3  # noqa: PLC0415
+        import nh3  # noqa: PLC0415 -- optional dependency
     except ImportError:  # pragma: no cover - depends on the environment
         raise ImproperlyConfigured(
             'djgentelella.designs needs nh3 to clean the HTML of designs: '

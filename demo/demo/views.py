@@ -53,7 +53,7 @@ def serve_static(request, path, show_indexes=False):
             response.headers['Content-Encoding'] = encoding
 
         return response
-    except Exception as e:
+    except Exception:
         raise Http404()
 
 

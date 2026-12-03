@@ -14,7 +14,7 @@ from django.test import tag
 
 from demoapp.models import A, B, C, D, E
 
-from .base import By, SeleniumTestCase
+from .base import SeleniumTestCase
 
 
 class RelatedSelectsBase(SeleniumTestCase):

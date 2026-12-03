@@ -335,7 +335,7 @@ class RemoteBackendTestCase(TestCase):
                        GENTELELLA_ASR_REMOTE_URL=URL)
     def test_an_unreachable_asr_is_a_bad_gateway(self):
         # Optional extra (asr-remote); the class is skipped without it.
-        import requests  # noqa: PLC0415
+        import requests  # noqa: PLC0415 -- optional dependency
 
         audio = SimpleUploadedFile('dictation.wav', b'RIFFfake',
                                    content_type='audio/wav')
@@ -380,7 +380,7 @@ class DecodeAudioTestCase(TestCase):
 
     def test_it_resamples_to_16k_mono_float32(self):
         # Optional extra (asr); the class is skipped without it.
-        import numpy as np  # noqa: PLC0415
+        import numpy as np  # noqa: PLC0415 -- optional dependency
 
         audio = asr.decode_to_f32_16k(io.BytesIO(wav_bytes(seconds=0.25,
                                                            rate=48000)))

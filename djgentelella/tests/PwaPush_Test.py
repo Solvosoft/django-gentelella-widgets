@@ -457,8 +457,8 @@ class W33WebPushBackendTests(PushTestMixin, TestCase):
         self.assertFalse(PushSubscription.objects.exists())
 
     def test_pem_keys_are_accepted(self):
-        from cryptography.hazmat.primitives import serialization  # noqa: PLC0415 -- optional dependency, the [push] extra
-        from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- optional dependency, the [push] extra
+        from cryptography.hazmat.primitives import serialization  # noqa: PLC0415 -- optional dependency
+        from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 -- optional dependency
         pem = ec.generate_private_key(ec.SECP256R1()).private_bytes(
             serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
             serialization.NoEncryption()).decode()

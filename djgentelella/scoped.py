@@ -51,6 +51,7 @@ from asgiref.sync import iscoroutinefunction, markcoroutinefunction
 from django.conf import settings
 from django.http import HttpRequest
 from django.utils.module_loading import import_string
+from djgentelella import sites
 
 logger = logging.getLogger(__name__)
 
@@ -104,7 +105,7 @@ def _is_backend(path):
     if path == BACKEND:
         return True
     # It imports the models.
-    from djgentelella.scoped_backend import ScopePermissionBackend  # noqa: PLC0415
+    from djgentelella.scoped_backend import ScopePermissionBackend  # noqa: PLC0415 -- app registry
     try:
         return issubclass(import_string(path), ScopePermissionBackend)
     except (ImportError, TypeError):
@@ -118,9 +119,8 @@ def _max_depth():
 # -- the context ---------------------------------------------------------------------
 
 def _default_scope(request):
-    # They import the models.
-    from django.contrib.sites.models import Site  # noqa: PLC0415
-    from djgentelella import sites  # noqa: PLC0415
+    # It imports the models.
+    from django.contrib.sites.models import Site  # noqa: PLC0415 -- app registry
     if not sites.sites_installed():
         return None
     site = getattr(request, 'site', None)
@@ -389,7 +389,7 @@ def __getattr__(name):
     # The backend imports the models of django.contrib.auth, and this module is
     # imported before the registry is ready (an AppConfig that registers sources).
     if name == 'ScopePermissionBackend':
-        from djgentelella.scoped_backend import (  # noqa: PLC0415 (early import)
+        from djgentelella.scoped_backend import (  # noqa: PLC0415 -- app registry
             ScopePermissionBackend,
         )
         return ScopePermissionBackend
@@ -513,7 +513,7 @@ def scope_groups(user, obj=None, site=None):
     if resolver is not None:
         return resolver(user, obj if obj is not None else site)
     # It imports this module.
-    from djgentelella.authorization import site_groups  # noqa: PLC0415 (circular)
+    from djgentelella.authorization import site_groups  # noqa: PLC0415 -- circular
     return site_groups(user, site)
 
 

@@ -29,7 +29,7 @@ def validate_recipient_list(value):
     """
     # resolvers imports the Group model, so importing it from models.py at
     # module level would run while the app registry is still loading.
-    from djgentelella.async_notification.resolvers import (  # noqa: PLC0415
+    from djgentelella.async_notification.resolvers import (  # noqa: PLC0415 -- app registry
         RecipientResolverRegistry,
     )
 
