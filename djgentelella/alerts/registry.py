@@ -24,6 +24,9 @@ ALERT_PROCESSES = {}
 
 
 class AlertProcess:
+    """A process that evaluates the rules made for it, registered with
+    ``register_alert_process``."""
+
     def __init__(self, code, label, evaluator, triggers, permission=None,
                  notification_code='', channels=None, rule_model=None):
         self.code = code
@@ -71,6 +74,7 @@ def register_alert_process(code, label, evaluator, triggers, permission=None,
 
 
 def get_process(code):
+    """The process registered as ``code``, or ``None``."""
     return ALERT_PROCESSES.get(code)
 
 

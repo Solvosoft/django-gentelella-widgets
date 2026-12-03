@@ -2,6 +2,8 @@ from django.utils.safestring import mark_safe
 
 
 class Element:
+    """A piece of HTML that is one of a row of ``brothers``."""
+
     def __init__(self, position, brothers):
         self.position = position
         self.brothers = brothers
@@ -22,6 +24,8 @@ class Element:
 
 
 class StatsElement(Element):
+    """A figure with what goes above and below it."""
+
     def render(self):
         self.load_data()
         dev = self.get_top()
@@ -91,6 +95,8 @@ class StatsElement(Element):
 
 
 class BoxTileElement(Element):
+    """A box with an icon, a number and a title."""
+
     def get_icon(self):
         return ''
 
@@ -123,6 +129,8 @@ class BoxTileElement(Element):
 
 
 class BaseListElement:
+    """A row of elements: those of ``stats_views``."""
+
     stats_views = []
     css_class = ''
     css_class = ''
@@ -139,8 +147,12 @@ class BaseListElement:
 
 
 class StatsCountList(BaseListElement):
+    """A row of figures."""
+
     css_class = 'tile_count'
 
 
 class BoxStatsCountList(BaseListElement):
+    """A row of boxes."""
+
     css_class = 'tile_stats'

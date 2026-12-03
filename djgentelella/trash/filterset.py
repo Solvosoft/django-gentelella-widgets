@@ -6,6 +6,8 @@ from djgentelella.models import Trash
 
 
 class TrashFilter(FilterSet):
+    """Filters of the table of the trash."""
+
     created_at = DateTimeFromToRangeFilter(
         widget=DateTimeRangeTextWidget(attrs={'placeholder': 'DD/MM/YYYY/'})
     )

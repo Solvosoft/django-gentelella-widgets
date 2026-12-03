@@ -21,6 +21,7 @@ STORAGES = ('session', 'model')
 
 
 def draft_expiration():
+    """``GT_WIZARD_DRAFT_EXPIRATION`` as a timedelta (a number is of days)."""
     value = getattr(settings, 'GT_WIZARD_DRAFT_EXPIRATION', DEFAULT_EXPIRATION)
     if isinstance(value, timedelta):
         return value
@@ -33,5 +34,6 @@ def expired_before(now=None):
 
 
 def default_storage():
+    """``GT_WIZARD_DRAFT_STORAGE``, or ``session`` when it names none."""
     value = getattr(settings, 'GT_WIZARD_DRAFT_STORAGE', 'session')
     return value if value in STORAGES else 'session'

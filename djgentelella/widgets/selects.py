@@ -9,6 +9,7 @@ RESERVED_PARAMS = frozenset({'term', 'page', 'selected', 'q', '_type'})
 
 
 def lookup_params(depends, params):
+    """``depends`` and ``params`` as dicts; ValueError for a reserved name."""
     depends, params = dict(depends or {}), dict(params or {})
     wrong = sorted(RESERVED_PARAMS & (set(depends) | set(params)))
     if wrong:
@@ -18,6 +19,8 @@ def lookup_params(depends, params):
 
 
 class BaseAutocomplete:
+    """What the selects that search in the server share."""
+
     #: ``{parameter: form field}`` sent with each search; the select is emptied when
     #: one of them changes.
     depends = {}
@@ -45,6 +48,8 @@ class BaseAutocomplete:
 
 
 class AutocompleteSelectBase(BaseAutocomplete, Select):
+    """Base of the selects of one option that search in the server."""
+
     template_name = 'gentelella/widgets/autocomplete_select.html'
     option_template_name = 'gentelella/widgets/select_option.html'
 
@@ -66,6 +71,8 @@ class AutocompleteSelectBase(BaseAutocomplete, Select):
 
 
 class AutocompleteSelectMultipleBase(BaseAutocomplete, SelectMultiple):
+    """Base of the multiple selects that search in the server."""
+
     template_name = 'gentelella/widgets/autocomplete_select.html'
     option_template_name = 'gentelella/widgets/select_option.html'
 
@@ -89,6 +96,7 @@ class AutocompleteSelectMultipleBase(BaseAutocomplete, SelectMultiple):
 
 def AutocompleteSelect(url, url_suffix='-list', url_args=None, url_kwargs=None,
                        attrs=None, depends=None, params=None):
+    """A class of select that searches in the lookup ``url``."""
     depends_map, fixed_params = lookup_params(depends, params)
 
     class AutocompleteSelect(AutocompleteSelectBase):
@@ -105,6 +113,7 @@ def AutocompleteSelect(url, url_suffix='-list', url_args=None, url_kwargs=None,
 def AutocompleteSelectMultiple(url, url_suffix='-list', url_args=None, url_kwargs=None,
                                attrs=None,
                                depends=None, params=None):
+    """A class of multiple select that searches in the lookup ``url``."""
     depends_map, fixed_params = lookup_params(depends, params)
 
     class AutocompleteSelectMultiple(AutocompleteSelectMultipleBase):
@@ -121,6 +130,7 @@ def AutocompleteSelectMultiple(url, url_suffix='-list', url_args=None, url_kwarg
 def AutocompleteSelectImage(url, url_suffix='-list', url_args=None, url_kwargs=None,
                             attrs=None,
                             depends=None, params=None):
+    """:func:`AutocompleteSelect` with an image in each option."""
     depends_map, fixed_params = lookup_params(depends, params)
 
     class ImgAutocompleteSelect(AutocompleteSelectBase):
@@ -149,6 +159,7 @@ def AutocompleteSelectImage(url, url_suffix='-list', url_args=None, url_kwargs=N
 def AutocompleteSelectMultipleImage(url, url_suffix='-list', url_args=None,
                                     url_kwargs=None, attrs=None,
                                     depends=None, params=None):
+    """:func:`AutocompleteSelectMultiple` with an image in each option."""
     depends_map, fixed_params = lookup_params(depends, params)
 
     class ImgAutocompleteSelectMultiple(AutocompleteSelectMultipleBase):

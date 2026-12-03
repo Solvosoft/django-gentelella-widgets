@@ -11,6 +11,7 @@ register = template.Library()
 
 @register.simple_tag
 def qrcode(value, size=120):
+    """A canvas the browser draws ``value`` on as a QR code."""
     return format_html(
         '<canvas class="gt-qrcode" data-widget="QRCodeView" data-value="{}" '
         'data-size="{}" data-qr-lib="{}" role="img" aria-label="{}"></canvas>',

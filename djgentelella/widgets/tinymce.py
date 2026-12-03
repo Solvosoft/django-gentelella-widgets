@@ -7,6 +7,8 @@ from djgentelella.widgets.core import js_widget_name, update_kwargs
 
 
 class EditorTinymce(Textarea):
+    """A rich text editor (TinyMCE)."""
+
     template_name = 'gentelella/widgets/wysiwyg.html'
 
     def __init__(self, attrs=None, extraskwargs=True):

@@ -9,11 +9,15 @@ User = get_user_model()
 
 
 class FilterPermCategoryForm(GTForm, forms.Form):
+    """Whose permissions are listed, and for which pages."""
+
     option = forms.ChoiceField(choices=((1, 'User'), (2, 'Group')), required=True)
     urlname = forms.CharField(required=True)
 
 
 class PermCategoryManagementForm(GTForm, forms.Form):
+    """The permissions given to a user or a group."""
+
     option = forms.ChoiceField(choices=((1, 'User'), (2, 'Group')), required=True)
     user = forms.ModelChoiceField(queryset=User.objects.all(), required=False)
     group = forms.ModelChoiceField(queryset=Group.objects.all(), required=False)

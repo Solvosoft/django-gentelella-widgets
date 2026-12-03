@@ -60,6 +60,7 @@ UPLOAD_PATH = getattr(settings, 'CHUNKED_UPLOAD_PATH', DEFAULT_UPLOAD_PATH)
 
 # upload_to function to be used in the FileField
 def default_upload_to(instance, filename):
+    """Where the parts of an upload are kept."""
     filename = os.path.join(UPLOAD_PATH, instance.upload_id + '.part')
     return time.strftime(filename)
 

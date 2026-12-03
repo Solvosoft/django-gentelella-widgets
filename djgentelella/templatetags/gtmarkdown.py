@@ -10,4 +10,5 @@ register = template.Library()
 
 @register.filter(name='markdown')
 def markdown_filter(text):
+    """The cleaned HTML of a Markdown text."""
     return render_markdown(text)

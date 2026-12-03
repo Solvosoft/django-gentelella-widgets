@@ -3,6 +3,8 @@ from django.db import models
 
 
 class ObjectQuerySet(models.QuerySet):
+    """A queryset that tells deleted rows from the rest."""
+
     # Non-deleted records
     def alive(self):
         return self.filter(is_deleted=False)
@@ -67,18 +69,24 @@ class ObjectQuerySet(models.QuerySet):
 
 
 class ObjectManager(models.Manager):
+    """The rows that are not deleted."""
+
     # Only alive objects by default
     def get_queryset(self):
         return ObjectQuerySet(self.model, using=self._db).alive()
 
 
 class AllObjectsManager(models.Manager):
+    """Every row, the deleted ones too."""
+
     # Explicit access to all objects
     def get_queryset(self):
         return ObjectQuerySet(self.model, using=self._db)
 
 
 class DeletedObjectsManager(models.Manager):
+    """Only the deleted rows."""
+
     # Only deleted objects
     def get_queryset(self):
         return ObjectQuerySet(self.model, using=self._db).dead()

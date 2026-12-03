@@ -3,6 +3,7 @@ from djgentelella.settings import Group, User
 
 
 class PMBase:
+    """What managing the permissions of users and groups shares."""
 
     def get_permission_list(self):
         categories = {}
@@ -23,6 +24,7 @@ class PMBase:
 
 
 class PMUser(PMBase):
+    """Permissions of a user."""
 
     def __init__(self, request, form):
         self.form = form
@@ -69,6 +71,7 @@ class PMUser(PMBase):
 
 
 class PMGroup(PMBase):
+    """Permissions of a group."""
 
     def __init__(self, request, form):
         self.form = form
@@ -113,6 +116,8 @@ class PMGroup(PMBase):
 
 
 class ObjManager:
+    """Chooses between :class:`PMUser` and :class:`PMGroup`."""
+
     @staticmethod
     def get_class(request, form):
         if form.cleaned_data['option'] == '1':

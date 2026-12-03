@@ -14,6 +14,8 @@ logger = logging.getLogger('djgentelella')
 
 
 class DigitalSignatureInput(HiddenInput, ValueDSParser):
+    """A document shown to be signed with the card of the user."""
+
     template_name = 'gentelella/widgets/digital_signature.html'
     input_type = 'hidden'
 

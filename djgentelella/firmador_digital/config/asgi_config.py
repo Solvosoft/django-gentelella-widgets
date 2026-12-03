@@ -6,6 +6,7 @@ from django.core.asgi import get_asgi_application
 
 
 class AsgiConfig:
+    """The ASGI application: HTTP and the websockets of the signer."""
 
     def __init__(self, settings_module: str):
         os.environ.setdefault('DJANGO_SETTINGS_MODULE', settings_module)

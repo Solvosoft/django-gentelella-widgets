@@ -28,6 +28,7 @@ __all__ = ['designs_installed', 'lov_rows', 'lov_translations', 'merge',
 
 
 def designs_installed():
+    """Whether ``djgentelella.designs`` is installed."""
     return apps.is_installed('djgentelella.designs')
 
 
@@ -59,6 +60,7 @@ def page_texts(page):
 
 
 def page_translations(page):
+    """The translations in the document of ``page``."""
     value = page.document.get('translations') if isinstance(page.document, dict) \
         else None
     return value if isinstance(value, dict) else {}

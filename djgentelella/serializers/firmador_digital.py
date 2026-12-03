@@ -16,6 +16,8 @@ logger = logging.getLogger('djgentelella')
 
 
 class DocumentSettingsSerializer(serializers.Serializer):
+    """Where the signature goes on the document, and how large."""
+
     pageNumber = serializers.IntegerField(min_value=1, default=1)
     signWidth = serializers.IntegerField(min_value=1, default=133)
     signHeight = serializers.IntegerField(min_value=1, default=33)
@@ -100,15 +102,21 @@ class InstanceSerializer(serializers.Serializer):
 
 
 class RequestInitialDoc(serializers.Serializer):
+    """The settings of the document to sign."""
+
     docsettings = DocumentSettingsSerializer()
 
 
 class WSRequest(serializers.Serializer):
+    """What every message of the websocket carries."""
+
     action = serializers.CharField(required=True)
     socket_id = serializers.CharField(required=True)
 
 
 class CardSerializer(serializers.Serializer):
+    """The card of the signer."""
+
     certificate = serializers.CharField()
     commonName = serializers.CharField()
     firstName = serializers.CharField()
@@ -118,11 +126,15 @@ class CardSerializer(serializers.Serializer):
 
 
 class SignatureSerializer(serializers.Serializer):
+    """The signature the card made."""
+
     algorithm = serializers.CharField()
     value = serializers.CharField()
 
 
 class InitialSignatureSerializer(serializers.Serializer):
+    """The message that starts a signature."""
+
     action = serializers.CharField()
     socket_id = serializers.CharField(required=True)
     docsettings = DocumentSettingsSerializer()
@@ -132,6 +144,8 @@ class InitialSignatureSerializer(serializers.Serializer):
 
 
 class CompleteSignatureSerializer(serializers.Serializer):
+    """The message that ends a signature."""
+
     action = serializers.CharField()
     socket_id = serializers.CharField(required=True)
     documentid = serializers.CharField()
@@ -142,6 +156,8 @@ class CompleteSignatureSerializer(serializers.Serializer):
 
 
 class ValidateDocumentSerializer(serializers.Serializer):
+    """The message that validates a document."""
+
     action = serializers.CharField()
     socket_id = serializers.CharField(required=True)
     instance = InstanceSerializer()

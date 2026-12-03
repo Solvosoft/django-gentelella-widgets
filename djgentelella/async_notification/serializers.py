@@ -157,6 +157,8 @@ class EmailNotificationDetailSerializer(serializers.ModelSerializer):
 
 
 class EmailNotificationFilterSet(FilterSet):
+    """Filters of the table of emails."""
+
     created_at = DateTimeFromToRangeFilter(
         widget=DateTimeRangeTextWidget(attrs={'placeholder': 'YYYY/MM/DD'})
     )

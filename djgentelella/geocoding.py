@@ -42,6 +42,8 @@ class GeocoderError(Exception):
 
 @dataclass
 class Place:
+    """A place found, with its coordinates."""
+
     label: str
     lat: float
     lng: float

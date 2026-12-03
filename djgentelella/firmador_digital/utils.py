@@ -80,11 +80,14 @@ def signer_complete_url(documentid):
 
 
 def forget_signer_instance(documentid):
+    """Forget which signer instance holds the document."""
     if documentid:
         cache.delete(_affinity_key(documentid))
 
 
 class RemoteSignerClient:
+    """The client of the signing service, for a user."""
+
     def __init__(self, user):
         self.user = user
 

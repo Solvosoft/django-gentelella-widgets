@@ -14,6 +14,7 @@ register = template.Library()
 
 @register.simple_tag(takes_context=True)
 def pwa_head(context):
+    """What the ``<head>`` needs for the manifest and the service worker."""
     manifest_on = conf.manifest_enabled()
     worker_on = conf.service_worker_enabled()
     if not manifest_on and not worker_on:

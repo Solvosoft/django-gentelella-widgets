@@ -173,6 +173,7 @@ def search_source(source, request, text, limit=None, offset=0):
 
 
 def postgres_search_available(queryset):
+    """Whether the full text search of PostgreSQL can be used here."""
     return (connections[queryset.db].vendor == 'postgresql'
             and apps.is_installed('django.contrib.postgres'))
 
@@ -217,6 +218,7 @@ def reset_trigram_cache():
 
 
 def fulltext_search(source, queryset, fields, text):
+    """Rows found with the full text search of PostgreSQL, by rank."""
     # Optional dependency: importing it needs psycopg, which only a
     # PostgreSQL project has installed.
     from django.contrib.postgres.search import (  # noqa: PLC0415 -- optional dependency
@@ -247,6 +249,7 @@ def fulltext_search(source, queryset, fields, text):
 
 
 def icontains_search(queryset, fields, text):
+    """Rows with every word in some field."""
     words = text.split()[:MAX_WORDS]
     match = Q()
     for word in words:

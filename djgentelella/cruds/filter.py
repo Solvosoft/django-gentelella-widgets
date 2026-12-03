@@ -4,6 +4,8 @@ from django.forms.models import ModelForm, modelform_factory
 
 
 class FormFilter:
+    """Filters a list by the values of a form sent in the query string."""
+
     form = None
 
     def __init__(self, request, form=None):

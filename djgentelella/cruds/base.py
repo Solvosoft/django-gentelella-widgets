@@ -919,6 +919,7 @@ class CRUDView(object):
 
 
 class UserCRUDView(CRUDView):
+    """A CRUD of the objects of the user of the request."""
 
     def get_create_view(self):
         View = super(UserCRUDView, self).get_create_view()

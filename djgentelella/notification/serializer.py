@@ -12,6 +12,8 @@ User = get_user_model()
 
 
 class NotificationFilterSet(FilterSet):
+    """Filters of the table of notifications."""
+
     creation_date = DateTimeFromToRangeFilter(
         widget=DateTimeRangeTextWidget(
             attrs={'placeholder': formats.get_format('DATETIME_INPUT_FORMATS')[0]}
@@ -29,6 +31,8 @@ class NotificationFilterSet(FilterSet):
 
 
 class UserSerializer(serializers.ModelSerializer):
+    """The user of a notification."""
+
     id = serializers.IntegerField(read_only=True)
 
     class Meta:
@@ -40,10 +44,14 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class NotificationPagination(GTLimitOffsetPagination):
+    """Five notifications at a time, for the bell."""
+
     default_limit = 5
 
 
 class NotificationSerializer(serializers.ModelSerializer):
+    """A notification."""
+
     user = UserSerializer()
     creation_date = serializers.DateTimeField(
         format=formats.get_format('DATETIME_INPUT_FORMATS')[0]
@@ -63,10 +71,14 @@ class NotificationSerializer(serializers.ModelSerializer):
 
 
 class NotificationSerializerUpdate(serializers.ModelSerializer):
+    """The state of a notification, the only thing that changes."""
+
     class Meta:
         model = Notification
         fields = ('state',)
 
 
 class NotificationDataTableSerializer(DataTableSerializer):
+    """A page of the table of notifications."""
+
     data = serializers.ListField(child=NotificationSerializer(), required=True)

@@ -5,6 +5,8 @@ from django.utils import formats
 
 
 class DateRangeTextWidget(forms.Widget):
+    """A range of dates in one text, for the date filters of a table."""
+
     DATEFORMAT = '%m/%d/%y'
     format_key = 'DATE_INPUT_FORMATS'
 
@@ -47,6 +49,8 @@ class DateRangeTextWidget(forms.Widget):
 
 
 class DateTimeRangeTextWidget(forms.Widget):
+    """A range of dates and times in one text, for the filters of a table."""
+
     DATEFORMAT = '%d/%m/%y HH:mm:ss'
     format_key = 'DATETIME_INPUT_FORMATS'
 

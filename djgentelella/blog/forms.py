@@ -9,6 +9,8 @@ from . import models
 
 
 class EntryForm(UserBoundWidgetsMixin, GTForm, forms.ModelForm):
+    """An entry of the blog, without its author."""
+
     class Meta:
         model = models.Entry
         exclude = ('published_content', 'author')
@@ -26,6 +28,8 @@ class EntryForm(UserBoundWidgetsMixin, GTForm, forms.ModelForm):
 
 
 class CategoryForm(GTForm, forms.ModelForm):
+    """A category of the blog."""
+
     class Meta:
         model = models.Category
         fields = '__all__'

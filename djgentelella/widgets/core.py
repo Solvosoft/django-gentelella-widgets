@@ -132,6 +132,7 @@ def set_js_widget(attrs, name):
 
 
 def update_kwargs(attrs, widget, base_class='form-control '):
+    """A copy of ``attrs`` with the base class and the JavaScript widget added."""
     if attrs is not None:
         attrs = attrs.copy()
 
@@ -158,21 +159,28 @@ class Input(DJInput):
 
 
 class TextInput(Input):
+    """A line of text."""
+
     input_type = 'text'
     template_name = 'gentelella/widgets/text.html'
 
 
 class ColorInput(Input):
+    """The colour picker of the browser."""
+
     input_type = 'color'
     template_name = 'gentelella/widgets/input.html'
 
 
 class HiddenInput(Input):
+    """A value the user does not see."""
+
     input_type = 'hidden'
     template_name = 'gentelella/widgets/text.html'
 
 
 def GridSlider(attrs=None):
+    """A class of slider over a range of numbers, configured by ``attrs``."""
     class GridSlider(Input):
         input_type = 'text'
         template_name = 'gentelella/widgets/input.html'
@@ -188,6 +196,7 @@ def GridSlider(attrs=None):
 
 
 def DateGridSlider(attrs=None):
+    """A class of slider over a range of dates, configured by ``attrs``."""
     class DateGridSlider(Input):
         input_type = 'text'
         template_name = 'gentelella/widgets/input.html'
@@ -203,6 +212,7 @@ def DateGridSlider(attrs=None):
 
 
 def SingleGridSlider(attrs=None):
+    """A class of slider with one handle, configured by ``attrs``."""
     class SingleGridSlider(Input):
         input_type = 'text'
         template_name = 'gentelella/widgets/input.html'
@@ -218,6 +228,8 @@ def SingleGridSlider(attrs=None):
 
 
 class NumberInput(Input):
+    """A whole number."""
+
     input_type = 'number'
     template_name = 'gentelella/widgets/number.html'
 
@@ -230,6 +242,8 @@ class NumberInput(Input):
 
 
 class FloatInput(Input):
+    """A number with decimals, in steps of 0.1 unless ``attrs`` says otherwise."""
+
     input_type = 'number'
     template_name = 'gentelella/widgets/number.html'
 
@@ -245,6 +259,8 @@ class FloatInput(Input):
 
 
 class EmailInput(Input):
+    """An email address."""
+
     input_type = 'email'
     template_name = 'gentelella/widgets/email.html'
 
@@ -255,6 +271,8 @@ class EmailInput(Input):
 
 
 class URLInput(Input):
+    """A URL."""
+
     input_type = 'url'
     template_name = 'gentelella/widgets/url.html'
 
@@ -266,6 +284,8 @@ class URLInput(Input):
 
 
 class PasswordInput(DJPasswordInput):
+    """A password."""
+
     input_type = 'password'
     template_name = 'gentelella/widgets/password.html'
 
@@ -279,6 +299,8 @@ class PasswordInput(DJPasswordInput):
 
 
 class FileInput(DJFileInput):
+    """A file sent with the form."""
+
     input_type = 'file'
     needs_multipart_form = True
     template_name = 'gentelella/widgets/file.html'
@@ -364,6 +386,8 @@ class VideoRecordInput(DJFileInput):
 
 
 class AudioRecordInput(DJFileInput):
+    """Audio recorded in the browser and sent as a file."""
+
     needs_multipart_form = True
     template_name = 'gentelella/widgets/record_audio.html'
 
@@ -427,6 +451,8 @@ class VoiceDictation(DJTextarea):
 
 
 class ClearableFileInput(DJClearableFileInput):
+    """A file that can be taken away."""
+
     template_name = 'gentelella/widgets/file.html'
 
     def __init__(self, attrs=None, extraskwargs=True):
@@ -507,6 +533,8 @@ class Textarea(DJTextarea):
 
 
 class DateFormatConverter:
+    """Turns the date formats of Python into those of moment.js."""
+
     JS_FORMATS = {
         '%A': 'dddd',
         # Weekday as locale’s full name: (In English: Sunday, .., Saturday)(Auf
@@ -612,6 +640,8 @@ class DateTimeInput(DJDateTimeInput, DateFormatConverter):
 
 
 class TimeInput(DJTimeInput, DateFormatConverter):
+    """A time, in the format of the active language."""
+
     format_key = 'TIME_INPUT_FORMATS'
     template_name = 'gentelella/widgets/time.html'
 
@@ -623,6 +653,8 @@ class TimeInput(DJTimeInput, DateFormatConverter):
 
 
 class CheckboxInput(DJCheckboxInput):
+    """A styled checkbox."""
+
     input_type = 'checkbox'
     template_name = 'gentelella/widgets/checkbox.html'
 
@@ -633,6 +665,8 @@ class CheckboxInput(DJCheckboxInput):
 
 
 class YesNoInput(DJCheckboxInput):
+    """A switch that shows or hides the fields of ``rel``."""
+
     input_type = 'checkbox'
     template_name = 'gentelella/widgets/checkyesno.html'
 
@@ -651,6 +685,8 @@ class YesNoInput(DJCheckboxInput):
 
 
 class Select(DJSelect):
+    """A Select2 of one option."""
+
     input_type = 'select'
     template_name = 'gentelella/widgets/select.html'
     option_template_name = 'gentelella/widgets/select_option.html'
@@ -719,6 +755,8 @@ class AddPermissionMixin:
 
 
 class SelectWithAdd(AddPermissionMixin, Select):
+    """A select with a button that adds an option from a form (``add_url``)."""
+
     template_name = 'gentelella/widgets/addselect.html'
     option_template_name = 'gentelella/widgets/select_option.html'
 
@@ -734,6 +772,8 @@ class SelectWithAdd(AddPermissionMixin, Select):
 
 
 class SelectMultiple(DJSelectMultiple):
+    """A Select2 of several options."""
+
     allow_multiple_selected = True
 
     def __init__(self, attrs=None, choices=(), extraskwargs=True):
@@ -747,6 +787,8 @@ class SelectMultiple(DJSelectMultiple):
 
 
 class SelectMultipleAdd(AddPermissionMixin, SelectMultiple):
+    """A multiple select with a button that adds an option from a form."""
+
     allow_multiple_selected = True
     template_name = 'gentelella/widgets/addselect.html'
     option_template_name = 'gentelella/widgets/select_option.html'
@@ -765,6 +807,8 @@ class SelectMultipleAdd(AddPermissionMixin, SelectMultiple):
 
 
 class RadioHorizontalSelect(Select):
+    """Radio buttons side by side."""
+
     input_type = 'radio'
     template_name = 'gentelella/widgets/radio.html'
     option_template_name = 'gentelella/widgets/attrs.html'
@@ -776,6 +820,8 @@ class RadioHorizontalSelect(Select):
 
 
 class RadioVerticalSelect(Select):
+    """Radio buttons one below the other."""
+
     input_type = 'radio'
     template_name = 'gentelella/widgets/radio.html'
     option_template_name = 'gentelella/widgets/attrs.html'
@@ -795,6 +841,8 @@ RadioSelect = RadioHorizontalSelect
 
 
 class NullBooleanSelect(RadioSelect):
+    """Yes, no or unknown, as radio buttons."""
+
     def __init__(
         self,
         attrs=None,
@@ -867,6 +915,8 @@ class CheckboxSelectMultiple(DJCheckboxSelectMultiple):
 
 
 class SplitDateTimeWidget(DJSplitDateTimeWidget):
+    """A date and a time in two inputs."""
+
     template_name = 'gentelella/widgets/splitdatetime.html'
 
     def __init__(self, attrs=None):
@@ -875,6 +925,8 @@ class SplitDateTimeWidget(DJSplitDateTimeWidget):
 
 
 class SplitHiddenDateTimeWidget(DJSplitHiddenDateTimeWidget):
+    """A date and a time in two hidden inputs."""
+
     template_name = 'gentelella/widgets/splithiddendatetime.html'
 
     def __init__(self, attrs=None):
@@ -883,6 +935,8 @@ class SplitHiddenDateTimeWidget(DJSplitHiddenDateTimeWidget):
 
 
 class SelectDateWidget(DJSelectDateWidget):
+    """A date in three selects: day, month and year."""
+
     template_name = 'gentelella/widgets/select_date.html'
 
     def __init__(self, attrs=None):
@@ -891,6 +945,8 @@ class SelectDateWidget(DJSelectDateWidget):
 
 
 class DateMaskInput(DJDateInput):
+    """A date typed over a mask."""
+
     format_key = 'DATE_FORMAT'
     template_name = 'gentelella/widgets/date_input_mask.html'
 
@@ -900,6 +956,8 @@ class DateMaskInput(DJDateInput):
 
 
 class DateTimeMaskInput(DJDateTimeInput):
+    """A date and a time typed over a mask."""
+
     format_key = 'DATETIME_INPUT_FORMATS'
     template_name = 'gentelella/widgets/datetime_input_mask.html'
 
@@ -909,6 +967,8 @@ class DateTimeMaskInput(DJDateTimeInput):
 
 
 class EmailMaskInput(TextInput):
+    """An email address typed over a mask."""
+
     template_name = 'gentelella/widgets/email_input_mask.html'
 
     def __init__(self, attrs=None):
@@ -918,6 +978,8 @@ class EmailMaskInput(TextInput):
 
 
 class DateRangeTimeInput(DJDateTimeInput):
+    """A range of dates and times in one input."""
+
     format_key = 'DATETIME_INPUT_FORMATS'
     template_name = 'gentelella/widgets/daterangetime.html'
 
@@ -927,6 +989,8 @@ class DateRangeTimeInput(DJDateTimeInput):
 
 
 class DateRangeInput(DJDateInput):
+    """A range of dates in one input."""
+
     format_key = 'DATE_INPUT_FORMATS'
     template_name = 'gentelella/widgets/daterange.html'
 
@@ -938,6 +1002,8 @@ class DateRangeInput(DJDateInput):
 
 
 class DateRangeInputCustom(DJDateInput):
+    """A range of dates with ready-made ranges to choose."""
+
     format_key = 'DATE_INPUT_FORMATS'
     template_name = 'gentelella/widgets/daterange.html'
 
@@ -948,6 +1014,8 @@ class DateRangeInputCustom(DJDateInput):
 
 
 class SerialNumberMaskInput(TextInput):
+    """A serial number typed over a mask."""
+
     input_type = 'text'
     template_name = 'gentelella/widgets/input_mask.html'
 
@@ -957,6 +1025,8 @@ class SerialNumberMaskInput(TextInput):
 
 
 class TaxIDMaskInput(TextInput):
+    """A tax identification typed over a mask."""
+
     input_type = 'text'
     template_name = 'gentelella/widgets/input_mask.html'
 
@@ -966,6 +1036,8 @@ class TaxIDMaskInput(TextInput):
 
 
 class CreditCardMaskInput(TextInput):
+    """A card number typed over a mask."""
+
     input_type = 'text'
     template_name = 'gentelella/widgets/input_mask.html'
 
@@ -975,6 +1047,8 @@ class CreditCardMaskInput(TextInput):
 
 
 class PhoneNumberTwoDigitMaskInput(TextInput):
+    """A phone number typed over a mask, with a two digit prefix."""
+
     input_type = 'text'
     template_name = 'gentelella/widgets/phone_number_input_mask.html'
 
@@ -985,6 +1059,8 @@ class PhoneNumberTwoDigitMaskInput(TextInput):
 
 
 class PhoneNumberMaskInput(TextInput):
+    """A phone number typed over a mask."""
+
     input_type = 'text'
     template_name = 'gentelella/widgets/phone_number_input_mask.html'
 

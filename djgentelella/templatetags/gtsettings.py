@@ -25,16 +25,19 @@ def get_settings(context, name, default='', **kwargs):
 
 @register.simple_tag
 def get_random_uuid():
+    """A random UUID as text."""
     return str(uuid.uuid4())
 
 
 @register.simple_tag
 def get_version():
+    """The version of djgentelella."""
     return sys.modules['djgentelella'].__version__
 
 
 @register.simple_tag(takes_context=True)
 def get_datatables_translation(context):
+    """The URL of the DataTables texts in the active language."""
     lang = get_language()
     if lang and hasattr(settings, 'DATATABLES_SUPPORT_LANGUAGES'):
         if lang in settings.DATATABLES_SUPPORT_LANGUAGES:
@@ -66,17 +69,20 @@ def _moment_locale_url(lang):
 
 @register.simple_tag
 def get_moment_locale():
+    """The URL of the moment.js locale of the active language."""
     return _moment_locale_url(get_language() or '')
 
 
 @register.simple_tag(takes_context=True)
 def define_true(context, val):
+    """Turn on the define ``val`` (an asset bundle, for example) for this request."""
     setattr(context['request'], val, True)
     return ''
 
 
 @register.simple_tag(takes_context=True)
 def get_define(context, val):
+    """The define ``val``: that of the request, or its default."""
     value = False
     if val in settings.DEFAULT_JS_IMPORTS:
         value = settings.DEFAULT_JS_IMPORTS[val]
@@ -86,4 +92,5 @@ def get_define(context, val):
 
 @register.simple_tag(takes_context=True)
 def get_websocket_url(context, name, *args, default='sign_document', **kwargs):
+    """The URL of a websocket of the signer."""
     return settings.FIRMADOR_WS + name

@@ -62,6 +62,7 @@ def push_wanted(user):
 
 
 def set_push_wanted(user, enabled):
+    """Keep whether ``user`` wants push messages."""
     PushPreference.objects.update_or_create(
         user=user, defaults={'enabled': bool(enabled)})
 

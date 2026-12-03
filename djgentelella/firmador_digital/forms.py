@@ -24,10 +24,14 @@ logger = logging.getLogger('djgentelella')
 
 
 class CardForm(GTForm):
+    """The card to sign with."""
+
     card = forms.ChoiceField(choices=[], widget=genwidgets.Select, label=_('Card'))
 
 
 class RenderValueForm(GTForm, ValueDSParser):
+    """The value of a signature widget, checked to be one."""
+
     value = forms.CharField(required=True)
 
     def clean_value(self):
@@ -42,6 +46,8 @@ class RenderValueForm(GTForm, ValueDSParser):
 
 
 class SignatureConfigForm(GTForm, forms.ModelForm):
+    """How the signature of a user looks."""
+
     contact = forms.CharField(
         required=False, max_length=100, widget=genwidgets.TextInput, label=_('Contact')
     )

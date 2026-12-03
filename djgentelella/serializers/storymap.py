@@ -2,16 +2,22 @@ from rest_framework import serializers
 
 
 class TypeSerializer(serializers.Serializer):
+    """The kind of a slide."""
+
     type = serializers.CharField(default='overview')
 
 
 class BackgroundSerializer(serializers.Serializer):
+    """The background of a slide."""
+
     url = serializers.CharField(required=False)
     color = serializers.CharField(required=False)
     opacity = serializers.IntegerField(required=False)
 
 
 class LocationSerializer(serializers.Serializer):
+    """Where a slide is on the map."""
+
     name = serializers.CharField(required=False)
     zoom = serializers.IntegerField(required=False)
     line = serializers.BooleanField(required=False)
@@ -20,17 +26,23 @@ class LocationSerializer(serializers.Serializer):
 
 
 class TextSerializer(serializers.Serializer):
+    """The text of a slide."""
+
     headline = serializers.CharField()
     text = serializers.CharField()
 
 
 class MediaSerializer(serializers.Serializer):
+    """The media of a slide."""
+
     url = serializers.CharField(required=False)
     caption = serializers.CharField(required=False)
     credit = serializers.CharField(required=False)
 
 
 class SlideSerializer(serializers.Serializer):
+    """A slide of a StoryMap."""
+
     type = TypeSerializer(required=False)
     date = serializers.CharField(required=False)
     location = LocationSerializer(required=False)
@@ -40,6 +52,8 @@ class SlideSerializer(serializers.Serializer):
 
 
 class ZoomifySerializer(serializers.Serializer):
+    """The image of a gigapixel StoryMap, in tiles."""
+
     attribution = serializers.CharField(required=False)
     path = serializers.CharField(required=True)
     width = serializers.IntegerField(required=True)

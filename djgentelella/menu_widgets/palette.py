@@ -8,6 +8,8 @@ from djgentelella.menu import register_menu_widget
 
 @register_menu_widget
 class PalleteWidget:
+    """The menu button that opens the help panel of the page."""
+
     def __init__(self, context):
         self.context = context
 

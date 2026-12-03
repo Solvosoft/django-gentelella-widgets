@@ -3,6 +3,8 @@ from django.db import models
 
 
 class GTForeignKey(models.ForeignKey):
+    """A ForeignKey whose choices are those with ``key_name`` equal to ``key_value``,
+    plus ``extra_filters``."""
 
     def __init__(self, *args, **kwargs):
         self.key_name = kwargs.pop('key_name') if 'key_name' in kwargs else None
@@ -32,10 +34,13 @@ class GTForeignKey(models.ForeignKey):
 
 
 class GTOneToOneField(GTForeignKey, models.OneToOneField):
+    """A OneToOneField with the filtered choices of :class:`GTForeignKey`."""
+
     pass
 
 
 class GTManyToManyField(models.ManyToManyField):
+    """A ManyToManyField with the filtered choices of :class:`GTForeignKey`."""
 
     def __init__(self, *args, **kwargs):
         self.key_name = kwargs.pop('key_name') if 'key_name' in kwargs else None

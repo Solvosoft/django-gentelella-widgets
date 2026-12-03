@@ -12,6 +12,8 @@ from django.utils.translation import gettext_lazy as _
 
 
 class Category(models.Model):
+    """A category of entries."""
+
     name = models.CharField(max_length=250)
 
     def __str__(self):
@@ -91,6 +93,8 @@ class Entry(models.Model):
 
 
 class EntryImage(models.Model):
+    """An image uploaded for an entry."""
+
     created = models.DateTimeField(_('created'), auto_now_add=True)
     modified = models.DateTimeField(_('modified'), auto_now=True)
     entry = models.ForeignKey(Entry, on_delete=models.CASCADE)

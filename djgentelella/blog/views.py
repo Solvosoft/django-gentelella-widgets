@@ -21,6 +21,8 @@ from .models import Category
 
 
 class EntriesList(ListView):
+    """The entries, in pages of ten."""
+
     model = models.Entry
     template_name = 'gentelella/blog/entry_list.html'
     context_object_name = 'entries'
@@ -76,6 +78,8 @@ class EntriesList(ListView):
 
 
 class EntryDetail(DetailView):
+    """An entry, found by its slug."""
+
     model = models.Entry
     template_name = 'gentelella/blog/entry_detail.html'
     context_object_name = 'entry'
@@ -94,6 +98,8 @@ class EntryDetail(DetailView):
 
 
 class EntryCreate(PermissionRequiredMixin, CreateView):
+    """Write an entry (``blog.add_entry``)."""
+
     permission_required = 'blog.add_entry'
     model = models.Entry
     template_name = 'gentelella/blog/entry_form.html'
@@ -118,6 +124,8 @@ class EntryCreate(PermissionRequiredMixin, CreateView):
 
 
 class EntryUpdate(PermissionRequiredMixin, UpdateView):
+    """Change an entry (``blog.change_entry``)."""
+
     permission_required = 'blog.change_entry'
     model = models.Entry
     template_name = 'gentelella/blog/entry_form.html'
@@ -142,6 +150,8 @@ class EntryUpdate(PermissionRequiredMixin, UpdateView):
 
 
 class EntryDelete(PermissionRequiredMixin, DeleteView):
+    """Delete an entry (``blog.delete_entry``)."""
+
     permission_required = 'blog.delete_entry'
     model = models.Entry
     template_name = 'gentelella/blog/entry_delete.html'
@@ -150,6 +160,7 @@ class EntryDelete(PermissionRequiredMixin, DeleteView):
 
 @permission_required('blog.add_category')
 def category_add(request):
+    """Add a category from the form of an entry; answers JSON."""
     if request.method == 'POST':
         form = CategoryForm(request.POST)
         if form.is_valid():

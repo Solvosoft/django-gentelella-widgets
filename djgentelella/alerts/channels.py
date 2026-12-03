@@ -107,6 +107,7 @@ def register_channel(channel):
 
 
 def unregister_channel(name):
+    """Forget the channel ``name``, if there is one."""
     CHANNELS.pop(name, None)
 
 

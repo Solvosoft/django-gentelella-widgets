@@ -26,6 +26,8 @@ register = template.Library()
 
 
 class ConditionalNode(template.Node):
+    """An ``if``/``else`` block decided by a test of the request."""
+
     def __init__(self, test, args, nodelist_true, nodelist_false):
         self.test = test
         self.args = args

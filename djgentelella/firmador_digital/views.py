@@ -9,6 +9,7 @@ from djgentelella.firmador_digital.models import UserSignatureConfig
 
 @login_required
 def update_signature_settings(request):
+    """The page where users change how their signature looks."""
 
     config, _is_created = UserSignatureConfig.objects.get_or_create(user=request.user)
 

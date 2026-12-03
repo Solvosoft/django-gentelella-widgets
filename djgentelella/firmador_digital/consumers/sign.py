@@ -21,6 +21,8 @@ logger = logging.getLogger('djgentelella')
 
 
 class SignConsumer(JsonWebsocketConsumer):
+    """The websocket that signs and validates documents."""
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.data = None

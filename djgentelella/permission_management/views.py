@@ -22,6 +22,7 @@ def manages_permissions(view):
 
 @manages_permissions
 def get_permission_list(request):
+    """The permissions the pages of the request offer, as HTML."""
     response = {}
     form = FilterPermCategoryForm(request.GET)
     if form.is_valid():
@@ -39,6 +40,7 @@ def get_permission_list(request):
 
 @manages_permissions
 def save_permcategorymanagement(request):
+    """Save the permissions of a user or a group."""
     response = {'result': 'error'}
     form = PermCategoryManagementForm(request.POST)
     if form.is_valid():
@@ -53,6 +55,7 @@ def save_permcategorymanagement(request):
 
 @manages_permissions
 def get_permissions(request, pk):
+    """The permissions the user or the group ``pk`` has."""
     form = FilterPermCategoryForm(request.GET)
     response = {}
     if form.is_valid():

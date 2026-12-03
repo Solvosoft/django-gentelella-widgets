@@ -6,6 +6,7 @@ from djgentelella.markdown import render_markdown
 
 
 class GTDateField(DateField):
+    """A date in the format of the active language."""
 
     def __init__(self, allow_empty_str=True, format=None, input_formats=None, **kwargs):
         self.allow_empty_str = allow_empty_str
@@ -22,6 +23,8 @@ class GTDateField(DateField):
 
 
 class GTDateTimeField(DateTimeField):
+    """A date and a time in the format of the active language."""
+
     def __init__(self, allow_empty_str=True, format=None, input_formats=None, **kwargs):
         self.allow_empty_str = allow_empty_str
         self.format = format or formats.get_format('DATETIME_INPUT_FORMATS')[0]
@@ -37,6 +40,8 @@ class GTDateTimeField(DateTimeField):
 
 
 class DateFieldWithEmptyString(DateField):
+    """A date that takes an empty text as no date."""
+
     def to_internal_value(self, value):
         if not value:
             return None
@@ -44,6 +49,8 @@ class DateFieldWithEmptyString(DateField):
 
 
 class DateTimeFieldFieldWithEmptyString(DateTimeField):
+    """A date and a time that take an empty text as none."""
+
     def to_internal_value(self, value):
         if not value:
             return None

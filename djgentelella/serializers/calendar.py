@@ -4,6 +4,7 @@ from rest_framework.utils.serializer_helpers import BindingDict
 
 
 class EventSerializer(serializers.Serializer):
+    """The events of a calendar."""
 
     def __init__(self, data):
         fields = BindingDict(self)

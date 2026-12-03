@@ -86,6 +86,7 @@ def crud_url(instance, action, prefix=None, namespace=None,
 
 
 def get_related_class_field(obj, field):
+    """The model the relation ``field`` of ``obj`` points to."""
     objfield = obj._meta.get_field(field)
     rf = objfield.remote_field.model
     return objfield.rel.model if hasattr(objfield, 'rel') else rf

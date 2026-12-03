@@ -17,6 +17,7 @@ THEME_COLORS = ('primary', 'secondary', 'success', 'danger')
 
 
 def valid_color(value):
+    """Whether ``value`` is a hexadecimal colour."""
     return isinstance(value, str) and bool(values.HEX_RE.match(value))
 
 
@@ -26,6 +27,7 @@ def rgb(color):
 
 
 def to_hex(red, green, blue):
+    """The ``#rrggbb`` of three parts, cut to 0-255."""
     return '#%02x%02x%02x' % tuple(max(0, min(255, round(part)))
                                    for part in (red, green, blue))
 

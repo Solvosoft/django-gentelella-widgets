@@ -6,6 +6,7 @@ try:
 
     @shared_task(ignore_result=True)
     def push_notification_task(notification_pk):
+        """Send the push messages of a notification, as a Celery task."""
         # Deferred: a worker imports this module before the app registry is
         # ready, and the push module imports the models.
         from djgentelella.models import Notification  # noqa: PLC0415 -- app registry

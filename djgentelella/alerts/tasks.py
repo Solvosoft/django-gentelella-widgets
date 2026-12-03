@@ -20,6 +20,7 @@ try:
 
     @shared_task
     def run_alert_rules_task(process_code, **kwargs):
+        """:func:`run_alert_rules` as a Celery task."""
         return run_alert_rules(process_code, **kwargs)
 
 except ImportError:

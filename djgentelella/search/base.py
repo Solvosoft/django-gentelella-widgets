@@ -372,6 +372,7 @@ class _ObjectFields(dict):
 
 
 def render_text(spec, obj):
+    """The text of a result: ``spec`` is a function, a format or a path."""
     if callable(spec):
         value = spec(obj)
     elif '{' in spec:
@@ -382,6 +383,7 @@ def render_text(spec, obj):
 
 
 def build_url(spec, obj):
+    """The URL of a result; without ``spec``, its ``get_absolute_url()``."""
     if spec is None:
         getter = getattr(obj, 'get_absolute_url', None)
         return getter() if getter else None

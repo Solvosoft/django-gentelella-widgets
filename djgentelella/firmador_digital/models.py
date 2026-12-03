@@ -19,6 +19,7 @@ FONT_ALIGNMENT = (
 
 
 def get_signature_default():
+    """The settings a signature starts with."""
     return {
         'backgroundColor': 'transparent',
         'cAdESLevel': 'LTA',
@@ -48,5 +49,7 @@ def get_signature_default():
 
 
 class UserSignatureConfig(models.Model):
+    """How the signature of a user looks."""
+
     user = models.ForeignKey(get_user_model(), on_delete=models.CASCADE)
     config = models.JSONField(default=get_signature_default)

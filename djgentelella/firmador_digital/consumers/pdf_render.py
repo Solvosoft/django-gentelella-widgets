@@ -2,6 +2,8 @@ from rest_framework.renderers import BaseRenderer
 
 
 class PDFRenderer(BaseRenderer):
+    """Answers the bytes of a PDF as they are."""
+
     media_type = 'application/pdf'
     format = 'pdf'
 

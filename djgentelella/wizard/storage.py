@@ -44,6 +44,7 @@ STATE_VERSION = 1
 
 
 def new_state():
+    """The state a wizard starts with."""
     return {'v': STATE_VERSION, 'current': None, 'data': {}, 'valid': [],
             'files': {}, 'errors': None, 'draft': None, 'version': None,
             'updated': timezone.now().isoformat()}

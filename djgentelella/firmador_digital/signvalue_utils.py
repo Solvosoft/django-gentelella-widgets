@@ -10,6 +10,7 @@ logger = logging.getLogger('djgentelella')
 
 
 class ValueDSParser:
+    """Reads the value of a signature widget."""
 
     def get_file_from_token(self, token):
         # A form widget (DigitalSignatureInput) does not see the request, so it

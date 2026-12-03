@@ -62,6 +62,8 @@ class FeedbackForm(GTForm, forms.ModelForm):
 
 
 class ResponseForm(GTForm, forms.ModelForm):
+    """The answer to a feedback and its status."""
+
     class Meta:
         model = Feedback
         fields = ['status', 'response']

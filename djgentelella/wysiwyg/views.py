@@ -6,6 +6,7 @@ from django.http.response import JsonResponse
 
 
 def upload(request, folder):
+    """Keep the uploaded file in ``folder``; its path, ``None`` without a file."""
     if 'file' not in request.FILES:
         return None
     the_file = request.FILES['file']
@@ -23,6 +24,7 @@ def upload(request, folder):
 
 
 def image_upload(request):
+    """Upload an image from the editor; answers its URL."""
     # Root-relative media URL (no scheme/host) so stored content is
     # domain-independent and survives a domain change / multi-site setup.
     path = upload(request, 'images')
@@ -30,5 +32,6 @@ def image_upload(request):
 
 
 def video_upload(request):
+    """Upload a video from the editor; answers its URL."""
     path = upload(request, 'videos')
     return JsonResponse({'link': default_storage.url(path)})

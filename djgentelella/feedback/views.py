@@ -78,6 +78,8 @@ def reviewer_queryset(request):
 
 
 def own_q(request, perm, *hooks):
+    """The condition of the feedback of this Site, and of the global one for those who
+    may see it."""
     condition = site_q(get_current_site(request))
     if not any(sees_global_feedback(request.user, perm, hook) for hook in hooks):
         condition &= Q(site__isnull=False)

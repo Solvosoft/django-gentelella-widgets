@@ -6,6 +6,8 @@ from djgentelella.serializers.helper import HelperSerializer
 
 
 class HelperWidgetView(SafeParsersMixin, viewsets.ModelViewSet):
+    """The help texts of a page, read and edited from its help panel."""
+
     serializer_class = HelperSerializer
     queryset = Help.objects.all()
     permission_classes = [permissions.IsAuthenticated,

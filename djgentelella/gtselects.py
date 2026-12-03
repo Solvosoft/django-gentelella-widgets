@@ -19,6 +19,8 @@ class PermissionManagerLookup(BaseSelect2View):
 
 @register_lookups(prefix='userbase', basename='userbase')
 class User(PermissionManagerLookup):
+    """Lookup of users, for those who may manage permissions."""
+
     model = User
     fields = ['username']
     perms = {'list': ['auth.change_user', 'djgentelella.can_manage_permissions']}
@@ -26,6 +28,8 @@ class User(PermissionManagerLookup):
 
 @register_lookups(prefix='groupbase', basename='groupbase')
 class Group(PermissionManagerLookup):
+    """Lookup of groups, for those who may manage permissions."""
+
     model = Group
     fields = ['name']
     perms = {'list': ['auth.change_group', 'djgentelella.can_manage_permissions']}

@@ -18,6 +18,8 @@ def _parent_value(value):
 
 
 class LOVFieldMixin:
+    """What the form fields over a list of values share."""
+
     default_error_messages = {
         'invalid_choice': _('Select a valid choice. %(value)s is not one of the '
                             'available choices.'),
@@ -173,6 +175,8 @@ class LOVIntegerChoiceField(LOVChoiceField):
 
 
 class LOVMultipleChoiceField(LOVFieldMixin, forms.Field):
+    """Several values of a list of values."""
+
     widget_class = LOVSelectMultiple
     default_error_messages = {
         'invalid_list': _('Enter a list of values.'),

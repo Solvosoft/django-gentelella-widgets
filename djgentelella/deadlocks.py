@@ -10,6 +10,7 @@ ATTEMPTS = 4
 
 
 def is_deadlock(error):
+    """Whether a database error is a deadlock (MySQL or PostgreSQL)."""
     cause = error.__cause__
     return (bool(error.args) and error.args[0] == MYSQL_DEADLOCK) or \
         POSTGRES_DEADLOCK in (getattr(cause, 'sqlstate', None),

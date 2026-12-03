@@ -29,6 +29,7 @@ def get_attr(obj, attr):
 
 @register_tag
 def crud_url(obj, action, namespace=None):
+    """The URL of the view of ``action`` for ``obj``, ``None`` when there is none."""
     try:
         nurl = utils.crud_url_name(type(obj), action)
         if namespace:
@@ -82,6 +83,7 @@ def format_value(obj, field_name):
 
 @register.simple_tag
 def format_many_values(obj, field_name, separator=', '):
+    """The related objects of ``field_name`` as links, for those that have a page."""
     objects = getattr(obj, field_name).all()
     result = []
 
@@ -143,6 +145,7 @@ def get_fields(model, fields=None):
 
 
 def render_boolean_field(obj_field):
+    """A ticked or an empty box."""
     filter = (
         'true' if obj_field else 'false',
         'fa-check-square' if obj_field else 'fa-square-o'
@@ -153,6 +156,7 @@ def render_boolean_field(obj_field):
 
 @register.simple_tag
 def show_object_field(obj, field, field_name):
+    """The value of a field of ``obj`` ready to print, by the kind of field."""
     obj_field = getattr(obj, field)
     if isinstance(obj_field, RelatedField):
         dev = format_many_values(obj, field)
@@ -165,6 +169,7 @@ def show_object_field(obj, field, field_name):
 
 @register.simple_tag(takes_context=True)
 def form_get_form_display(context, form, **kwargs):
+    """The method that renders ``form``: the one kept in the settings for this URL."""
     url_name = context['request'].resolver_match.url_name
     fnc_name = get_settings(url_name, none_asdefault=True)
     if fnc_name is None:
@@ -181,6 +186,7 @@ def form_get_form_display(context, form, **kwargs):
 
 @register.simple_tag(takes_context=True)
 def icon_fa_tag(context, icon_name, **kwargs):
+    """The Font Awesome icon of a CRUD action."""
     icon = 'fa fa-meh-o'
     if icon_name == 'delete':
         icon = 'fa fa-times'

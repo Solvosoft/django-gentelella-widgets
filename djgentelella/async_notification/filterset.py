@@ -15,6 +15,8 @@ from djgentelella.fields.drfdatetime import DateTimeRangeTextWidget
 
 
 class NewsletterFilterSet(FilterSet):
+    """Filters of the table of newsletters."""
+
     template__title = CharFilter(field_name='template__title', lookup_expr='icontains')
     created_by = CharFilter(method='filter_created_by')
     created_at = DateTimeFromToRangeFilter(
@@ -34,6 +36,8 @@ class NewsletterFilterSet(FilterSet):
 
 
 class NewsletterTemplateFilterSet(FilterSet):
+    """Filters of the table of newsletter templates."""
+
     created_at = DateTimeFromToRangeFilter(
         widget=DateTimeRangeTextWidget(attrs={'placeholder': 'YYYY/MM/DD'})
     )
@@ -48,6 +52,8 @@ class NewsletterTemplateFilterSet(FilterSet):
 
 
 class EmailTemplateFilterSet(FilterSet):
+    """Filters of the table of email templates."""
+
     created_at = DateTimeFromToRangeFilter(
         widget=DateTimeRangeTextWidget(attrs={'placeholder': 'YYYY/MM/DD'})
     )
@@ -58,6 +64,8 @@ class EmailTemplateFilterSet(FilterSet):
 
 
 class NewsLetterTaskFilterSet(FilterSet):
+    """Filters of the table of newsletter deliveries."""
+
     send_date = DateTimeFromToRangeFilter(
         widget=DateTimeRangeTextWidget(attrs={'placeholder': 'YYYY/MM/DD'})
     )

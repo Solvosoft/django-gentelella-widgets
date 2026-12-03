@@ -13,6 +13,7 @@ message_type_default = list(dict(Notification.MESSAGE_TYPE).keys())
 
 
 def get_site_url(request, name, **kwargs):
+    """The absolute URL of the view ``name``; ``args`` and ``kwargs`` are its own."""
     rev_kwargs = kwargs['kwargs'] if 'kwargs' else {}
     rev_args = kwargs['args'] if 'args' else []
 

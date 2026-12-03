@@ -3,6 +3,8 @@ from rest_framework.response import Response
 
 
 class PageListPagination(PageNumberPagination):
+    """Pages in the shape the list areas read."""
+
     page_size_query_param = 'page_size'
 
     def get_paginated_response(self, data):

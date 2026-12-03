@@ -21,6 +21,7 @@ from djgentelella.parsers import SafeParsersMixin
 
 @login_required
 def notification_list_view(request):
+    """The page that lists the notifications of the user."""
     return render(request, 'gentelella/menu/notification_list.html')
 
 
@@ -31,6 +32,8 @@ class NotificacionAPIView(
     mixins.ListModelMixin,
     GenericViewSet,
 ):
+    """The notifications of the bell of the user."""
+
     queryset = Notification.objects.all()
     serializer_class = NotificationSerializer
     pagination_class = NotificationPagination
@@ -47,6 +50,8 @@ class NotificacionAPIView(
 
 
 class NotificationViewSet(SafeParsersMixin, viewsets.ModelViewSet):
+    """The table of notifications of the user."""
+
     serializer_class = NotificationDataTableSerializer
     permission_classes = (IsAuthenticated,)
     pagination_class = GTLimitOffsetPagination

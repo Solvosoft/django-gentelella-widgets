@@ -2,6 +2,8 @@ from rest_framework import serializers
 
 
 class GTS2SerializerBase(serializers.Serializer):
+    """An option of a Select2."""
+
     id_field = 'pk'
     display_fields = '__str__'
     default_selected = True
@@ -33,6 +35,8 @@ class GTS2SerializerBase(serializers.Serializer):
 
 
 class ChoicesGTS2Serializer(GTS2SerializerBase):
+    """The options of a Select2 taken from ``choices``."""
+
     def __init__(self, *args, choices=None, **kwargs):
         self.choices = dict(choices)
         super().__init__(*args, **kwargs)

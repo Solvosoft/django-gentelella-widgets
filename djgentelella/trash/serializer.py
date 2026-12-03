@@ -6,6 +6,8 @@ from djgentelella.serializers import DataTableSerializer, GTDateTimeField
 
 
 class TrashSerializer(serializers.ModelSerializer):
+    """A deleted object."""
+
     actions = serializers.SerializerMethodField()
     object_id = serializers.IntegerField(read_only=True)
     model_name = serializers.SerializerMethodField()
@@ -41,4 +43,6 @@ class TrashSerializer(serializers.ModelSerializer):
 
 
 class TrashDataTableSerializer(DataTableSerializer):
+    """A page of the table of the trash."""
+
     data = serializers.ListField(child=TrashSerializer(), required=True)

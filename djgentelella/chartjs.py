@@ -146,6 +146,8 @@ class DataSetSerializer(PassThroughSerializer):
 
 
 class DataPieSetSerializer(PassThroughSerializer):
+    """A dataset of a pie or a doughnut: a colour for each value."""
+
     label = serializers.CharField()
     backgroundColor = serializers.ListField(child=serializers.CharField(required=False))
     data = serializers.ListField(child=serializers.IntegerField())
@@ -153,11 +155,15 @@ class DataPieSetSerializer(PassThroughSerializer):
 
 
 class ScatterItemSerializer(serializers.Serializer):
+    """A point of a scatter chart."""
+
     x = serializers.IntegerField()
     y = serializers.IntegerField()
 
 
 class DataScatterSetSerializer(PassThroughSerializer):
+    """A dataset of a scatter chart."""
+
     label = serializers.CharField()
     backgroundColor = serializers.CharField(required=False)
     borderColor = serializers.CharField(required=False)
@@ -170,21 +176,29 @@ class DataScatterSetSerializer(PassThroughSerializer):
 
 
 class DataSerializer(serializers.Serializer):
+    """The labels and the datasets of a chart."""
+
     labels = serializers.ListField(child=serializers.CharField())
     datasets = serializers.ListField(child=DataSetSerializer())
 
 
 class TitleSerializer(serializers.Serializer):
+    """The ``title`` plugin of Chart.js."""
+
     display = serializers.BooleanField(default=False, required=False)
     text = serializers.CharField(required=False)
 
 
 class LegendSerializer(serializers.Serializer):
+    """The ``legend`` plugin of Chart.js."""
+
     display = serializers.BooleanField(required=False)
     position = serializers.CharField(required=False, default='top')
 
 
 class TooltipSerializer(serializers.Serializer):
+    """The ``tooltip`` plugin of Chart.js."""
+
     mode = serializers.CharField(required=False)
     intersect = serializers.BooleanField(required=False)
     # The values are names, not functions: the browser looks each one up in
@@ -205,21 +219,29 @@ class PluginsSerializer(PassThroughSerializer):
 
 
 class HoverSerializer(serializers.Serializer):
+    """Which elements react to the pointer."""
+
     mode = serializers.CharField(required=False)
     intersect = serializers.BooleanField(required=False)
 
 
 class ScaleTitleSerializer(serializers.Serializer):
+    """The title of an axis."""
+
     display = serializers.BooleanField(required=False)
     text = serializers.CharField(required=False)
 
 
 class GridSerializer(serializers.Serializer):
+    """The grid lines of an axis."""
+
     display = serializers.BooleanField(required=False)
     drawOnChartArea = serializers.BooleanField(required=False)
 
 
 class ScaleSerializer(serializers.Serializer):
+    """An axis of a chart."""
+
     type = serializers.CharField(required=False)
     stacked = serializers.BooleanField(required=False)
     display = serializers.BooleanField(required=False)
@@ -236,6 +258,8 @@ class ScaleSerializer(serializers.Serializer):
 
 
 class ElementsSerializer(serializers.Serializer):
+    """The options of each kind of drawn element."""
+
     bar = serializers.DictField(required=False)
     line = serializers.DictField(required=False)
     point = serializers.DictField(required=False)
@@ -243,6 +267,8 @@ class ElementsSerializer(serializers.Serializer):
 
 
 class AnimationSerializer(serializers.Serializer):
+    """The animation of a pie or a doughnut."""
+
     # Both survive in Chart.js 4 as doughnut/pie specific options. animateRotate
     # used to be written as an annotation here, so it was never a field and the
     # value a chart returned for it was silently dropped.
@@ -251,6 +277,8 @@ class AnimationSerializer(serializers.Serializer):
 
 
 class OptionsSerializer(serializers.Serializer):
+    """The ``options`` of a chart, as Chart.js reads them."""
+
     responsive = serializers.BooleanField(default=True, required=False)
     maintainAspectRatio = serializers.BooleanField(required=False)
     # 'y' turns a bar chart into what Chart.js 2 called a horizontalBar.
@@ -263,34 +291,47 @@ class OptionsSerializer(serializers.Serializer):
 
 
 class ChartSerializer(serializers.Serializer):
+    """A whole chart: its type, data and options."""
+
     type = serializers.CharField(required=True)
     data = DataSerializer(required=True)
     options = OptionsSerializer(required=True)
 
 
 class DataPieSerializer(serializers.Serializer):
+    """The labels and the datasets of a pie or a doughnut."""
+
     labels = serializers.ListField(child=serializers.CharField())
     datasets = serializers.ListField(child=DataPieSetSerializer())
 
 
 class PieSerializer(serializers.Serializer):
+    """A whole pie or doughnut chart."""
+
     type = serializers.CharField(required=True)
     data = DataPieSerializer(required=True)
     options = OptionsSerializer(required=True)
 
 
 class DataScatterSerializer(serializers.Serializer):
+    """The labels and the datasets of a scatter chart."""
+
     labels = serializers.ListField(child=serializers.CharField())
     datasets = serializers.ListField(child=DataScatterSetSerializer())
 
 
 class ScatterSerializer(serializers.Serializer):
+    """A whole scatter chart."""
+
     type = serializers.CharField(required=True)
     data = DataScatterSerializer(required=True)
     options = OptionsSerializer(required=True)
 
 
 class BaseChartGetter(SafeParsersMixin, viewsets.ViewSet):
+    """Base of the charts: each part of the answer comes from a ``get_<name>()`` method,
+    and those that are missing are left out."""
+
     serializer_class = ChartSerializer
 
     #: Read straight from ``get_<name>()`` into ``options``.
@@ -365,6 +406,8 @@ class BaseChartGetter(SafeParsersMixin, viewsets.ViewSet):
 
 
 class VerticalBarChart(BaseChartGetter):
+    """Bars that go up."""
+
     def get_type(self):
         return 'bar'
 
@@ -376,6 +419,8 @@ class VerticalBarChart(BaseChartGetter):
 
 
 class HorizontalBarChart(BaseChartGetter):
+    """Bars that go to the right."""
+
     def get_type(self):
         return 'bar'
 
@@ -393,6 +438,8 @@ class HorizontalBarChart(BaseChartGetter):
 
 
 class StackedBarChart(BaseChartGetter):
+    """Vertical bars whose datasets are stacked."""
+
     def get_type(self):
         return 'bar'
 
@@ -407,6 +454,8 @@ class StackedBarChart(BaseChartGetter):
 
 
 class LineChart(BaseChartGetter):
+    """Lines, with one tooltip for all the datasets of a point."""
+
     def get_type(self):
         return 'line'
 
@@ -421,6 +470,8 @@ class LineChart(BaseChartGetter):
 
 
 class PieChart(BaseChartGetter):
+    """A pie."""
+
     serializer_class = PieSerializer
 
     def get_type(self):
@@ -431,6 +482,8 @@ class PieChart(BaseChartGetter):
 
 
 class DoughnutChart(BaseChartGetter):
+    """A doughnut."""
+
     serializer_class = PieSerializer
 
     def get_type(self):
@@ -447,6 +500,8 @@ class DoughnutChart(BaseChartGetter):
 
 
 class ScatterChart(BaseChartGetter):
+    """Points placed by their two values."""
+
     serializer_class = ScatterSerializer
 
     def get_type(self):

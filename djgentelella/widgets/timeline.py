@@ -4,6 +4,8 @@ from .core import TextInput, js_widget_name, update_kwargs
 
 
 class UrlTimeLineInput(TextInput):
+    """A TimeLine fed by the ``data-url`` of its ``attrs``."""
+
     template_name = 'gentelella/widgets/timeline.html'
 
     def __init__(self, attrs=None):

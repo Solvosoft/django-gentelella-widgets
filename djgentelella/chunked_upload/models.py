@@ -11,6 +11,7 @@ from .constants import CHUNKED_UPLOAD_CHOICES, UPLOADING
 
 
 def generate_upload_id():
+    """A random identifier for an upload."""
     return uuid.uuid4().hex
 
 

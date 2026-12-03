@@ -8,6 +8,7 @@ from djgentelella.widgets import core as genwidgets
 
 
 def color_widget():
+    """The input of a colour of the theme."""
     # Text, not <input type=color>: a colour input cannot be empty, and an
     # empty value is how a theme keeps the bundled colour. The roller page
     # puts a colour picker next to it.
@@ -17,6 +18,8 @@ def color_widget():
 
 
 class SiteThemeForm(GTForm, forms.ModelForm):
+    """The theme of a Site."""
+
     clear_logo = forms.BooleanField(label=_('Remove the logo'), required=False,
                                     widget=genwidgets.CheckboxInput)
 

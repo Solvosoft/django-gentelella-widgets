@@ -3,6 +3,7 @@ from rest_framework.permissions import BasePermission
 
 
 def any_permission(user, perms, raise_exception=False):
+    """Whether ``user`` has at least one of ``perms``."""
     for perm in perms:
         # First check if the user has the permission (even anon users)
         if user.has_perm(perm):
@@ -13,6 +14,7 @@ def any_permission(user, perms, raise_exception=False):
 
 
 def all_permission(user, perms, raise_exception=False):
+    """Whether ``user`` has all of ``perms``; ``False`` when there are none."""
     # First check if the user has the permission (even anon users)
     if perms and user.has_perms(perms):
         return True
@@ -24,6 +26,8 @@ def all_permission(user, perms, raise_exception=False):
 
 
 class AllPermission(BasePermission):
+    """DRF permission: all of ``perms``."""
+
     def __init__(self, perms):
         self.perms = perms
         super().__init__()
@@ -34,6 +38,8 @@ class AllPermission(BasePermission):
 
 
 class AnyPermission(BasePermission):
+    """DRF permission: at least one of ``perms``."""
+
     def __init__(self, perms):
         self.perms = perms
         super().__init__()
@@ -44,6 +50,8 @@ class AnyPermission(BasePermission):
 
 
 class AllPermissionByAction(BasePermission):
+    """DRF permission: all those ``perms`` of the view names for the action."""
+
     #: It reads the ``perms`` of the view (system check djgentelella.W001).
     reads_perms = True
 
@@ -63,6 +71,8 @@ class AllPermissionByAction(BasePermission):
 
 
 class AnyPermissionByAction(BasePermission):
+    """DRF permission: one of those ``perms`` of the view names for the action."""
+
     #: It reads the ``perms`` of the view (system check djgentelella.W001).
     reads_perms = True
 
@@ -82,6 +92,7 @@ class AnyPermissionByAction(BasePermission):
 
 
 def get_actions_by_perms(user, actions_list):
+    """Which of the actions ``user`` may run."""
     actions = {}
     for action, perms in actions_list.items():
         actions[action] = all_permission(user, perms)

@@ -14,6 +14,8 @@ from djgentelella.jsonutils import loads as json_loads
 
 
 class GTBase64FileField(serializers.FileField):
+    """A file sent as base64 inside the JSON of the request."""
+
     def __init__(
         self,
         *args,
@@ -87,6 +89,8 @@ class GTBase64FileField(serializers.FileField):
 
 
 class ChunkedFileField(serializers.FileField):
+    """A file sent as the token of a finished chunked upload."""
+
     def parse_value(self, value):
         """
         Parses the given value and returns the parsed result.
@@ -146,6 +150,8 @@ class ChunkedFileField(serializers.FileField):
 
 
 class DigitalSignatureField(serializers.FileField, ValueDSParser):
+    """A document to sign, sent as the token of its upload."""
+
     def get_file_from_token(self, token):
         """The file of a finished upload of the user of the request."""
         upload = find_upload(token, request_user(self.context))

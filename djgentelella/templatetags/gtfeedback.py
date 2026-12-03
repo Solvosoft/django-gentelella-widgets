@@ -12,6 +12,7 @@ register = template.Library()
 
 @register.inclusion_tag('gentelella/feedback/button.html', takes_context=True)
 def gt_feedback_button(context):
+    """The feedback button, when it is enabled for this request."""
     request = context.get('request')
     if not feedback_enabled(request):
         return {'enabled': False}

@@ -9,6 +9,7 @@ logger = logging.getLogger('djgentelella')
 
 
 def get_file_name(instance, name):
+    """``name`` with the name of the model of ``instance`` before it."""
     model_name = str(type(instance).__name__).lower()
 
     return '%s-%s' % (model_name, name)

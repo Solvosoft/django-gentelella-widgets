@@ -60,6 +60,8 @@ class ThresholdField:
 
 
 class Trigger:
+    """When an alert fires: a code and the fields of its thresholds."""
+
     def __init__(self, code, label, threshold_fields):
         self.code = code
         self.label = label
@@ -86,6 +88,7 @@ def register_trigger(code, label, threshold_fields=None):
 
 
 def get_trigger(code):
+    """The trigger ``code``; ValidationError when there is none."""
     try:
         return TRIGGERS[code]
     except KeyError as exc:

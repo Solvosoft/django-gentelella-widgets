@@ -130,6 +130,8 @@ def forget_cache_keys(keys):
 
 
 class MenuItemQuerySet(TreeQuerySet):
+    """Menu items, found by their natural key."""
+
     def get_by_natural_key(self, key, site_domain=None):
         """The item with ``key`` in the scope of the Site whose domain is
         ``site_domain`` (``None``: the global items). An item without a key
@@ -147,6 +149,8 @@ MENU_TITLE_LENGTH = 500
 
 
 class MenuItem(TreeNode):
+    """An item of a menu, with the permissions it needs."""
+
     title = models.CharField(max_length=MENU_TITLE_LENGTH)
     permission = models.ManyToManyField(Permission, blank=True)
     url_name = models.CharField(max_length=500)
@@ -263,6 +267,8 @@ class MenuItem(TreeNode):
 
 
 class Help(models.Model):
+    """A help text of a page."""
+
     id_view = models.CharField(max_length=50, help_text='View id')
     question_name = models.CharField(
         max_length=250, help_text='Is a identificaction for question label'
@@ -275,6 +281,8 @@ class Help(models.Model):
 
 
 class Notification(models.Model):
+    """A notice in the bell of a user."""
+
     STATE = [('visible', _('Visible')), ('hide', _('Hidden'))]
 
     MESSAGE_TYPE = (
@@ -309,6 +317,8 @@ class Notification(models.Model):
 
 
 class PermissionsCategoryManagement(models.Model):
+    """A permission a page offers to manage, under a category."""
+
     name = models.CharField(max_length=150, verbose_name=_('Name'))
     category = models.CharField(max_length=50, verbose_name=_('Category'))
     url_name = models.CharField(max_length=50, verbose_name=_('Url Name'))
@@ -547,6 +557,8 @@ def relation_targets(related_objects):
 
 
 class DeletedWithTrash(models.Model):
+    """Base of the models whose deleted objects go to the trash."""
+
     is_deleted = models.BooleanField(default=False, db_index=True)
 
     objects = ObjectManager()

@@ -14,6 +14,7 @@ from .response import Response
 
 
 def is_authenticated(user):
+    """Whether ``user`` is authenticated, be it a property or a method."""
     if callable(user.is_authenticated):
         return user.is_authenticated()  # Django <2.0
     return user.is_authenticated  # Django >=2.0

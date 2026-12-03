@@ -6,6 +6,8 @@ from djgentelella.widgets.core import Input, js_widget_name, set_js_widget
 
 
 class TaggingInput(Input):
+    """A list of tags in one input."""
+
     input_type = 'text'
     template_name = 'gentelella/widgets/tagging.html'
 
@@ -23,6 +25,8 @@ class TaggingInput(Input):
 
 
 class EmailTaggingInput(Input):
+    """A list of email addresses in one input."""
+
     input_type = 'text'
     template_name = 'gentelella/widgets/tagging.html'
 
@@ -40,6 +44,8 @@ class EmailTaggingInput(Input):
 
 
 class RemoteAutocompleteEmailTagifyWidget(Widget):
+    """Email addresses suggested by ``base_url`` while typing."""
+
     template_name = 'gentelella/widgets/tagifyselect.html'
 
     def build_attrs(self, base_attrs, extra_attrs=None):

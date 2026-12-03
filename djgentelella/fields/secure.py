@@ -123,6 +123,7 @@ def decrypt_with_key(message, keys=None):
 
 
 def salt_decrypt(message):
+    """Decrypt ``message``; ``None`` stays ``None``."""
     if message is None:
         return None
     return decrypt_with_key(message)[0]

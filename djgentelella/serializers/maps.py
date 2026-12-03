@@ -48,6 +48,8 @@ class HeatmapSerializer(serializers.Serializer):
 
 
 class GTMapSerializer(serializers.Serializer):
+    """A map with its layers."""
+
     center = serializers.ListField(child=serializers.FloatField(), required=False)
     zoom = serializers.IntegerField(required=False)
     fit_bounds = serializers.BooleanField(required=False, default=True)

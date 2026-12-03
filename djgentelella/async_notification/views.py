@@ -209,6 +209,8 @@ def can_attach_files(user, obj):
 
 
 class EmailNotificationManagement(AuthAllPermBaseObjectManagement):
+    """API of the emails."""
+
     serializer_class = {
         'list': EmailNotificationTableSerializer,
         'create': EmailNotificationCreateSerializer,
@@ -324,6 +326,8 @@ class EmailNotificationManagement(AuthAllPermBaseObjectManagement):
 
 
 class EmailTemplateManagement(AuthAllPermBaseObjectManagement):
+    """API of the email templates."""
+
     serializer_class = {
         'list': EmailTemplateTableSerializer,
         'create': EmailTemplateCreateSerializer,
@@ -365,6 +369,8 @@ class EmailTemplateManagement(AuthAllPermBaseObjectManagement):
 
 
 class NewsLetterTemplateManagement(AuthAllPermBaseObjectManagement):
+    """API of the newsletter templates."""
+
     serializer_class = {
         'list': NewsLetterTemplateTableSerializer,
         'create': NewsLetterTemplateCreateSerializer,
@@ -405,6 +411,8 @@ class NewsLetterTemplateManagement(AuthAllPermBaseObjectManagement):
 
 
 class NewsLetterManagement(AuthAllPermBaseObjectManagement):
+    """API of the newsletters."""
+
     serializer_class = {
         'list': NewsLetterTableSerializer,
         'create': NewsLetterCreateSerializer,
@@ -466,6 +474,8 @@ class NewsLetterManagement(AuthAllPermBaseObjectManagement):
 
 
 class NewsLetterTaskManagement(AuthAllPermBaseObjectManagement):
+    """API of the newsletter deliveries."""
+
     serializer_class = {
         'list': NewsLetterTaskTableSerializer,
         'create': NewsLetterTaskCreateSerializer,

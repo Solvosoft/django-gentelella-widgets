@@ -46,6 +46,8 @@ class EmailListField(forms.CharField):
 
 
 class EmailNotificationForm(GTForm, forms.ModelForm):
+    """An email to send."""
+
     recipients = EmailListField(
         required=False, widget=genwidgets.TextInput(
             attrs={'placeholder': _('Comma-separated emails or groups')}))
@@ -76,6 +78,8 @@ class EmailNotificationForm(GTForm, forms.ModelForm):
 
 
 class EmailTemplateForm(GTForm, forms.ModelForm):
+    """A template of the transactional emails."""
+
     class Meta:
         model = EmailTemplate
         fields = ('code', 'subject', 'message', 'bcc', 'cc',
@@ -118,6 +122,8 @@ def _base_template_choices():
 
 
 class NewsLetterTemplateForm(GTForm, forms.ModelForm):
+    """A template of newsletters."""
+
     class Meta:
         model = NewsLetterTemplate
         fields = ('title', 'slug', 'message', 'model_base', 'base_template')
@@ -141,6 +147,8 @@ class NewsLetterTemplateForm(GTForm, forms.ModelForm):
 
 
 class NewsLetterForm(GTForm, forms.ModelForm):
+    """A newsletter and its recipients."""
+
     recipients = EmailListField(
         required=False, widget=genwidgets.TextInput(
             attrs={'placeholder': _('Comma-separated emails or groups')}))
@@ -170,6 +178,8 @@ class NewsLetterForm(GTForm, forms.ModelForm):
 
 
 class NewsLetterTaskForm(GTForm, forms.ModelForm):
+    """When a newsletter is sent."""
+
     class Meta:
         model = NewsLetterTask
         fields = ('newsletter', 'send_date')

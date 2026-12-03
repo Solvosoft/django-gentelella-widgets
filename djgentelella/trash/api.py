@@ -20,6 +20,8 @@ logger = logging.getLogger(__name__)
 
 
 class TrashViewSet(AuthAllPermBaseObjectManagement):
+    """API of the trash: list, restore and delete for good."""
+
     serializer_class = {
         'list': TrashDataTableSerializer,
         'destroy': TrashSerializer,

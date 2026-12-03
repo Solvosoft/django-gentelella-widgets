@@ -87,27 +87,33 @@ def precache():
 
 
 def theme_color():
+    """``GT_PWA_THEME_COLOR``."""
     return getattr(settings, 'GT_PWA_THEME_COLOR', DEFAULT_THEME_COLOR)
 
 
 def background_color():
+    """``GT_PWA_BACKGROUND_COLOR``."""
     return getattr(settings, 'GT_PWA_BACKGROUND_COLOR', DEFAULT_BACKGROUND_COLOR)
 
 
 def display():
+    """``GT_PWA_DISPLAY``."""
     return getattr(settings, 'GT_PWA_DISPLAY', 'standalone')
 
 
 def push_backend_path():
+    """``GT_PUSH_BACKEND``: the dotted path of what sends the push messages."""
     return getattr(settings, 'GT_PUSH_BACKEND',
                    'djgentelella.pwa.backends.WebPushBackend')
 
 
 def vapid_private_key():
+    """``GT_PUSH_VAPID_PRIVATE_KEY``, empty when there is none."""
     return getattr(settings, 'GT_PUSH_VAPID_PRIVATE_KEY', '') or ''
 
 
 def vapid_public_key():
+    """``GT_PUSH_VAPID_PUBLIC_KEY``, empty when there is none."""
     return getattr(settings, 'GT_PUSH_VAPID_PUBLIC_KEY', '') or ''
 
 

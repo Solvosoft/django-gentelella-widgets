@@ -108,12 +108,14 @@ def page_context(request):
 
 
 def more_url(text, source):
+    """The URL of every result of one source."""
     return '%s?%s' % (reverse('gt-search'), urlencode({'q': text,
                                                        'source': source}))
 
 
 @require_GET
 def search_page(request):
+    """The page of results."""
     text = clean_text(request.GET.get('q'))
     source = request.GET.get('source') or None
     context = page_context(request)

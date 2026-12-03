@@ -46,6 +46,7 @@ def languages():
 
 
 def language_codes():
+    """The codes of the languages of the project."""
     return [code for code, _name in languages()]
 
 
@@ -55,11 +56,13 @@ def default_language():
 
 
 def is_known_language(code):
+    """Whether ``code`` is, as written, a language of the project."""
     return isinstance(code, str) and normalize(code) == code and \
         code in language_codes()
 
 
 def validate_language(code, path):
+    """The errors of ``code`` as a language of the project."""
     if not isinstance(code, str) or normalize(code) != code:
         return [Error(path, _('%r is not a language code (lower case, e.g. "en" '
                               'or "pt-br")') % (code,))]

@@ -4,6 +4,8 @@ from rest_framework import serializers
 
 
 class MediaSerializer(serializers.Serializer):
+    """The media of a slide."""
+
     url = serializers.URLField()
     caption = serializers.CharField(required=False)
     credit = serializers.CharField(required=False)
@@ -15,11 +17,15 @@ class MediaSerializer(serializers.Serializer):
 
 
 class TextSerializer(serializers.Serializer):
+    """The text of a slide."""
+
     headline = serializers.CharField()
     text = serializers.CharField()
 
 
 class DateSerializer(serializers.BaseSerializer):
+    """A date in the parts TimelineJS reads."""
+
     def to_representation(self, obj):
         if isinstance(obj, datetime.date):
             return {'month': obj.month,
@@ -36,6 +42,8 @@ class DateSerializer(serializers.BaseSerializer):
 
 
 class SlideSerializer(serializers.Serializer):
+    """A slide of a TimeLine."""
+
     start_date = DateSerializer()
     end_date = DateSerializer(required=False)
     text = TextSerializer(required=False)
@@ -48,6 +56,8 @@ class SlideSerializer(serializers.Serializer):
 
 
 class EraSerializer(serializers.Serializer):
+    """A named period of a TimeLine."""
+
     start_date = DateSerializer()
     end_date = DateSerializer()
     text = serializers.CharField()

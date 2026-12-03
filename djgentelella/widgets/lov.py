@@ -78,10 +78,14 @@ class LOVSelectBase:
 
 
 class LOVSelect(LOVSelectBase, Select):
+    """A select of one value of a list of values."""
+
     widget_name = 'LOVSelect'
 
 
 class LOVSelectMultiple(LOVSelectBase, SelectMultiple):
+    """A select of several values of a list of values."""
+
     widget_name = 'LOVSelectMultiple'
 
 

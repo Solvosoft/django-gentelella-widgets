@@ -6,6 +6,8 @@ from .core import TextInput, js_widget_name, update_kwargs
 
 
 class MapBasedStoryMapInput(TextInput):
+    """A StoryMap over a map, fed by the ``data-url`` of its ``attrs``."""
+
     template_name = 'gentelella/widgets/storymap_mapbased.html'
 
     def __init__(self, attrs=None):
@@ -35,6 +37,8 @@ class MapBasedStoryMapInput(TextInput):
 
 
 class GigaPixelStoryMapInput(TextInput):
+    """A StoryMap over a large image, fed by the ``data-url`` of its ``attrs``."""
+
     template_name = 'gentelella/widgets/storymap_gigapixel.html'
 
     def __init__(self, attrs=None):

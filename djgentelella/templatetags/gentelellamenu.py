@@ -26,14 +26,17 @@ def scope_menu_items(queryset, site):
 
 
 def get_children(item, env):
+    """The children of ``item`` in the menu tree of the page."""
     return env['menu_tree'].children(item)
 
 
 def get_roots(category, environment):
+    """The first level items of a category of menu."""
     return environment['menu_tree'].roots(category)
 
 
 def menu_environment(context, args, kwargs):
+    """What the renderers of the items share: the context, the Site and the tree."""
     request = context.get('request')
     site = get_current_site(request)
     return {
@@ -48,6 +51,7 @@ def menu_environment(context, args, kwargs):
 
 
 def update_widget_list(context, widget_list):
+    """Keep the menu widgets of the page in its request."""
     if widget_list:
         if hasattr(context['request'], 'widget_list'):
             context['request'].widget_list += widget_list
@@ -65,6 +69,7 @@ def validate_menu_item(item, context):
 
 
 def render_item(item, env=None, widget_list=None, level=0, ariabylabel=''):
+    """An item of the top menu with its children; empty when the user may not see it."""
     env = {} if env is None else env
     widget_list = [] if widget_list is None else widget_list
     item = validate_menu_item(item, env)
@@ -133,6 +138,7 @@ register = template.Library()
 
 @register.simple_tag(takes_context=True)
 def top_menu(context, *args, **kwargs):
+    """The top menu (category ``main``)."""
     environment = menu_environment(context, args, kwargs)
     menues = get_roots('main', environment)
     dev = ''
@@ -144,6 +150,8 @@ def top_menu(context, *args, **kwargs):
 
 
 def render_sidebar_item(item, father_pos=0, level=0, env=None, widget_list=None):
+    """An item of the side menu with its children; empty when the user may not see it.
+"""
     env = {} if env is None else env
     widget_list = [] if widget_list is None else widget_list
     item = validate_menu_item(item, env)
@@ -185,6 +193,7 @@ def render_sidebar_item(item, father_pos=0, level=0, env=None, widget_list=None)
 
 @register.simple_tag(takes_context=True)
 def sidebar_menu(context, *args, **kwargs):
+    """The side menu (category ``sidebar``)."""
     environment = menu_environment(context, args, kwargs)
     menues = get_roots('sidebar', environment)
     dev = ''
@@ -198,6 +207,7 @@ def sidebar_menu(context, *args, **kwargs):
 
 
 def render_footer_sidebar_item(item, env=None, widget_list=None):
+    """A button of the foot of the side menu; empty when the user may not see it."""
     env = {} if env is None else env
     widget_list = [] if widget_list is None else widget_list
     item = validate_menu_item(item, env)
@@ -243,6 +253,7 @@ def render_footer_sidebar_item(item, env=None, widget_list=None):
 
 @register.simple_tag(takes_context=True)
 def footer_sidebar_menu(context, *args, **kwargs):
+    """The foot of the side menu (category ``sidebarfooter``)."""
     environment = menu_environment(context, args, kwargs)
     menues = get_roots('sidebarfooter', environment)
     dev = ''
@@ -256,6 +267,7 @@ def footer_sidebar_menu(context, *args, **kwargs):
 
 @register.simple_tag(takes_context=True)
 def render_external_widget(context, *args, **kwargs):
+    """The content of the menu widgets that goes outside the menu."""
     dev = ''
     if hasattr(context['request'], 'widget_list'):
         widget_list = context['request'].widget_list
@@ -269,6 +281,7 @@ def render_external_widget(context, *args, **kwargs):
 
 @register.simple_tag(takes_context=True)
 def render_menu_js_widget(context, *args, **kwargs):
+    """The JavaScript of the menu widgets of the page."""
     dev = ''
     if hasattr(context['request'], 'widget_list'):
         widget_list = context['request'].widget_list
@@ -280,6 +293,7 @@ def render_menu_js_widget(context, *args, **kwargs):
 
 @register.simple_tag(takes_context=True)
 def render_extra_html_menu(context, *args, **kwargs):
+    """The extra HTML of the menu widgets of the page."""
     dev = ''
     if hasattr(context['request'], 'widget_list'):
         widget_list = context['request'].widget_list

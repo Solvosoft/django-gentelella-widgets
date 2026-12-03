@@ -15,6 +15,7 @@ register = template.Library()
 
 @register.inclusion_tag('gentelella/search/navbar_box.html', takes_context=True)
 def global_search_box(context, force=False):
+    """The global search box of the navbar; ``force`` shows it anyway."""
     request = context.get('request')
     enabled = bool(force) or (request is not None and navbar_enabled(request))
     query = ''
