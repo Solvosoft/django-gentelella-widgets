@@ -107,7 +107,10 @@ class DataSourceWidgetsTest(SeleniumTestCase):
                          ['csv', 'json'])
         # The export collection is the table's second button (after Clear).
         labels = self.js("var dt = $(arguments[0]).DataTable();"
-                         "return [0, 1, 2, 3, 4].map(i => dt.button('1-' + i).text())",
+                         # ODS, the fifth, only with odfpy.
+                         "return [0, 1, 2, 3, 4].map(i => {"
+                         "  try { return dt.button('1-' + i).text(); }"
+                         "  catch (error) { return ''; }})",
                          TABLE)
         self.assertEqual([label for label in labels if label and label != 'ODS'],
                          ['CSV', 'Excel', 'JSON', 'PDF'])
