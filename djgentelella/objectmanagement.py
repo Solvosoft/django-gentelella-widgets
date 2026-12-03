@@ -9,7 +9,7 @@ from rest_framework.exceptions import MethodNotAllowed, PermissionDenied
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
-from djgentelella.authorization import evaluate_condition
+from djgentelella.authorization import condition_perms, evaluate_condition
 from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.parents import ParentObjectMixin
 from djgentelella.parsers import SafeParsersMixin
@@ -17,7 +17,7 @@ from djgentelella.permission_management import (
     AllPermissionByAction,
     AnyPermissionByAction,
 )
-from djgentelella.scoped import has_object_perms
+from djgentelella.scoped import has_object_perms, prefetch_scopes
 from djgentelella.serializers import DataTableSerializer
 
 logger = logging.getLogger(__name__)
@@ -145,9 +145,22 @@ class BaseObjectManagement(SafeParsersMixin, viewsets.ModelViewSet):
         that has ``actions`` already is left as it is."""
         if not self.row_actions:
             return
-        for row, obj in zip(rows, objects or (), strict=False):
-            if isinstance(row, dict) and 'actions' not in row:
+        pending = [(row, obj) for row, obj in zip(rows, objects or (), strict=False)
+                   if isinstance(row, dict) and 'actions' not in row]
+        with prefetch_scopes(self.request.user, self._row_actions_perms(),
+                             [obj for _row, obj in pending]):
+            for row, obj in pending:
                 row['actions'] = self.get_row_actions(obj)
+
+    def _row_actions_perms(self):
+        """Every permission the rules of :attr:`row_actions` ask for."""
+        found = set()
+        for name, rule in self.row_actions.items():
+            found.update(self._row_action_perms(name, rule))
+            if isinstance(rule, dict) and ('perms' in rule or 'condition' in rule):
+                rule = rule.get('condition')
+            found.update(condition_perms(rule))
+        return sorted(found)
 
     def check_row_action(self, name, obj):
         """403 when ``row_actions`` refuses ``name`` (or the action it is an
@@ -234,7 +247,7 @@ class BaseInlineObjectManagement(ParentObjectMixin, BaseObjectManagement):
         Without that, any user allowed to call the viewset can name any parent
         pk and read or write that parent's objects.
 
-    ``parent_perms`` and ``parent_site_field``
+    ``parent_perms``, ``parent_site_field`` and ``has_parent_permission()``
     (:class:`~djgentelella.parents.ParentObjectMixin`) are checked besides, in
     every action, whatever ``get_parent_queryset()`` says.
 
@@ -265,8 +278,12 @@ class BaseInlineObjectManagement(ParentObjectMixin, BaseObjectManagement):
 
     def initial(self, request, *args, **kwargs):
         super().initial(request, *args, **kwargs)
-        if self.parent_perms:
-            # Also for the actions that read no parent (detail_template).
+        # Also for the actions that read no parent (detail_template). An empty
+        # {} by action refuses them all.
+        if self.parent_perms or isinstance(self.parent_perms, dict) \
+                or self.parent_site_field or \
+                type(self).has_parent_permission \
+                is not ParentObjectMixin.has_parent_permission:
             self.get_parent_object()
 
     def get_queryset(self):

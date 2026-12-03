@@ -583,7 +583,9 @@ returns the ``HttpResponse``. All formats honour the filters, search, ordering,
 JSON and XLSX are built in memory, so ``GT_DATASOURCE_EXPORT_MAX_ROWS``
 (50000; ``None`` for no limit) caps their rows: JSON then says
 ``"truncated": true`` and the sheet ends with a note. The totals are always
-those of every row. CSV streams and has no cap.
+those of every row. CSV streams and has no cap. ODS is cut at the smaller of that
+setting and ``GT_DATASOURCE_ODS_MAX_ROWS`` (10000; ``None`` to use only the first),
+because ``odfpy`` holds the whole file as a tree.
 
 ``EXPORTERS`` maps a format to a function ``(source, request, params) ->
 HttpResponse``; add one, or replace one, with the decorator:
@@ -727,8 +729,8 @@ Refusing instead of cutting
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The JSON and XLSX exports hold at most ``GT_DATASOURCE_EXPORT_MAX_ROWS`` rows
-(50000) and the PDF ``GT_DATASOURCE_PDF_MAX_ROWS`` (5000); past it the file is
-cut. With ``GT_DATASOURCE_EXPORT_REFUSE_OVER_LIMIT = True`` an export with
+(50000), the PDF ``GT_DATASOURCE_PDF_MAX_ROWS`` (5000) and the ODS
+``GT_DATASOURCE_ODS_MAX_ROWS`` (10000); past it the file is cut. With ``GT_DATASOURCE_EXPORT_REFUSE_OVER_LIMIT = True`` an export with
 more rows than its format's limit is refused instead: a 400 *"The export has
 more than N rows: narrow it with filters."*, before the handler and for CSV
 too (which otherwise streams every row).

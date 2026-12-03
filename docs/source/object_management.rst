@@ -376,10 +376,11 @@ javascript wiring is needed.
 
 ``parent_perms`` -- a list, or a list by action -- are the permissions the parent
 takes, and ``parent_site_field`` the field with its Site. They are checked in
-every action, even when ``get_parent_queryset()`` is overridden; who lacks the
+every action -- ``detail_template`` and your own too --, even when
+``get_parent_queryset()`` is overridden; who lacks the
 permissions gets a 403 whether or not the parent exists (a 404 with
-``parent_denied_404 = True``). ``has_parent_permission(parent)`` adds a rule.
-Any other view gets the same from ``djgentelella.parents.ParentObjectMixin``.
+``parent_denied_404 = True``). ``has_parent_permission(parent)`` adds a rule,
+checked as they are. Any other view gets the same from ``djgentelella.parents.ParentObjectMixin``.
 
 ``get_save_kwargs(serializer, action)`` is what a create or an update saves
 besides the data sent; a subclass adds to ``super().get_save_kwargs(...)``.

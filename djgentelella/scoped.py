@@ -458,12 +458,18 @@ def prefetch_scopes(user, perms, objects):
     them for one with ``global_scope``), those that have it. What they leave out, or
     what is asked in another context, is asked one by one."""
     providers = permission_providers() if scopes_enabled() else []
-    if not providers:
+    perms, objects = list(perms), list(objects)
+    # Nobody is asked about a superuser, nor about who is not active.
+    if not providers or not perms or not objects or not user.is_active \
+            or user.is_superuser:
         yield
         return
     origin = _origin()
     request = origin.request if origin is not None else None
     within = _open_scope(origin) if origin is not None else None
+    if within is _BROKEN:
+        yield  # everything is denied
+        return
     cache = {'parents': {}, 'answers': {}, 'kept': [], 'within': within}
     function = _callable(getattr(settings, 'GT_SCOPE_PARENTS', None))
     scopes, level = {}, {scope_key(obj): obj for obj in objects}
@@ -487,7 +493,7 @@ def prefetch_scopes(user, perms, objects):
                 if getattr(provider, 'global_scope', False):
                     asked.append(None)
                 for (scope, perm), answer in provider.prefetch(
-                        user, list(perms), asked).items():
+                        user, perms, asked).items():
                     cache['answers'][index, user.pk, scope_key(scope), perm] = answer
     except Exception:
         # Asked one by one, where a failure denies.

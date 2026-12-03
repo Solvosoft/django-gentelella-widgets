@@ -556,6 +556,23 @@ def _structure_errors(cond):
     return list(errors)
 
 
+def condition_perms(cond):
+    """The permissions ``cond`` names in its ``perm`` nodes, in a set: what to
+    ask for together (:func:`djgentelella.scoped.prefetch_scopes`). Those its
+    ``auth`` functions ask for are not known."""
+    if not isinstance(cond, dict) or _structure_errors(cond):
+        return set()
+    kind = _node_type(cond)
+    value = cond[kind]
+    if kind == 'perm':
+        return set(_string_list(value))
+    if kind == 'not':
+        return condition_perms(value)
+    if kind in ('all', 'any'):
+        return {perm for item in value for perm in condition_perms(item)}
+    return set()
+
+
 def evaluate_condition(cond, request, obj=None):
     """Whether ``cond`` holds for ``request`` (and ``obj``).
 

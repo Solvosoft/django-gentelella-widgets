@@ -931,29 +931,33 @@ class CardsViewSet(row_buttons.RowButtonsMixin, RegionMixin, ListAreaViewset):
         if buttons or per_row:
             objects = build.model._default_manager.in_bulk(list(pks))
         cards = []
-        for pk in pks:
-            row = rows.get(pk)
-            if row is None:
-                continue
-            card = {'id': pk, **row_texts(build, row, self.hidden),
-                    'links': row_links([
-                        item for index, item in enumerate(links)
-                        if index not in per_row or (
-                            pk in objects and evaluate_condition(
-                                item[0].condition, request, objects[pk]))], pk),
-                    'image': ''}
-            if buttons:
-                card['buttons'] = row_buttons.row_buttons_of(
-                    build.row_buttons, request, objects[pk], request.path,
-                    base=buttons) if pk in objects else []
-            card['url'] = card['links'][0]['url'] if card['links'] else ''
-            if build.image_field and build.image_field not in self.hidden:
-                value = row.get(build.image_field)
-                if build.files.get(build.image_field) and value:
-                    value = file_url(model_field_of(build.model, build.image_field),
-                                     value)
-                card['image'] = safe_url(value)
-            cards.append(card)
+        with row_buttons.prefetch_buttons(
+                build.row_buttons if buttons else (), request,
+                objects.values(), build.model,
+                [links[index][0] for index in sorted(per_row)]):
+            for pk in pks:
+                row = rows.get(pk)
+                if row is None:
+                    continue
+                card = {'id': pk, **row_texts(build, row, self.hidden),
+                        'links': row_links([
+                            item for index, item in enumerate(links)
+                            if index not in per_row or (
+                                pk in objects and evaluate_condition(
+                                    item[0].condition, request, objects[pk]))], pk),
+                        'image': ''}
+                if buttons:
+                    card['buttons'] = row_buttons.row_buttons_of(
+                        build.row_buttons, request, objects[pk], request.path,
+                        base=buttons) if pk in objects else []
+                card['url'] = card['links'][0]['url'] if card['links'] else ''
+                if build.image_field and build.image_field not in self.hidden:
+                    value = row.get(build.image_field)
+                    if build.files.get(build.image_field) and value:
+                        value = file_url(model_field_of(build.model, build.image_field),
+                                         value)
+                    card['image'] = safe_url(value)
+                cards.append(card)
         groups = self.page_groups(pks)
         if groups is not None:
             for index, card in enumerate(cards):

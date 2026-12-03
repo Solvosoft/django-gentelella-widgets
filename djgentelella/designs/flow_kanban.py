@@ -258,9 +258,12 @@ def board(flow, build, request, url=''):
         total=Count('pk')).values_list('flow_state', 'total'))
     moves = moves_for(flow, build, request.user)
     by_state = {state: [] for state in build.states}
-    for obj in first_cards(queryset, build):
-        by_state[obj.flow_state].append(
-            card(flow, build, obj, moves, request, url))
+    objects = list(first_cards(queryset, build))
+    with row_buttons.prefetch_buttons(build.row_buttons, request, objects,
+                                      build.model):
+        for obj in objects:
+            by_state[obj.flow_state].append(
+                card(flow, build, obj, moves, request, url))
     columns = []
     for state in build.states:
         total = counts.get(state, 0)
@@ -589,7 +592,9 @@ class FlowKanbanViewSet(row_buttons.RowButtonsMixin, SafeParsersMixin,
         objects = list(self.queryset().filter(flow_state=state).order_by(
             *order_expressions(card_ordering(self.build)))[offset:offset + size + 1])
         moves = moves_for(self.flow, self.build, request.user)
-        cards = [self.card_of(obj, moves) for obj in objects[:size]]
+        with row_buttons.prefetch_buttons(self.build.row_buttons, request,
+                                          objects[:size], self.build.model):
+            cards = [self.card_of(obj, moves) for obj in objects[:size]]
         return Response({'state': state, 'count': len(cards),
                          'has_more': len(objects) > size,
                          'html': render_cards(cards, self.build)})

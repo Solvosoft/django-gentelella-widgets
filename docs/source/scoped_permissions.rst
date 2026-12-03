@@ -80,6 +80,10 @@ With ``DEBUG`` a question without a context is logged. A streamed response is re
 the context of its request. Many rows at once: ``with prefetch_scopes(user, perms,
 rows):``, with ``provider.prefetch(user, perms, scopes) -> {(scope, perm): answer}``
 and ``containers.prefetch(objects, request=, within=) -> {object: containers}``.
+djgentelella opens one for ``row_actions``, ``row_buttons`` and the row links of each
+page of a table, the cards and the boards of a flow; the permissions an authorization
+(``{"auth"}``) or a callable asks for on its own are not known beforehand, nor are
+those of ``action_conditions``, and are asked one by one.
 
 What djgentelella asks in which context
 ---------------------------------------

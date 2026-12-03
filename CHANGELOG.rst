@@ -121,6 +121,11 @@ Bugs fixed
 * The row buttons of a row whose key is 0, and the URL of one whose key has a ``/``,
   ``?``, ``#`` or ``%``.
 * A computed decimal in a CSV is the same text in every database.
+* ``BaseInlineObjectManagement`` with only ``parent_site_field`` (or
+  ``has_parent_permission()``, or ``parent_perms = {}``) did not check the parent in the
+  actions that read none: ``detail_template`` and those of a project.
+* ``row_actions``, ``row_buttons`` and the row links ask for the permissions of a page
+  together (``prefetch_scopes``), with the providers that have ``prefetch``.
 * The notice of an export links with the script prefix of the request that asked for it.
 
 Backwards incompatible

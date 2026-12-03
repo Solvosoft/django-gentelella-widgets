@@ -30,13 +30,21 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
-from djgentelella.authorization import evaluate_condition, validate_condition
+from djgentelella.authorization import (
+    condition_perms,
+    evaluate_condition,
+    validate_condition,
+)
 from djgentelella.designs import pipeline
 from djgentelella.designs.builds import RowButton
 from djgentelella.designs.conditions import about_object
 from djgentelella.designs.exposure import site_field_of
 from djgentelella.designs.jsonschema import validate
-from djgentelella.scoped import global_row_denied, has_object_perms
+from djgentelella.scoped import (
+    global_row_denied,
+    has_object_perms,
+    prefetch_scopes,
+)
 
 #: The javascript of the buttons, in the media of the components that have any.
 SCRIPT = 'gentelella/js/designs/row_buttons.js'
@@ -147,6 +155,18 @@ def button_allowed(button, request, obj, site_field=''):
         return False
     return button.condition is None or bool(
         evaluate_condition(button.condition, request, obj))
+
+
+def prefetch_buttons(buttons, request, objects, model, links=()):
+    """Ask together, inside a ``with``, the permissions that ``buttons`` (and the
+    conditions of ``links``) take on ``objects``, rows of ``model``
+    (:func:`djgentelella.scoped.prefetch_scopes`)."""
+    perms = set()
+    for button in buttons:
+        perms.update(button_perms(button, model))
+    for item in (*buttons, *links):
+        perms.update(condition_perms(item.condition))
+    return prefetch_scopes(request.user, sorted(perms), objects)
 
 
 def link_per_row(link, inline=False):
@@ -308,17 +328,21 @@ class RowButtonsMixin:
                        [pk for pk in pks if pk is not None]).items()}
         denied = {button.key for button in buttons
                   if self.row_button_parent_denied(button, self.get_queryset().model)}
-        for pk, row in zip(pks, rows, strict=True):
-            obj = objects.get(str(pk))
-            flags = {'button_' + button.key: obj is not None
-                     and button.key not in denied
-                     and button_allowed(button, request, obj,
-                                        self.row_button_site_field())
-                     for button in buttons}
-            flags.update({'link%d' % index: obj is not None and bool(
-                evaluate_condition(link.condition, request, obj))
-                for index, link in links})
-            row['actions'] = {**(row.get('actions') or {}), **flags}
+        with prefetch_buttons([button for button in buttons
+                               if button.key not in denied], request,
+                              list(objects.values()), self.get_queryset().model,
+                              [link for _index, link in links]):
+            for pk, row in zip(pks, rows, strict=True):
+                obj = objects.get(str(pk))
+                flags = {'button_' + button.key: obj is not None
+                         and button.key not in denied
+                         and button_allowed(button, request, obj,
+                                            self.row_button_site_field())
+                         for button in buttons}
+                flags.update({'link%d' % index: obj is not None and bool(
+                    evaluate_condition(link.condition, request, obj))
+                    for index, link in links})
+                row['actions'] = {**(row.get('actions') or {}), **flags}
         return response
 
     @action(detail=True, methods=['post'],
