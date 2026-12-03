@@ -221,7 +221,7 @@ the ``text`` of the confirmation dialog), never as html.
 See also :doc:`lov` for selects that cascade.
 
 On the server
--------------
+=============
 
 With ``dynamic_actions_server = True`` the form also checks its rules when it is
 validated (``djgentelella.forms.dynamic_server``): a field a rule requires is asked
