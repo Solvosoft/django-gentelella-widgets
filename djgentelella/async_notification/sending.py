@@ -9,11 +9,13 @@ import logging
 import os
 import re
 import time
+from email.message import MIMEPart
 from email.mime.image import MIMEImage
 from html import unescape
 
+import django
 from django.contrib.contenttypes.models import ContentType
-from django.core.mail import EmailMultiAlternatives, get_connection
+from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
 from django.db.models import Q
 from django.template import Context, Template
@@ -23,6 +25,11 @@ from django.utils.html import strip_tags
 
 from djgentelella.async_notification.attachments import can_read_attachment
 from djgentelella.async_notification.backends import get_backend
+from djgentelella.async_notification.connections import (
+    mail_connection,
+    newsletter_connection,
+    send_message,
+)
 from djgentelella.async_notification.interfaces import get_basemodel_info
 from djgentelella.async_notification.models import (
     AttachedFile,
@@ -178,12 +185,23 @@ def attach_inline_images(msg, pks, instance=None):
             data = att.file.read()
         except (OSError, ValueError):
             continue
-        mime_image = MIMEImage(data)
+        mime_image = inline_image(data)
         mime_image.add_header('Content-ID', f'img_{pk}')
         mime_image.add_header(
             'Content-Disposition', 'inline',
             filename=os.path.basename(att.file.name))
         msg.attach(mime_image)
+
+
+def inline_image(data):
+    """The part of a message with the image ``data``."""
+    image = MIMEImage(data)
+    if django.VERSION < (6, 0):
+        return image
+    # Django 6.0 takes a MIMEPart, and deprecates the MIMEBase.
+    part = MIMEPart()
+    part.set_content(data, maintype='image', subtype=image.get_content_subtype())
+    return part
 
 
 def extract_video_pks(html):
@@ -286,9 +304,11 @@ def _make_message(subject, html_body, to, connection, bcc=None, cc=None,
     text_body = html_to_text(html_body)
     inline_pks = extract_inline_pks(html_body)
     final_html = rewrite_inline_images(html_body)
+    # Deprecated in Django 6.1: only when it is asked for.
+    kwargs = {} if connection is None else {'connection': connection}
     msg = EmailMultiAlternatives(
         subject, text_body, to=to, bcc=bcc or [], cc=cc or [],
-        connection=connection, headers=headers or None)
+        headers=headers or None, **kwargs)
     msg.attach_alternative(final_html, 'text/html')
     attach_inline_images(msg, inline_pks, instance)
     return msg
@@ -434,16 +454,16 @@ def do_send_notification(notification_pk):
         first_send = not already
         interval = _throttle_interval()
 
-        connection = get_connection()
+        connection = mail_connection()
         connection.open()
         try:
             for index, batch in enumerate(batches):
                 unsub = batch[0] if promotional else None
                 msg = build_email_message(
-                    notification, batch, connection=connection,
+                    notification, batch,
                     include_extra=(first_send and index == 0),
                     unsubscribe_email=unsub)
-                msg.send()
+                send_message(connection, msg)
                 # Persist progress after each delivered batch.
                 already.update(batch)
                 notification.sent_recipients = list(already)
@@ -573,21 +593,8 @@ def do_send_newsletter(newsletter_task_pk):
             task.save(update_fields=['status', 'error_message'])
             return
 
-        # Use custom SMTP if configured
-        connection = None
-        if ASYNC_NEWSLETTER_SEVER_CONFIGS:
-            config = ASYNC_NEWSLETTER_SEVER_CONFIGS
-            if isinstance(config, dict) and 'host' in config:
-                connection = get_connection(
-                    host=config.get('host'),
-                    port=config.get('port', 587),
-                    username=config.get('username', ''),
-                    password=config.get('password', ''),
-                    use_tls=config.get('use_tls', True),
-                )
-
-        if connection is None:
-            connection = get_connection()
+        # A server of its own, if configured
+        connection = newsletter_connection(ASYNC_NEWSLETTER_SEVER_CONFIGS)
 
         bcc_list = as_email_list(newsletter.bcc)
         cc_list = as_email_list(newsletter.cc)
@@ -606,7 +613,7 @@ def do_send_newsletter(newsletter_task_pk):
                     html_body = wrap_in_base_template(
                         html_body, newsletter.base_template)
                 msg = _make_message(
-                    newsletter.subject, html_body, [email], connection,
+                    newsletter.subject, html_body, [email], None,
                     bcc=bcc_list if first_message else [],
                     cc=cc_list if first_message else [],
                     headers=headers, instance=newsletter)
@@ -619,7 +626,7 @@ def do_send_newsletter(newsletter_task_pk):
                             'Could not attach %s to newsletter task %s',
                             newsletter.attached_file, newsletter_task_pk)
 
-                msg.send()
+                send_message(connection, msg)
                 first_message = False
                 # Persist progress after each delivered message.
                 already.add(email)

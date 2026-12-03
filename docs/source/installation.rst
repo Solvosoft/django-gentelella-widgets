@@ -7,7 +7,9 @@ Requirements
 --------------
 
 - Python 3.11 or higher
-- Django 5.2 or higher (the current LTS)
+- Django 5.2 or higher (the current LTS). Django 6.2 is in development: the suite runs
+  with its ``main`` branch. It needs Python 3.12 and a Django REST Framework that
+  supports it (3.18.3 does, 3.16.1 cannot be imported)
 
 These are pulled in automatically as dependencies:
 

@@ -5,10 +5,9 @@ from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.core.mail import EmailMessage
 from django.utils import timezone
 
-from djgentelella.async_notification import settings as ansettings
+from djgentelella.async_notification import sending, settings as ansettings
 from djgentelella.async_notification.models import (
     AttachedFile,
     EmailNotification,
@@ -333,7 +332,7 @@ class BaseTemplateSendTest(AsyncNotificationTestBase):
 class RetryBackoffTest(AsyncNotificationTestBase):
 
     def _failing_send(self, notification):
-        with patch('djgentelella.async_notification.sending.get_connection') \
+        with patch('djgentelella.async_notification.sending.mail_connection') \
                 as gc:
             gc.return_value.open.side_effect = Exception('smtp down')
             do_send_notification(notification.pk)
@@ -367,19 +366,19 @@ class ResumeAfterBatchFailureTest(AsyncNotificationTestBase):
             subject='Resume', message='<p>hi</p>', recipients=recipients,
             max_retries=5)
 
-        real_send = EmailMessage.send
+        real_send = sending.send_message
         state = {'calls': 0}
 
-        def flaky_send(self, *a, **k):
+        def flaky_send(*a, **k):
             state['calls'] += 1
             if state['calls'] == 3:      # 3rd batch of the first attempt
                 raise Exception('smtp drop mid-batch')
-            return real_send(self, *a, **k)
+            return real_send(*a, **k)
 
         # MAX_PER_MAIL=2 -> batches [a,b],[c,d],[e]
         with patch('djgentelella.async_notification.sending.'
                    'ASYNC_NOTIFICATION_MAX_PER_MAIL', 2), \
-                patch.object(EmailMessage, 'send', flaky_send):
+                patch.object(sending, 'send_message', flaky_send):
             do_send_notification(notification.pk)   # attempt 1: batch 3 fails
             notification.refresh_from_db()
             self.assertEqual(notification.status, 'pending')
@@ -423,16 +422,16 @@ class NewsletterResumeTest(AsyncNotificationTestBase):
         task = NewsLetterTask.objects.create(
             newsletter=newsletter, send_date=timezone.now())
 
-        real_send = EmailMessage.send
+        real_send = sending.send_message
         state = {'calls': 0}
 
-        def flaky_send(self, *a, **k):
+        def flaky_send(*a, **k):
             state['calls'] += 1
             if state['calls'] == 3:      # 3rd recipient of the first run
                 raise Exception('smtp drop mid-list')
-            return real_send(self, *a, **k)
+            return real_send(*a, **k)
 
-        with patch.object(EmailMessage, 'send', flaky_send):
+        with patch.object(sending, 'send_message', flaky_send):
             do_send_newsletter(task.pk)      # run 1: fails on c@x.com
             task.refresh_from_db()
             self.assertEqual(task.status, 'failed')

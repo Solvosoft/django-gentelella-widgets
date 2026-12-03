@@ -74,7 +74,10 @@ class HostileInputTests(computed_test.ComputedBase):
         for view, query in ((api.DataSourceRowsView, {}),
                             (api.DataSourceFacetsView, {'columns': 'x'})):
             # PostgreSQL aborts the transaction, here the one of the test.
-            before = transaction.savepoint()
+            # savepoint() is deprecated in Django 6.1.
+            before = getattr(transaction, 'savepoint_create', None) \
+                or transaction.savepoint
+            before = before()
             self.assertEqual(self.post(spec, view, **query), 400)
             transaction.savepoint_rollback(before)
 

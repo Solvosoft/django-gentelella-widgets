@@ -26,11 +26,11 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
 from django.core.files.base import ContentFile
-from django.core.mail import EmailMessage
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from djgentelella.async_notification import sending
 from djgentelella.async_notification.models import (
     AttachedFile,
     EmailNotification,
@@ -345,20 +345,20 @@ class Command(BaseCommand):
             subject=f'{TAG} BatchFail', message='<p>x</p>',
             recipients=recipients, max_retries=5)
         self._batchfail_expected = set(recipients)
-        real_send = EmailMessage.send
+        real_send = sending.send_message
         state = {'calls': 0}
 
-        def flaky_send(self, *a, **k):
+        def flaky_send(*a, **k):
             state['calls'] += 1
             if state['calls'] == 3:   # third batch of the first attempt
                 raise Exception('smtp drop mid-batch')
-            return real_send(self, *a, **k)
+            return real_send(*a, **k)
 
         logging.disable(logging.CRITICAL)
         try:
             with patch('djgentelella.async_notification.sending.'
                        'ASYNC_NOTIFICATION_MAX_PER_MAIL', 2), \
-                    patch.object(EmailMessage, 'send', flaky_send):
+                    patch.object(sending, 'send_message', flaky_send):
                 do_send_notification(n.pk)   # attempt 1 fails mid-batch
                 do_send_notification(n.pk)   # attempt 2 resumes
         finally:

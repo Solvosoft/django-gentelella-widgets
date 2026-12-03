@@ -1193,9 +1193,12 @@ def _grid_viewset(build):
     model = build.model
     kinds = {name: kind_of(model._meta.get_field(name)) for name in build.list_fields}
     names = build.list_fields
-    queryset = model._default_manager.select_related(
-        *[name for name in names if kinds[name] in factories.SINGLE_RELATIONS]
-    ).prefetch_related(*[name for name in names if kinds[name] == 'm2m'])
+    queryset = model._default_manager.prefetch_related(
+        *[name for name in names if kinds[name] == 'm2m'])
+    related = [name for name in names if kinds[name] in factories.SINGLE_RELATIONS]
+    if related:
+        # Without names it would follow them all.
+        queryset = queryset.select_related(*related)
     read = list(build.perms['list'])
     attrs = {
         '__module__': factories.__name__,

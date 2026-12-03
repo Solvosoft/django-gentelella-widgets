@@ -126,6 +126,12 @@ Bugs fixed
   actions that read none: ``detail_template`` and those of a project.
 * ``row_actions``, ``row_buttons`` and the row links ask for the permissions of a page
   together (``prefetch_scopes``), with the providers that have ``prefetch``.
+* Works with the development version of Django 6.2: ``async_notification`` sends with
+  ``MAILERS`` when the project has it (``ASYNC_NEWSLETTER_SEVER_CONFIGS = {'using':
+  alias}`` for the newsletters) and nothing of the package calls what 6.1 and 6.2
+  deprecate, but ``EMAIL_*`` where the project uses it.
+* A table or a grid of a design without columns of relations no longer joins every
+  foreign key of its model.
 * A computed number out of range is a 400 in MySQL too, and not a 500.
 * The notice of an export links with the script prefix of the request that asked for it.
 

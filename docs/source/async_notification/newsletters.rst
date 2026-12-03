@@ -96,7 +96,12 @@ Newsletters can use a separate SMTP server from regular notifications. Configure
         'use_tls': True,
     }
 
-If not configured, newsletters use Django's default email backend.
+With ``MAILERS`` (Django 6.1 or higher) name one of its aliases instead::
+
+    ASYNC_NEWSLETTER_SEVER_CONFIGS = {'using': 'newsletters'}
+
+The form with ``host`` still works there, but Django deprecates what it needs and
+removes it in 2028. If not configured, newsletters use Django's default mailer.
 
 File Attachments
 -------------------

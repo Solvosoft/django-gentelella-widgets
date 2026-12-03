@@ -914,9 +914,12 @@ def _management_viewset(build):
     model = build.model
     names = read_fields(build)
     kinds = {name: field_kind(model, name) for name in names}
-    queryset = model._default_manager.select_related(
-        *[name for name in names if kinds[name] in SINGLE_RELATIONS]
-    ).prefetch_related(*[name for name in names if kinds[name] == 'm2m'])
+    queryset = model._default_manager.prefetch_related(
+        *[name for name in names if kinds[name] == 'm2m'])
+    related = [name for name in names if kinds[name] in SINGLE_RELATIONS]
+    if related:
+        # Without names it would follow them all.
+        queryset = queryset.select_related(*related)
     write = serializer_for(build, 'write')
     read = serializer_for(build, 'read')
     attrs = {

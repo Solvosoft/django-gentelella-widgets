@@ -692,7 +692,7 @@ def model_fields_view(request):
             },
         )
 
-    return JsonResponse(fields, safe=False)
+    return JsonResponse(fields)
 
 
 @require_any_perm(*AUTHORING_PERMS)

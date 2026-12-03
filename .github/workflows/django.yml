@@ -10,6 +10,8 @@ jobs:
   build:
 
     runs-on: ubuntu-latest
+    # Django in development says what is coming; it does not stop a change.
+    continue-on-error: ${{ matrix.django-version == 'main' }}
     strategy:
       max-parallel: 4
       matrix:
@@ -23,6 +25,9 @@ jobs:
           # Django 6.0 dropped Python 3.11
           - python-version: '3.11'
             django-version: '6.0'
+        include:
+          - python-version: '3.13'
+            django-version: 'main'
 
     steps:
 
@@ -38,7 +43,12 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements.txt
         pip install -r test_requirements.txt
-        pip install "django~=${{ matrix.django-version }}.0"
+        if [ "${{ matrix.django-version }}" = main ]; then
+          pip install --upgrade djangorestframework
+          pip install https://github.com/django/django/archive/main.tar.gz
+        else
+          pip install "django~=${{ matrix.django-version }}.0"
+        fi
     - name: Lint
       run: make lint
 
