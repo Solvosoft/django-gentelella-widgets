@@ -47,10 +47,8 @@ import logging
 from contextlib import contextmanager
 from contextvars import ContextVar
 
-from asgiref.sync import iscoroutinefunction, markcoroutinefunction, sync_to_async
+from asgiref.sync import iscoroutinefunction, markcoroutinefunction
 from django.conf import settings
-from django.contrib.auth.backends import BaseBackend, ModelBackend
-from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest
 from django.utils.module_loading import import_string
 
@@ -105,6 +103,8 @@ def scopes_enabled():
 def _is_backend(path):
     if path == BACKEND:
         return True
+    # It imports the models.
+    from djgentelella.scoped_backend import ScopePermissionBackend  # noqa: PLC0415
     try:
         return issubclass(import_string(path), ScopePermissionBackend)
     except (ImportError, TypeError):
@@ -136,14 +136,17 @@ def _default_scope(request):
 
 def request_scope(request):
     """The scope of ``request`` (``GT_SCOPE_RESOLVER``), kept while its
-    ``request.site`` is the same."""
+    ``request.site`` and its resolved URL are the same; ``_BROKEN`` when the
+    resolver fails."""
     if request is None:
         return None
     request = getattr(request, '_request', request)
     site = getattr(request, 'site', None)
+    # A scope of the URL is not known until it is resolved.
+    match = getattr(request, 'resolver_match', None)
     cached = getattr(request, _CACHE_ATTR, None)
-    if cached is not None and cached[0] is site:
-        return cached[1]
+    if cached is not None and cached[0] is site and cached[1] is match:
+        return cached[2]
     resolver = _callable(getattr(settings, 'GT_SCOPE_RESOLVER', None)) \
         or _default_scope
     try:
@@ -151,8 +154,23 @@ def request_scope(request):
     except Exception:
         logger.exception('GT_SCOPE_RESOLVER failed; everything is denied.')
         return _BROKEN
-    setattr(request, _CACHE_ATTR, (site, scope))
+    setattr(request, _CACHE_ATTR, (site, match, scope))
     return scope
+
+
+def scope_of(request):
+    """The scope ``request`` reads rows in: the one of a :func:`using_scope` opened
+    inside it, else its own; ``None`` without one, or when its resolver fails."""
+    request = getattr(request, '_request', request)
+    frame = _origin()
+    if frame is not None and frame.scope is not _UNSET:
+        outer = frame.outer
+        while outer is not None:
+            if outer.request is request:
+                return frame.scope
+            outer = outer.outer
+    scope = request_scope(request)
+    return None if scope is _BROKEN else scope
 
 
 def _open_scope(frame):
@@ -260,11 +278,13 @@ def _parents(scope, request, within):
     return [item for item in found if item is not None]
 
 
-def _answer(providers, user, perm, scope, obj, request):
+def _answer(providers, user, perm, scope, obj, request, within):
     """What the providers say in one scope: one that denies wins."""
     cache = _prefetched.get() if obj is not None else None
+    if cache is not None and cache['within'] is not within:
+        cache = None
     granted = None
-    for index, provider in enumerate(providers):
+    for index, provider in providers:
         key = (index, user.pk, scope_key(scope), perm)
         if cache is not None and key in cache['answers']:
             found = cache['answers'][key]
@@ -303,7 +323,8 @@ def _walk(providers, user, perm, start, obj, request, within, seen):
                 continue
             # With the scope: the id of one that is gone is used again.
             seen[key] = scope
-            answers.append(_answer(providers, user, perm, scope, obj, request))
+            answers.append(_answer(providers, user, perm, scope, obj, request,
+                                   within))
         if True in answers:
             return True, located
         if False in answers:
@@ -326,7 +347,7 @@ def _walk(providers, user, perm, start, obj, request, within, seen):
 def decide(user, perm, obj=None):
     """``True``, ``False`` or ``None`` (nobody says) for ``perm`` of ``user`` on
     ``obj``, or in the current context."""
-    providers = permission_providers()
+    providers = list(enumerate(permission_providers()))
     if not providers:
         return None
     frame, origin = _frame.get(), _origin()
@@ -344,7 +365,7 @@ def decide(user, perm, obj=None):
         if located:
             if not getattr(settings, 'GT_SCOPE_FALLBACK', True):
                 return False
-            return _global_answer(providers, user, perm, asked, request)
+            return _global_answer(providers, user, perm, asked, request, within)
     if within is not None:
         found = _walk(providers, user, perm, within, asked, request, within, seen)[0]
         if found is not None:
@@ -353,51 +374,26 @@ def decide(user, perm, obj=None):
         logger.warning('%s of %s was asked without a context: only the global '
                        'permissions count (djgentelella.scoped.using_scope).',
                        perm, user)
-    return _global_answer(providers, user, perm, asked, request)
+    return _global_answer(providers, user, perm, asked, request, within)
 
 
-def _global_answer(providers, user, perm, obj, request):
+def _global_answer(providers, user, perm, obj, request, within):
     """What the providers with ``global_scope`` say with ``scope=None``: the last
     level, whether there was a context or not."""
-    chosen = [item for item in providers if getattr(item, 'global_scope', False)]
-    return _answer(chosen, user, perm, None, obj, request) if chosen else None
+    chosen = [item for item in providers if getattr(item[1], 'global_scope', False)]
+    return _answer(chosen, user, perm, None, obj, request, within) \
+        if chosen else None
 
 
-class ScopePermissionBackend(BaseBackend):
-    """Asks the providers; goes first in ``AUTHENTICATION_BACKENDS``. It
-    authenticates nobody, but a session may name it (``force_login``)."""
-
-    def get_user(self, user_id):
-        return ModelBackend().get_user(user_id)
-
-    def has_perm(self, user_obj, perm, obj=None):
-        if not user_obj.is_active or user_obj.is_anonymous:
-            return False
-        found = decide(user_obj, perm, obj)
-        if found is False:
-            raise PermissionDenied  # Django does not ask the other backends
-        return bool(found)
-
-    def has_module_perms(self, user_obj, app_label):
-        """Some permission of the app, as each is decided: the menu of the admin."""
-        if not user_obj.is_active or user_obj.is_anonymous or \
-                not permission_providers():
-            return False
-        # It imports the models.
-        from django.contrib.auth.models import Permission  # noqa: PLC0415
-        codenames = Permission.objects.filter(
-            content_type__app_label=app_label).values_list('codename', flat=True)
-        if any(user_obj.has_perm('%s.%s' % (app_label, codename))
-               for codename in codenames):
-            return True
-        raise PermissionDenied
-
-    # BaseBackend's read the permissions of the user and no has_perm().
-    async def ahas_perm(self, user_obj, perm, obj=None):
-        return await sync_to_async(self.has_perm)(user_obj, perm, obj)
-
-    async def ahas_module_perms(self, user_obj, app_label):
-        return await sync_to_async(self.has_module_perms)(user_obj, app_label)
+def __getattr__(name):
+    # The backend imports the models of django.contrib.auth, and this module is
+    # imported before the registry is ready (an AppConfig that registers sources).
+    if name == 'ScopePermissionBackend':
+        from djgentelella.scoped_backend import (  # noqa: PLC0415 (early import)
+            ScopePermissionBackend,
+        )
+        return ScopePermissionBackend
+    raise AttributeError(name)
 
 
 # -- asking about an object ----------------------------------------------------------
@@ -423,8 +419,9 @@ def prefetch_scopes(user, perms, objects):
     """Answer the questions about ``objects`` together, inside a ``with``: the
     containers with ``GT_SCOPE_PARENTS.prefetch(objects, request=, within=)`` (a
     ``{object: containers}``) and the permissions with ``provider.prefetch(user,
-    perms, scopes)`` (a ``{(scope, perm): answer}``), those that have it. What they
-    leave out is asked one by one."""
+    perms, scopes)`` (a ``{(scope, perm): answer}``, by the scope alone; ``None`` among
+    them for one with ``global_scope``), those that have it. What they leave out, or
+    what is asked in another context, is asked one by one."""
     providers = permission_providers() if scopes_enabled() else []
     if not providers:
         yield
@@ -451,8 +448,11 @@ def prefetch_scopes(user, perms, objects):
                      if key not in scopes}
         for index, provider in enumerate(providers):
             if hasattr(provider, 'prefetch'):
+                asked = list(scopes.values())
+                if getattr(provider, 'global_scope', False):
+                    asked.append(None)
                 for (scope, perm), answer in provider.prefetch(
-                        user, list(perms), list(scopes.values())).items():
+                        user, list(perms), asked).items():
                     cache['answers'][index, user.pk, scope_key(scope), perm] = answer
     except Exception:
         # Asked one by one, where a failure denies.

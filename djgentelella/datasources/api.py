@@ -133,16 +133,16 @@ class DataSourceView(SafeParsersMixin, APIView):
                             status=status.HTTP_400_BAD_REQUEST)
         return super().handle_exception(exc)
 
-    def get(self, request, name):
+    def get(self, request, name, **kwargs):
         source = self.get_source(name)
         params = self.get_params(request)
         source = with_computed(source, params)
         with query_timeout(self.query_timeout):
             return self.answer(request, source, params)
 
-    def post(self, request, name):
+    def post(self, request, name, **kwargs):
         request_body(request)
-        return self.get(request, name)
+        return self.get(request, name, **kwargs)
 
     def answer(self, request, source, params):
         raise NotImplementedError

@@ -64,7 +64,7 @@ from django.db.models.functions import Cast, Left, StrIndex, Substr, Trim
 from django.http import Http404
 from django.template.loader import get_template, render_to_string
 from django.templatetags.static import static
-from django.urls import NoReverseMatch, reverse
+from django.urls import NoReverseMatch
 from django.utils import formats, timezone
 from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.safestring import mark_safe
@@ -85,6 +85,7 @@ from djgentelella.datasources.base import (
     resolve_field_path,
 )
 from djgentelella.authorization import evaluate_condition
+from djgentelella.datasources.base import datasource_url
 from djgentelella.datasources.breaks import break_columns, break_groups
 from djgentelella.datasources.export import (
     FUNCTION_LABELS, format_value, group_title, group_totals, opened_groups,
@@ -708,7 +709,7 @@ class RegionComponent(RuntimeComponent):
         if not url:
             return None
         config = {'id': build.id, 'type': build.type, 'url': url}
-        config.update(facets_state(build))
+        config.update(facets_state(build, rctx.request))
         config.update(self.config(build, rctx))
         return {'b': build, 'preview': False, 'template': self.template,
                 'config': json_config(build.id + '_gtconfig', config)}
@@ -734,7 +735,7 @@ class RegionComponent(RuntimeComponent):
         return [Endpoint('', self.viewset, 'gtdesign-%s' % build.id)]
 
 
-def facets_state(build):
+def facets_state(build, request=None):
     """``{'datasource_url', 'group'}`` of the data source state a facets
     panel over ``build`` writes to: over a ``datasource``, its API and the
     group; over a model, only the group (``gtdesign:<target of the panel>``):
@@ -745,8 +746,7 @@ def facets_state(build):
     if not build.datasource:
         return {'group': group}
     try:
-        return {'datasource_url': reverse('gtdatasource',
-                                          kwargs={'name': build.datasource}),
+        return {'datasource_url': datasource_url(build.datasource, request=request),
                 'group': group}
     except NoReverseMatch:
         return {}

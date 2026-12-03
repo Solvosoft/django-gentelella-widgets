@@ -942,7 +942,7 @@ class MetricsComponent(RegionComponent):
         'properties': {
             **{name: schema for name, schema in common_properties().items()
                if name in ('model', 'datasource', 'site_field', 'title',
-                           'filtered_by', 'perms')},
+                           'filtered_by', 'perms', 'computed')},
             'metrics': {'type': 'array', 'minItems': 1, 'maxItems': MAX_METRICS,
                         'x-widget': 'metrics', 'title': 'Cards',
                         'items': METRIC_SCHEMA},

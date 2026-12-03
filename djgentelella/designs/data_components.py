@@ -45,6 +45,7 @@ from rest_framework.exceptions import APIException
 from rest_framework.exceptions import PermissionDenied as APIPermissionDenied
 
 from djgentelella.authorization import evaluate_condition, validate_condition
+from djgentelella.datasources.base import datasource_url as source_url
 from djgentelella.datasources.base import get_datasource
 from djgentelella.designs import (
     computed, conditions, factories, format, pipeline, row_buttons, source_tables,
@@ -1657,8 +1658,7 @@ def source_facets_context(build, request, user, datasource_url=None):
         return None
     try:
         source = get_datasource(build.datasource, request)
-        url = datasource_url or reverse('gtdatasource',
-                                        kwargs={'name': build.datasource})
+        url = datasource_url or source_url(build.datasource, request=request)
     except (KeyError, LookupError, NoReverseMatch):
         source = url = None
     if source is None or request is None or not source.has_permission(request):

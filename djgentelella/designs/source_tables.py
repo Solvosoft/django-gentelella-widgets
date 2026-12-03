@@ -24,7 +24,7 @@ condition hides here is not a secret there.
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import Http404
-from django.urls import NoReverseMatch, reverse
+from django.urls import NoReverseMatch
 from django.utils.translation import gettext as _
 from rest_framework import viewsets
 from rest_framework.authentication import SessionAuthentication
@@ -40,6 +40,7 @@ from djgentelella.datasources.api import _int
 from djgentelella.datasources.breaks import break_columns, break_groups
 from djgentelella.datasources.base import (
     TEXT_KINDS, api_error, get_datasource, project_model_of,
+    datasource_url as source_url,
 )
 from djgentelella.designs import computed
 from djgentelella.designs.conditions import check_conditions, hidden_columns
@@ -178,7 +179,7 @@ def source_rows(build, source, request, queryset, columns, colmap=None):
                                 [colmap[name] for name in columns if name in colmap])
 
 
-def facets_config(build, datasource_url=None):
+def facets_config(build, datasource_url=None, request=None):
     """``{'datasource_url', 'group'}``: the state (``gt_datasource_state``)
     a facets panel over the read-only node ``build`` writes its filters to --
     the panel's own URL and group (:func:`~djgentelella.designs.
@@ -187,7 +188,7 @@ def facets_config(build, datasource_url=None):
     when there is none to name."""
     if not datasource_url:
         try:
-            datasource_url = reverse('gtdatasource', kwargs={'name': build.datasource})
+            datasource_url = source_url(build.datasource, request=request)
         except NoReverseMatch:
             return {}
     return {'datasource_url': datasource_url, 'group': 'gtdesign:%s' % build.id}

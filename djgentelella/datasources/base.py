@@ -29,6 +29,7 @@ from django.core.exceptions import (
 from django.db import DEFAULT_DB_ALIAS, OperationalError, connections, models, \
     transaction
 from django.db.models import Q
+from django.urls import NoReverseMatch, reverse
 from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from rest_framework import status
@@ -36,7 +37,7 @@ from rest_framework.exceptions import (
     APIException, ValidationError as DRFValidationError,
 )
 
-from djgentelella.scoped import for_request
+from djgentelella.scoped import for_request, scope_of
 from djgentelella.sites import get_current_site, site_q, site_request
 from djgentelella.autodiscover import autodiscover_once
 
@@ -530,6 +531,11 @@ class ModelDataSource(DataSource):
     :param site_field: field holding the Site; rows are then limited to the
         current Site and the global ones (``site_field`` empty), as the Site
         rule of :mod:`djgentelella.sites` says.
+    :param scope_field: path of the field holding the scope of the request
+        (:func:`djgentelella.scoped.scope_of`), or ``{'app.model': path}`` by the
+        model of the scope: only its rows, none without a scope or with one of
+        another model. ``scope_global=True`` adds those with none. It limits the
+        rows; who may read them there is said by the permissions.
     """
 
     model = None
@@ -539,10 +545,12 @@ class ModelDataSource(DataSource):
     exclude = ()
     queryset = None
     site_field = None
+    scope_field = None
+    scope_global = False
 
     def __init__(self, model=None, *, name=None, label=None, fields=None,
                  exclude=None, queryset=None, perms=None, site_field=None,
-                 columns=None):
+                 columns=None, scope_field=None, scope_global=None):
         # Every argument can also be a class attribute, so a subclass can be
         # registered with ``@register_datasource`` and no arguments.
         self.model = model = model or self.model
@@ -564,6 +572,10 @@ class ModelDataSource(DataSource):
         self.perms = list(perms)
         if site_field is not None:
             self.site_field = site_field
+        if scope_field is not None:
+            self.scope_field = scope_field
+        if scope_global is not None:
+            self.scope_global = scope_global
         self.extra_columns = {column.name: column for column in columns or ()}
 
     @property
@@ -621,7 +633,65 @@ class ModelDataSource(DataSource):
         if self.site_field:
             queryset = queryset.filter(site_q(get_current_site(request),
                                               field=self.site_field))
+        if self.scope_field:
+            queryset = self.in_scope(queryset, request)
         return queryset
+
+    def in_scope(self, queryset, request):
+        """``queryset`` limited by :attr:`scope_field`."""
+        return scope_rows(queryset, self.scope_field, scope_of(request),
+                          self.scope_global)
+
+
+def scope_rows(queryset, scope_field, scope, with_global=False):
+    """The rows of ``queryset`` of ``scope``, by ``scope_field`` -- a path, or
+    ``{'app.model': path}`` --; none when there is no scope, or it is not of the
+    model the path leads to."""
+    meta = getattr(scope, '_meta', None)
+    if meta is None or scope.pk is None:
+        return queryset.none()
+    path = scope_field.get(meta.label_lower) if isinstance(scope_field, dict) \
+        else scope_field
+    if path is None:
+        return queryset.none()
+    target = _path_model(queryset.model, path)
+    if target is None or not isinstance(scope, target):
+        return queryset.none()
+    condition = models.Q(**{path: scope.pk if path == 'pk' else scope})
+    if with_global:
+        condition |= models.Q(**{path + '__isnull': True})
+    return queryset.filter(condition)
+
+
+def _path_model(model, path):
+    """The model a path of relations leads to, or ``None``; ``pk`` is its own."""
+    if path == 'pk':
+        return model
+    for part in path.split('__'):
+        try:
+            model = model._meta.get_field(part).related_model
+        except FieldDoesNotExist:
+            return None
+        if model is None:
+            return None
+    return model
+
+
+def datasource_url(name, endpoint='', request=None):
+    """The URL of the data source ``name`` (or of one of its endpoints). With
+    ``request``, under the prefix it is in: the URL kwargs of
+    ``GT_DATASOURCE_URL_KWARGS`` (``['org_pk']``) are kept."""
+    view = 'gtdatasource-' + endpoint if endpoint else 'gtdatasource'
+    match = getattr(getattr(request, '_request', request), 'resolver_match', None)
+    kept = {key: match.kwargs[key] for key in
+            getattr(settings, 'GT_DATASOURCE_URL_KWARGS', None) or ()
+            if key in match.kwargs} if match is not None else {}
+    if kept:
+        try:
+            return reverse(view, kwargs={'name': name, **kept})
+        except NoReverseMatch:
+            pass
+    return reverse(view, kwargs={'name': name})
 
 
 class FunctionDataSource(DataSource):

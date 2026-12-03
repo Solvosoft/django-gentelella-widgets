@@ -17,6 +17,8 @@ New features
   ``parent_perms`` (a list or by action), ``parent_site_field`` and
   ``has_parent_permission()``; overriding ``get_parent_queryset()`` skips none.
   ``BaseInlineObjectManagement`` has it.
+* ``scope_field`` in ``ModelDataSource``, and the URLs of the data sources under a
+  prefix (``GT_DATASOURCE_URL_KWARGS``).
 * Permissions on a context object (``djgentelella.scoped``): the project says what a
   user may do in a Site, an application, a laboratory... with providers that a backend
   asks in every ``has_perm``. ``GT_SITE_GROUPS_RESOLVER`` now counts in the flows.

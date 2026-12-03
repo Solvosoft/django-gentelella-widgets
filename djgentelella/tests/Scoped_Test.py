@@ -2,7 +2,10 @@
 agreed with the projects that need them."""
 
 import asyncio
+import subprocess
+import sys
 import threading
+from pathlib import Path
 from types import SimpleNamespace
 
 from asgiref.sync import async_to_sync
@@ -762,6 +765,19 @@ class FlowTests(ScopedBase):
         self.assertFalse(flow.check(step, product, user)[0])
         ROLES['ana', 'two', CHANGE] = True
         self.assertTrue(flow.check(step, product, user)[0])
+
+
+class EarlyImportTests(SimpleTestCase):
+    def test_imported_before_the_registry_is_ready(self):
+        """As an AppConfig that registers sources, lists or authorizations."""
+        code = ('import django.conf; django.conf.settings.configure();'
+                'import djgentelella.scoped, djgentelella.lov;'
+                'import djgentelella.authorization, djgentelella.datasources.base;'
+                'import djgentelella.datasources.export;'
+                'import djgentelella.datasources.breaks')
+        result = subprocess.run([sys.executable, '-c', code], capture_output=True,
+                                text=True, cwd=Path(__file__).parents[2])
+        self.assertEqual(result.returncode, 0, result.stderr[-2000:])
 
 
 class ScopedCheckTests(SimpleTestCase):

@@ -481,6 +481,23 @@ Every endpoint calls ``has_permission`` and answers **403** when it says no;
 an unknown source is a 404, bad parameters a 400 and a source that cannot read
 its rows now (``DataSourceUnavailable``) a 503 -- or the 502/504 it carries.
 
+Rows of a scope
+---------------
+
+``ModelDataSource(..., scope_field='laboratory__organization')`` limits the rows to
+those of the scope of the request (:doc:`scoped_permissions`), as ``site_field`` does
+with the Site: none without a scope, or with one of another model.
+``scope_field={'lab.organization': 'laboratory__organization', 'lab.laboratory':
+'laboratory'}`` chooses the path by the model of the scope, ``'pk'`` is the row itself,
+and ``scope_global=True`` adds the rows with none. It limits rows; **who may read them
+there is said by the permissions**: with the scope in the URL, anyone can name another.
+
+The URLs can go under a prefix, ``path('org/<int:org_pk>/',
+include('djgentelella.datasources.urls'))``. With ``GT_DATASOURCE_URL_KWARGS =
+['org_pk']`` the template tags, the facets and the tables of a page under it use it
+(``datasource_url(name, endpoint, request)``). ``gt_datasource_url``, ``gt_facets`` and
+``gt_facet_chips`` take the context of the template. Designs and flows are by Site.
+
 Computed columns
 ----------------
 

@@ -51,7 +51,10 @@ The order
    about in the context of the request, so it does not escape its restrictions. Then
    the providers with ``global_scope = True`` get ``scope=None``, also without a
    context. Then the other backends -- unless ``GT_SCOPE_FALLBACK = False`` and the
-   question is about an object that knows where it is: then it is denied.
+   question is about an object that knows where it is: then it is denied, and
+   ``global_scope`` does not count there either. A project whose own middleware
+   fills ``user._perm_cache`` with the roles of the URL needs it: ``ModelBackend``
+   would grant them on an object of another context.
 
 A ``False`` also takes away what groups and direct permissions give: a provider that
 inherits by set (the nearest role, whole) counts them before denying.

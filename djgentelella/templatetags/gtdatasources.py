@@ -17,41 +17,40 @@ optional ``params`` is a base parameter document (a dict) they all start from.
 import json
 
 from django import template
-from django.urls import reverse
 from django.utils.html import format_html, format_html_join
 
+from djgentelella.datasources.base import datasource_url
 from djgentelella.datasources.export import EXPORTERS, available_formats
 
 register = template.Library()
 
 
-@register.simple_tag
-def gt_datasource_url(name, endpoint=''):
-    """The url of a source (``endpoint=''``) or of one of its endpoints."""
-    if endpoint:
-        return reverse('gtdatasource-' + endpoint, args=[name])
-    return reverse('gtdatasource', args=[name])
+@register.simple_tag(takes_context=True)
+def gt_datasource_url(context, name, endpoint=''):
+    """The url of a source (``endpoint=''``) or of one of its endpoints, under the
+    prefix of the page (``GT_DATASOURCE_URL_KWARGS``)."""
+    return datasource_url(name, endpoint, context.get('request'))
 
 
-def _widget(widget, name, group, params, **attrs):
+def _widget(context, widget, name, group, params, **attrs):
     extra = format_html_join('', ' data-{}="{}"',
                              [(key, value) for key, value in attrs.items() if value])
     if params:
         extra = format_html('{} data-params="{}"', extra, json.dumps(params))
     return format_html('<div data-widget="{}" data-url="{}" data-group="{}"{}></div>',
-                       widget, gt_datasource_url(name), group or '', extra)
+                       widget, gt_datasource_url(context, name), group or '', extra)
 
 
-@register.simple_tag
-def gt_facets(name, columns, group='', params=None):
+@register.simple_tag(takes_context=True)
+def gt_facets(context, name, columns, group='', params=None):
     """The facets side panel over ``columns`` (comma separated)."""
-    return _widget('GTFacets', name, group, params, columns=columns)
+    return _widget(context, 'GTFacets', name, group, params, columns=columns)
 
 
-@register.simple_tag
-def gt_facet_chips(name, columns, group='', params=None):
+@register.simple_tag(takes_context=True)
+def gt_facet_chips(context, name, columns, group='', params=None):
     """The smart filter chips over ``columns`` (comma separated)."""
-    return _widget('GTFacetChips', name, group, params, columns=columns)
+    return _widget(context, 'GTFacetChips', name, group, params, columns=columns)
 
 
 @register.simple_tag(takes_context=True)
@@ -68,4 +67,4 @@ def gt_datasource_export(context, name, formats=None, group='', params=None):
             else ','.join(sorted(EXPORTERS))
     elif not isinstance(formats, str):
         formats = ','.join(formats)
-    return _widget('GTDataSourceExport', name, group, params, formats=formats)
+    return _widget(context, 'GTDataSourceExport', name, group, params, formats=formats)

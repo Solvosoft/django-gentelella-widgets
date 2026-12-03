@@ -591,7 +591,7 @@ def grid_page_context(build, request, url, *, form_class=None, columns=None,
             'columns': [dict(column, editable=False) for column in
                         source_tables.visible_columns(build, hidden)],
         }
-        config.update(source_tables.facets_config(build, datasource_url))
+        config.update(source_tables.facets_config(build, datasource_url, request))
         return {'b': build, 'cells': [], 'allowed': allowed,
                 'config': json_config(build.id + '_gtconfig', config)}
     state = GridState(build, request)
