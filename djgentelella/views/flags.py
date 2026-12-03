@@ -35,7 +35,7 @@ def _square_viewbox(viewbox):
     clip path's coordinates and the visible area in the same system, which is
     what lets the circle below be the inscribed one whatever the source ratio.
     """
-    _min_x, _min_y, width, height = (float(n) for n in viewbox.split())
+    min_x, min_y, width, height = (float(n) for n in viewbox.split())
     side = min(width, height)
     return (min_x + (width - side) / 2, min_y + (height - side) / 2, side)
 

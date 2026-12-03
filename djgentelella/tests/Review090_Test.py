@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from django import forms
+from django.apps.registry import Apps
 from django.contrib.sites.models import Site
 from django.db import connection, models
 from django.test import (
@@ -47,7 +48,8 @@ class Cleared(models.Model):
 
     class Meta:
         app_label = 'demoapp'
-        managed = False
+        # Not one of the project: others go through all of them.
+        apps = Apps()
 
 
 RULES = [When('flag').equals('no').hide('number', clear=True),
