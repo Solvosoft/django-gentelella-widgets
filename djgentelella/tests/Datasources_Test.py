@@ -12,7 +12,7 @@ from django.contrib.auth.models import AnonymousUser, Permission
 from django.contrib.sites.models import Site
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection
-from django.db.models import F
+from django.db.models import F, Q
 from django.test import RequestFactory, TestCase, override_settings, tag
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
@@ -916,10 +916,10 @@ class SourcesTest(DataSourceFixture, TestCase):
 
     def test_site_q_rule(self):
         q = ds_base.site_q(None, field='country')
-        self.assertEqual(q, ds_base.Q(country__isnull=True))
+        self.assertEqual(q, Q(country__isnull=True))
         q = ds_base.site_q(self.cr, field='country')
-        self.assertEqual(q, ds_base.Q(country=self.cr)
-                         | ds_base.Q(country__isnull=True))
+        self.assertEqual(q, Q(country=self.cr)
+                         | Q(country__isnull=True))
 
     def test_current_site_from_the_request(self):
         # The Site rule (djgentelella.sites): request.site when it is a Site row.
