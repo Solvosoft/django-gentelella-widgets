@@ -22,6 +22,8 @@ from djgentelella.datasources.base import (
 )
 from djgentelella.designs import publishing
 from djgentelella.fields.lov import LOVChoiceField, LOVIntegerChoiceField
+from djgentelella.forms.dynamic import When
+from djgentelella.forms.dynamic_server import DynamicActionsSerializerMixin
 from djgentelella.forms.forms import GTForm
 from djgentelella.lov import get_lov, get_lovs, register_lov, unregister_lov
 from djgentelella.lov_store import (
@@ -363,6 +365,24 @@ class StoredLovFormTests(LovBase):
         with self.assertRaises(LookupError):
             ProductForm({'name': 'one'}).is_valid()
 
+    def test_the_current_value_of_another_parent(self):
+        self.lov(site=self.site_a)
+        self.lov('sl.child', self.site_a, depends_on=['p'], entries=entries(
+            'a', parents={'p': 'one'}))
+
+        class Child(GTForm, forms.Form):
+            dynamic_actions_server = True
+            dynamic_actions = [When('lock').equals('1').disable('p')]
+            p = LOVChoiceField('sl.x')
+            lock = forms.CharField(required=False)
+            c = LOVChoiceField('sl.child', keep_current=True)
+
+        for data, valid in (({'p': 'two', 'c': 'a'}, False),
+                            ({'p': 'one', 'c': 'a'}, True),
+                            ({'p': 'two', 'c': 'a', 'lock': '1'}, True)):
+            form = Child(data, initial={'p': 'one', 'c': 'a'}, request=self.request())
+            self.assertEqual(form.is_valid(), valid, (data, form.errors))
+
     def test_an_integer_and_keeping_the_current(self):
         class Numbers(GTForm, forms.Form):
             size = LOVIntegerChoiceField('sl.n', required=False, keep_current=True)
@@ -418,6 +438,27 @@ class SerializerTests(LovBase):
         for value, valid in (('b', True), ('a', False)):
             found = self.serializer({'description': value}, product, partial=True)
             self.assertEqual(found.is_valid(), valid)
+
+    def test_the_current_value_of_another_parent(self):
+        product = Product.objects.create(name='one', description='a', price=1)
+        for data, partial, valid in (
+                ({'name': 'two', 'description': 'a', 'price': 1}, False, False),
+                ({'name': 'two'}, True, False), ({'price': 2}, True, True),
+                ({'name': 'one'}, True, True),
+                ({'name': 'two', 'description': 'b'}, True, True)):
+            found = self.serializer(data, product, partial=partial)
+            self.assertEqual(found.is_valid(), valid, (data, found.errors))
+
+    def test_a_parent_a_rule_does_not_take(self):
+        class Ruled(DynamicActionsSerializerMixin, ProductSerializer):
+            dynamic_actions = [When('price').equals('9').disable('name')]
+
+        product = Product.objects.create(name='one', price=1)
+        for value, valid in (('b', False), ('a', True)):
+            found = Ruled(product, data={'name': 'two', 'description': value,
+                                         'price': '9'},
+                          context={'request': self.request()})
+            self.assertEqual(found.is_valid(), valid, found.errors)
 
     def test_the_current_value_is_kept_and_no_other(self):
         product = Product.objects.create(name='gone', price=1)
@@ -554,6 +595,16 @@ class StoredLovScreenTests(LovBase):
             found.update({'entries-%d-%s' % (index, key): value
                           for key, value in row.items()})
         return found
+
+    def test_a_long_one_is_edited_as_json(self):
+        row = self.lov(site=self.site_a, entries=entries(
+            *['v%d' % index for index in range(400)]))
+        self.assertContains(self.open('gt_lovs_edit', row.pk), 'name="long-entries"')
+        data = {**self.data(name='sl.x'), 'long-entries': json.dumps(entries('k'))}
+        self.assertEqual(self.open('gt_lovs_edit', row.pk, data=data).status_code, 302)
+        row.refresh_from_db()
+        self.assertEqual(row.entries, entries('k'))
+        self.assertNotContains(self.open('gt_lovs_edit', row.pk), 'long-entries')
 
     def test_make_and_edit_one(self):
         response = self.open('gt_lovs_add', data=self.data(

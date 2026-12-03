@@ -34,8 +34,18 @@
 
     function readRows(id, node) {
         // With its facets, and without losing its javascript.
-        if (node.gtregion && node.gtregion.fetchData) { node.gtregion.fetchData(); return true; }
-        if (node.gtregion && node.gtregion.reload) { node.gtregion.reload(); return true; }
+        var asked = null;
+        if (node.gtregion && node.gtregion.fetchData) {
+            asked = node.gtregion.fetchData();
+        } else if (node.gtregion && node.gtregion.reload) {
+            asked = node.gtregion.reload();
+        }
+        if (asked && typeof asked.finally === 'function') {
+            // Not asked again while it answers.
+            busy[id] = true;
+            asked.catch(function () { wait[id] = Date.now() + 60000; }).finally(function () { delete busy[id]; });
+        }
+        if (node.gtregion && (node.gtregion.fetchData || node.gtregion.reload)) { return true; }
         if (typeof window.gtdesign_reload_data === 'function' && window.gtdesign_reload_data(id, node)) { return true; }
         return false;
     }

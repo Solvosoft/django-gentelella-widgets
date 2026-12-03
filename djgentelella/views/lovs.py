@@ -10,6 +10,7 @@ or with ``djgentelella.change_global_lov`` besides.
 import json
 
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -114,6 +115,20 @@ class EntryForm(GTForm, forms.Form):
         return data
 
 
+class EntriesForm(GTForm, forms.Form):
+    """The values of a long list, as JSON: one field each is more than Django takes in
+    a post (``DATA_UPLOAD_MAX_NUMBER_FIELDS``)."""
+
+    entries = JSONText(list, label=gettext_lazy('Values'), help_text=gettext_lazy(
+        'As JSON: [{"value": "cr", "label": "Costa Rica"}]'),
+        widget=genwidgets.Textarea(attrs={'rows': 20}))
+
+
+def as_json(row):
+    limit = settings.DATA_UPLOAD_MAX_NUMBER_FIELDS
+    return limit is not None and (len(row.entries or []) + EXTRA_ROWS) * 5 + 30 > limit
+
+
 EntryFormSet = forms.formset_factory(EntryForm, extra=EXTRA_ROWS, can_delete=True,
                                      max_num=lov_store.MAX_ENTRIES + EXTRA_ROWS,
                                      absolute_max=lov_store.MAX_ENTRIES + EXTRA_ROWS)
@@ -170,13 +185,19 @@ def lov_edit(request, pk=None):
         else get_object_or_404(scope_rows(request), pk=pk)
     posted = request.POST if request.method == 'POST' else None
     form = ListOfValuesForm(posted, instance=row)
-    formset = EntryFormSet(posted, prefix='entries', initial=[
+    long = EntriesForm(posted, prefix='long', initial={'entries': row.entries}) \
+        if as_json(row) else None
+    initial = [
         {'value': entry['value'], 'label': entry['label'],
          'parents': entry.get('parents') or '', 'enabled': entry.get('enabled', True)}
-        for entry in row.entries or []])
-    if posted is not None and form.is_valid() and formset.is_valid():
+        for entry in row.entries or []]
+    formset = EntryFormSet(posted, prefix='entries', initial=initial) \
+        if long is None else None
+    if posted is not None and form.is_valid() and (
+            formset if long is None else long).is_valid():
         row = form.save(commit=False)
-        row.entries = entries_of(formset)
+        row.entries = entries_of(formset) if long is None \
+            else long.cleaned_data['entries']
         row.updated_by = request.user
         errors = lov_store.lov_errors(row.as_data(), site=row.site, user=request.user)
         if scope_rows(request).filter(name=row.name).exclude(pk=row.pk).exists():
@@ -190,7 +211,7 @@ def lov_edit(request, pk=None):
             messages.success(request, _('The list was saved.'))
             return redirect('gt_lovs_edit', pk=row.pk)
     return render(request, 'gentelella/lovs/form.html', {
-        'form': form, 'formset': formset, 'row': row})
+        'form': form, 'formset': formset, 'long': long, 'row': row})
 
 
 @login_required

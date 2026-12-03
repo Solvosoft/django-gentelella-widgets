@@ -82,7 +82,10 @@ class LOVFieldMixin:
             return values
         for param in self.lov.depends_on:
             name = self.parents.get(param, param)
-            if form.is_bound:
+            if form.is_bound and name in (getattr(form, '_gt_effective', None) or {}):
+                # A rule does not take what was sent.
+                value = form._gt_effective[name]
+            elif form.is_bound:
                 field = form.fields.get(name)
                 key = form.add_prefix(name)
                 if field is not None:
@@ -97,11 +100,27 @@ class LOVFieldMixin:
             values[param] = _parent_value(value)
         return values
 
+    def parents_changed(self):
+        """Whether a parent has another value than the one of the form."""
+        form = self._form()
+        values = self.parent_values()
+        for param, value in values.items():
+            name = self.parents.get(param, param)
+            if name not in form.fields:
+                continue
+            before = _parent_value(form.get_initial_for_field(form.fields[name], name))
+            if ('' if before is None else str(before)) != (
+                    '' if value is None else str(value)):
+                return True
+        return False
+
     def valid_value(self, value):
         form = self._form()
         if self.keep_current and form is not None and self.name:
             initial = form.get_initial_for_field(self, self.name)
-            if initial not in (None, '') and str(_parent_value(initial)) == str(value):
+            if initial not in (None, '') and \
+                    str(_parent_value(initial)) == str(value) and \
+                    not self.parents_changed():
                 return True
         try:
             return self.lov.contains(value, self.parent_values(),

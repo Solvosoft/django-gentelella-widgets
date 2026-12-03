@@ -430,6 +430,9 @@ def dynamic_attrs(form, rules):
         'data-gt-dynamic-prefix': form.prefix or '',
         'data-gt-dynamic-fields': json.dumps(list(form.fields)),
     }
+    if getattr(form, 'dynamic_actions_server', False):
+        # The browser does as the server: every rule on each change.
+        attrs['data-gt-dynamic-server'] = '1'
     if any('server' in action for rule in serialized for action in rule['actions']):
         try:
             attrs['data-gt-dynamic-url'] = reverse('gt-dynamic-action')

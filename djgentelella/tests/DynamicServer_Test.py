@@ -2,11 +2,12 @@
 again (E5)."""
 
 import json
+from types import SimpleNamespace
 
 from django import forms
 from django.contrib.auth.models import AnonymousUser, Permission, User
 from django.contrib.sites.models import Site
-from django.http import HttpResponse
+from django.http import HttpResponse, QueryDict
 from django.test import RequestFactory, SimpleTestCase, TestCase
 from django.urls import reverse
 from rest_framework import serializers
@@ -250,6 +251,56 @@ class ModelServerTests(TestCase):
                          ['description'])
         self.assertTrue(self.serializer(name='told', price='1', description='d')
                         .is_valid())
+
+    def test_a_value_as_its_field_reads_it(self):
+        class Tax(DynamicActionsSerializerMixin, serializers.Serializer):
+            dynamic_actions = [rule(['has'], 'is_checked', act('require', 'tax', 'ok')),
+                               rule(['size'], 'equals', act('hide', 'tax'), value=1)]
+            has = serializers.BooleanField(required=False)
+            size = serializers.IntegerField(required=False)
+            tax = serializers.CharField(required=False, allow_blank=True)
+            ok = serializers.BooleanField(required=False)
+
+        for has in (True, 'true', 1, 'on'):
+            for rest, wrong in (({}, {'tax', 'ok'}), ({'tax': ' ', 'ok': False},
+                                                      {'tax', 'ok'}),
+                                ({'tax': 'x', 'ok': True}, set())):
+                found = Tax(data={'has': has, **rest})
+                found.is_valid()
+                self.assertEqual(set(found.errors), wrong, (has, rest))
+        for size in (1, '1', '01'):
+            found = Tax(data={'size': size, 'tax': 'sent'})
+            self.assertTrue(found.is_valid())
+            self.assertNotIn('tax', found.validated_data)
+
+    def test_what_drf_takes_for_one_not_sent(self):
+        class Flags(DynamicActionsSerializerMixin, serializers.Serializer):
+            dynamic_actions = [rule(['name'], 'equals', act('hide', 'on', 'many'),
+                                    value='x')]
+            name = serializers.CharField()
+            on = serializers.BooleanField(default=True)
+            many = serializers.ListField(child=serializers.CharField(), default=list)
+
+        data = QueryDict('name=x&on=false&many=a&many=b')
+        for instance in (SimpleNamespace(name='a', on=True, many=['z']), None):
+            found = Flags(instance, data=data)
+            self.assertTrue(found.is_valid(), found.errors)
+            self.assertEqual(dict(found.validated_data), {'name': 'x'})
+
+    def test_what_a_new_one_keeps_is_the_default_of_the_model(self):
+        class Own(DynamicActionsSerializerMixin, serializers.ModelSerializer):
+            dynamic_actions = [
+                rule(['name'], 'equals', act('hide', 'status'), value='x'),
+                rule(['status'], 'equals', act('require', 'description'),
+                     value='draft')]
+
+            class Meta:
+                model = Product
+                fields = ['name', 'status', 'description']
+
+        found = Own(data={'name': 'x', 'status': 'active'})
+        found.is_valid()
+        self.assertEqual(list(found.errors), ['description'])
 
     def test_a_patch_reads_the_instance(self):
         self.product.name = 'told'

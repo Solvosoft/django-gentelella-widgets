@@ -23,16 +23,18 @@ import datetime
 import json
 import math
 import re
+from contextlib import contextmanager
 from decimal import Decimal, InvalidOperation
 
 from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import FieldDoesNotExist, ValidationError
-from django.db import connections
+from django.db import connection, connections, transaction
 from django.db.models import (
     Avg, Case, Count, DateField, DecimalField, F, FloatField, IntegerField, Max,
     Min, Q, Sum, Value, When,
 )
+from django.db.models.expressions import OrderBy
 from django.db.models.functions import (
     Coalesce, TruncDay, TruncMonth, TruncQuarter, TruncWeek, TruncYear,
 )
@@ -628,8 +630,21 @@ def aggregate_expr(colmap, spec):
     return '%s__%s' % (name, fn), FUNCTIONS[fn](name)
 
 
+@contextmanager
+def safe_read():
+    """Read so that an error of the database (a computed number it cannot hold) does
+    not spoil the transaction of the request."""
+    if connection.in_atomic_block:
+        with transaction.atomic():
+            yield
+    else:
+        yield
+
+
 #: How many levels of ``break``.
 MAX_BREAKS = 3
+#: How many aggregates of each.
+MAX_BREAK_AGGREGATES = 10
 
 
 def check_break(colmap, item, index=0):
@@ -640,10 +655,12 @@ def check_break(colmap, item, index=0):
         raise ValidationError(_('Each break must be an object.'))
     group = group_expr(colmap, {'column': item.get('column'),
                                 'period': item.get('period')}, index)
-    if not group[3].sortable:
+    if not group[3].sortable or group[3].kind == 'json':
         raise ValidationError(_('Column %(column)s is not %(what)s.') % {
             'column': group[1], 'what': 'sortable'})
     specs = item.get('aggregates') or []
+    if isinstance(specs, list) and len(specs) > MAX_BREAK_AGGREGATES:
+        raise ValidationError(_('At most %d aggregates.') % MAX_BREAK_AGGREGATES)
     if not isinstance(specs, list):
         raise ValidationError(_('"%s" must be a list.') % 'aggregates')
     found = []
@@ -658,18 +675,28 @@ def check_break(colmap, item, index=0):
 
 
 def break_ordering(colmap, breaks, ordering):
-    """``ordering`` with the columns of ``breaks`` first, in the direction
-    ``ordering`` has for them."""
+    """``(first, rest)``: what orders the groups of ``breaks`` -- each in the
+    direction ``ordering`` has for its column --, as ``order_by`` takes it, and what
+    is left of ``ordering`` for the rows of a group."""
     if len(breaks) > MAX_BREAKS:
         raise ValidationError(_('At most %d breaks.') % MAX_BREAKS)
-    first = []
+    first, names = [], set()
     for index, item in enumerate(breaks):
-        name = check_break(colmap, item, index)[0][1]
-        if name not in [found.lstrip('-') for found in first]:
-            first.append('-' + name if '-' + name in ordering else name)
-    names = {found.lstrip('-') for found in first}
-    return first + [item for item in ordering
-                    if not isinstance(item, str) or item.lstrip('-') not in names]
+        _alias, name, expr, column, period = check_break(colmap, item, index)[0]
+        down = '-' + name in ordering
+        if period is not None:
+            # The group, not the date: the rows of a month may have another order.
+            first.append(OrderBy(expr, descending=down))
+            continue
+        if name in names:
+            continue
+        names.add(name)
+        first += ordering_args(colmap, ['-' + name if down else name])
+        if column.kind == 'fk':
+            # Two of the same name are two groups.
+            first.append(OrderBy(F(name)))
+    return first, [item for item in ordering
+                   if not isinstance(item, str) or item.lstrip('-') not in names]
 
 
 # Private aliases kept for callers that import them under these names.
@@ -717,10 +744,11 @@ def apply_params_over(source, request, params, colmap, *, searched=None):
     def is_pk(item):
         return isinstance(item, str) and item.lstrip('-') == 'pk'
 
-    ordering = params['ordering']
+    first, ordering = [], params['ordering']
     if params.get('break'):
-        ordering = break_ordering(colmap, params['break'], ordering)
-    order = ordering_args(colmap, [item for item in ordering if not is_pk(item)])
+        first, ordering = break_ordering(colmap, params['break'], ordering)
+    order = first + ordering_args(
+        colmap, [item for item in ordering if not is_pk(item)])
     order += [item for item in ordering if is_pk(item)]
     if not order and getattr(source, 'keep_ordering', False):
         # A queryset that comes ordered (the rows of a viewset).

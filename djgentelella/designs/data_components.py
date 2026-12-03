@@ -33,6 +33,7 @@ import copy
 
 from django.apps import apps
 from django.core.exceptions import PermissionDenied
+from django.db import DataError
 from django.db.models import F
 from django.template.loader import render_to_string
 from django.urls import NoReverseMatch, reverse
@@ -47,6 +48,7 @@ from rest_framework.exceptions import PermissionDenied as APIPermissionDenied
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.datasources.base import datasource_url as source_url
 from djgentelella.datasources.base import get_datasource
+from djgentelella.datasources.query import safe_read
 from djgentelella.datasources.export import FORMAT_ORDER, available_formats
 from djgentelella.designs import (
     computed, conditions, factories, format, pipeline, row_buttons, source_tables,
@@ -1368,10 +1370,11 @@ def stat_page_context(build, request, url=''):
         return None
     context = {'b': build, 'preview': False, 'template': STAT_TEMPLATE, 'url': url}
     try:
-        context['stat'] = factories.stat_value(build, request)
+        with safe_read():
+            context['stat'] = factories.stat_value(build, request)
     except (PermissionDenied, APIPermissionDenied):
         return None
-    except APIException:
+    except (APIException, DataError):
         context['stat'] = {'value': None, 'previous': None, 'change': None,
                            'error': _('The value could not be computed.')}
     return context

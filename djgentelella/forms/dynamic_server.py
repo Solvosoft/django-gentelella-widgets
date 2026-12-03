@@ -50,6 +50,9 @@ def _equals(expected, value):
         return str(value).lower() == str(expected).lower()
     if isinstance(expected, bool) and str(value).lower() in ('true', 'false'):
         return str(value).lower() == str(expected).lower()
+    if isinstance(value, (Decimal, float)) and not isinstance(expected, bool):
+        # 9.00 is 9: the field reads it with its decimals.
+        return _number(value) is not None and _number(value) == _number(expected)
     return str('' if value is None else value) == str(
         '' if expected is None else expected)
 
@@ -87,13 +90,13 @@ def condition_holds(trigger, expected, value):
     return False
 
 
-def field_states(rules, values, kept, names):
+def field_states(rules, values, kept, names, every=None):
     """``{field: {'hidden', 'disabled', 'required', 'clear'}}`` of the fields
     the rules -- dicts, as the browser gets them -- say something of.
 
     ``values`` are what was sent and ``kept`` what each field keeps when it is
-    not taken; ``names``, the fields there are. The last rule wins, as in the
-    browser.
+    not taken; ``names``, the fields there are (``every``: those of ``"*"``). The
+    last rule wins, as in the browser.
     """
     names = list(names)
     states = {}
@@ -117,7 +120,8 @@ def field_states(rules, values, kept, names):
                 action = item['action'] if holds else _INVERSE[item['action']]
                 fields = item.get('fields') or []
                 if '*' in fields:
-                    fields = [name for name in names if name not in rule['when']]
+                    fields = [name for name in (names if every is None else every)
+                              if name not in rule['when']]
                 for name in fields:
                     if name in names:
                         _apply(found.setdefault(name, {}), action,
@@ -174,7 +178,9 @@ class DynamicActionsFormMixin:
             values[name] = kept[name] if field.disabled else \
                 field.widget.value_from_datadict(
                     self.data, self.files, self.add_prefix(name))
-        states = field_states(rules, values, kept, self.fields)
+        states = field_states(rules, values, kept, self.fields,
+                              wild(self.fields, self.fields))
+        self._gt_effective = effective(states, kept)
         for name, state in states.items():
             field = self.fields[name]
             self._gt_changed[name] = (field.disabled, field.required)
@@ -240,12 +246,15 @@ class DynamicActionsSerializerMixin:
                 # A many-to-many: its manager.
                 kept[name] = list(current.all()) if hasattr(current, 'all') \
                     else current
-            elif field.default is not serializers.empty and \
-                    not callable(field.default):
-                kept[name] = field.default
-            values[name] = data.get(name) if name in data else (
+            else:
+                kept[name] = _default_of(self, field)
+            values[name] = _sent(field, data, name) if name in data else (
                 kept.get(name) if self.partial else None)
-        states = field_states(rules, values, kept, names)
+        for name in {name for rule in rules for name in rule['when']} & set(names):
+            # As the field reads it: "true" and 1 are True.
+            values[name] = _read(self.fields[name], values[name])
+        states = field_states(rules, values, kept, names, wild(self.fields, names))
+        self._gt_effective = effective(states, kept)
         taken = data.copy()
         before, errors = {}, {}
         for name, state in states.items():
@@ -255,8 +264,9 @@ class DynamicActionsSerializerMixin:
                 taken.pop(name, None)
                 field.required = False
             elif state.get('required'):
-                value = plain(values.get(name))
-                if value in (None, '') or value == []:
+                value = plain(_read(field, values.get(name)))
+                if value in (None, '') or value == [] or \
+                        isinstance(field, serializers.BooleanField) and not value:
                     errors[name] = [_('This field is required.')]
         if errors:
             raise serializers.ValidationError(errors)
@@ -272,7 +282,8 @@ class DynamicActionsSerializerMixin:
             field = self.fields[name]
             if state.get('clear'):
                 found[field.source] = _empty(model, field)
-            elif instance is None:
+            else:
+                # Nor what DRF takes for one that was not sent.
                 found.pop(field.source, None)
             value = found.get(field.source) if state.get('clear') or instance is None \
                 else kept.get(name)
@@ -280,6 +291,57 @@ class DynamicActionsSerializerMixin:
             if error:
                 raise serializers.ValidationError({'non_field_errors': [error]})
         return found
+
+
+def _sent(field, data, name):
+    """The raw value of ``name``: all of them for a field of many in a form."""
+    if hasattr(data, 'getlist') and isinstance(field, (
+            serializers.ManyRelatedField, serializers.ListField,
+            serializers.MultipleChoiceField)):
+        return data.getlist(name)
+    return data.get(name)
+
+
+def _read(field, value):
+    """``value`` as ``field`` reads it, or as it is when it does not."""
+    if value is None or value == '':
+        return value
+    if isinstance(field, serializers.CharField) and isinstance(value, str):
+        return value.strip() if field.trim_whitespace else value
+    if not isinstance(field, (
+            serializers.BooleanField, serializers.IntegerField, serializers.FloatField,
+            serializers.DecimalField, serializers.ChoiceField,
+            serializers.RelatedField)):
+        return value
+    try:
+        return plain(field.to_internal_value(value))
+    except Exception:  # noqa: BLE001 -- it is refused where the field is validated
+        return value
+
+
+def _default_of(serializer, field):
+    """What a new row has when ``field`` is not taken."""
+    if field.default is not serializers.empty:
+        return None if callable(field.default) else field.default
+    model = getattr(getattr(serializer, 'Meta', None), 'model', None)
+    try:
+        found = model._meta.get_field(field.source)
+        return found.get_default() if found.has_default() else None
+    except Exception:  # noqa: BLE001 -- not a field of the model
+        return None
+
+
+def effective(states, kept):
+    """``{field: value}`` of what is not taken: what each will have."""
+    return {name: None if state.get('clear') else plain(kept.get(name))
+            for name, state in states.items() if dropped(state)}
+
+
+def wild(fields, names):
+    """What ``"*"`` is: not the hidden inputs, as in the browser."""
+    return [name for name in names
+            if not getattr(getattr(fields[name], 'widget', None), 'is_hidden', False)
+            and not isinstance(fields[name], serializers.HiddenField)]
 
 
 def _empty(model, field):

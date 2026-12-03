@@ -104,6 +104,10 @@
         this.prefix = marker.getAttribute('data-gt-dynamic-prefix') || '';
         this.fields = parseJSON(marker.getAttribute('data-gt-dynamic-fields'), []);
         this.url = marker.getAttribute('data-gt-dynamic-url');
+        this.server = marker.hasAttribute('data-gt-dynamic-server');
+        // What each field keeps when it is hidden or disabled, and the states of the rules.
+        this.kept = {};
+        this.states = {};
         this.scope = marker.tagName === 'FORM' ? this.marker : this.marker.closest('form');
         if (!this.scope.length) this.scope = this.marker.parent();
         // The depth of the change being handled while setValue() runs: the
@@ -216,11 +220,68 @@
                 setValue: function (name, v) { self.setValue(name, v, (depth || 0) + 1); }
             };
         },
-        state: function (rule) {
+        state: function (rule, states) {
             var self = this;
             return (rule.when || []).every(function (name) {
-                return test(rule.trigger, rule.value, self.value(name));
+                return test(rule.trigger, rule.value, self.server ? self.effective(name, states || self.states) : self.value(name));
             });
+        },
+        // The value a field will have (djgentelella.forms.dynamic_server).
+        effective: function (name, states) {
+            var state = states[name] || {};
+            if (!state.hidden && !state.disabled) return this.value(name);
+            if (state.clear) return null;
+            return Object.prototype.hasOwnProperty.call(this.kept, name) ? this.kept[name] : null;
+        },
+        // field_states() of the server: every rule, until they settle; the last wins.
+        settle: function () {
+            var self = this;
+            var states = {};
+            var rules = this.rules.filter(function (rule) { return CONDITIONS.indexOf(rule.trigger) !== -1; });
+            for (var pass = 0; pass < 10; pass++) {
+                var found = {};
+                rules.forEach(function (rule) {
+                    var holds = self.state(rule, states);
+                    var actions = rule.actions.filter(function (a) {
+                        return REVERSE[a.action] && a.action !== 'add_class' && a.action !== 'remove_class';
+                    });
+                    if (!holds) actions = actions.slice().reverse();
+                    actions.forEach(function (a) {
+                        var action = holds ? a.action : REVERSE[a.action];
+                        (a.fields || []).forEach(function (name) {
+                            var state = found[name] = found[name] || {};
+                            if (action === 'show' || action === 'hide') {
+                                state.hidden = action === 'hide';
+                                state.clear = !!(holds && a.clear) && state.hidden;
+                            } else if (action === 'enable' || action === 'disable') {
+                                state.disabled = action === 'disable';
+                            } else {
+                                state.required = action === 'require';
+                            }
+                        });
+                    });
+                });
+                var settled = JSON.stringify(found) === JSON.stringify(states);
+                states = found;
+                if (settled) break;
+            }
+            this.states = states;
+            Object.keys(states).forEach(function (name) {
+                var action = {fields: [name]};
+                var state = states[name];
+                if (state.hidden !== undefined) self.simple(state.hidden ? 'hide' : 'show', action);
+                if (state.disabled !== undefined) self.simple(state.disabled ? 'disable' : 'enable', action);
+                if (state.required !== undefined) self.simple(state.required ? 'require' : 'unrequire', action);
+            });
+            rules.forEach(function (rule) {
+                var classes = {actions: rule.actions.filter(function (a) {
+                    return a.action === 'add_class' || a.action === 'remove_class';
+                })};
+                if (classes.actions.length) self.applyReversible(classes, self.state(rule));
+            });
+        },
+        keep: function () {
+            this.kept = this.server ? this.collect() : {};
         },
         // Reversible actions: apply them, or their inverses in reverse order.
         applyReversible: function (rule, positive) {
@@ -343,10 +404,12 @@
         // Evaluates every condition (and on_load) without a user change.
         evaluate: function (initial) {
             var self = this;
+            if (initial !== 'same') this.keep();
+            if (this.server) this.settle();
             this.rules.forEach(function (rule) {
                 if (CONDITIONS.indexOf(rule.trigger) !== -1) {
-                    self.applyReversible(rule, self.state(rule));
-                } else if (initial && rule.trigger === 'on_load') {
+                    if (!self.server) self.applyReversible(rule, self.state(rule));
+                } else if (initial === true && rule.trigger === 'on_load') {
                     self.run(rule, rule.actions, null);
                 }
             });
@@ -369,6 +432,7 @@
                 return;
             }
             var chain = Promise.resolve(true);
+            if (this.server) this.settle();
             this.rules.forEach(function (rule) {
                 if ((rule.when || []).indexOf(name) === -1) return;
                 chain = chain.then(function (go) {
@@ -378,7 +442,7 @@
                     }
                     if (CONDITIONS.indexOf(rule.trigger) === -1) return true;
                     var positive = self.state(rule);
-                    self.applyReversible(rule, positive);
+                    if (!self.server) self.applyReversible(rule, positive);
                     if (!positive) return true;
                     var others = rule.actions.filter(function (a) { return !REVERSE[a.action]; });
                     return self.run(rule, others, event, depth);
@@ -394,7 +458,7 @@
                     } finally {
                         self.reverting = false;
                     }
-                    self.evaluate(false);
+                    self.evaluate('same');
                 } else {
                     self.previous[name] = self.value(name);
                 }

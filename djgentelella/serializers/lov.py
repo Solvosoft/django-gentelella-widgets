@@ -99,6 +99,38 @@ class LOVSerializerField(serializers.Field):
             return '' if self.allow_blank else None
         return super().run_validation(data)
 
+    def validate_empty_values(self, data):
+        # A PATCH that changes a parent alone: what it leaves has to be of it.
+        if data is serializers.empty and getattr(self.root, 'partial', False):
+            instance = self._instance()
+            current = getattr(instance, self.source, None) \
+                if instance is not None else None
+            if current not in (None, ''):
+                lov = self.get_lov()
+                parents = self._parents_sent(lov, instance)
+                if self._parents_changed(lov, instance, parents):
+                    self.to_internal_value(current)
+        return super().validate_empty_values(data)
+
+    def _parents_sent(self, lov, instance):
+        """``{parameter: value}`` the row will have."""
+        sent = getattr(self.parent, 'initial_data', None) or {}
+        kept = getattr(self.parent, '_gt_effective', None) or {}
+        parents = {}
+        for param in lov.depends_on:
+            name = self.lov_parents.get(param, param)
+            if name in kept:  # a rule does not take what was sent
+                parents[param] = kept[name]
+            elif hasattr(sent, 'get') and name in sent:
+                parents[param] = _plain(sent.get(name))
+            else:
+                parents[param] = _plain(getattr(instance, name, None))
+        return parents
+
+    def _parents_changed(self, lov, instance, parents):
+        return any(_text(value) != _text(self._parents_of(lov, instance)[param])
+                   for param, value in parents.items())
+
     def _instance(self):
         instance = getattr(self.parent, 'instance', None)
         return None if hasattr(instance, '__iter__') and not hasattr(
@@ -111,19 +143,13 @@ class LOVSerializerField(serializers.Field):
             self.refuse(data)
         instance = self._instance()
         current = getattr(instance, self.source, None) if instance is not None else None
-        if self.keep_current and current not in (None, '') and \
-                str(current) == str(data):
-            return current
         lov = self.get_lov()
         request = self.context.get('request')
-        sent = getattr(self.parent, 'initial_data', None) or {}
-        parents = {}
-        for param in lov.depends_on:
-            name = self.lov_parents.get(param, param)
-            if hasattr(sent, 'get') and name in sent:
-                parents[param] = _plain(sent.get(name))
-            else:
-                parents[param] = _plain(getattr(instance, name, None))
+        parents = self._parents_sent(lov, instance)
+        if self.keep_current and current not in (None, '') and \
+                str(current) == str(data) and \
+                not self._parents_changed(lov, instance, parents):
+            return current
         try:
             allowed = (request is None or lov.has_permission(request)) and \
                 lov.contains(data, parents, request)
@@ -141,6 +167,10 @@ class LOVSerializerField(serializers.Field):
     def refuse(self, value):
         raise serializers.ValidationError(
             self.error_messages['invalid_choice'] % {'value': value}, 'invalid_choice')
+
+
+def _text(value):
+    return '' if value is None else str(value)
 
 
 def _plain(value):

@@ -15,13 +15,14 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 from demoapp.models import Product, ProductCategory
 from djgentelella.datasources import api, export
 from djgentelella.datasources.base import (
-    FunctionDataSource, ModelDataSource, register_datasource, restricted,
+    Column, FunctionDataSource, ModelDataSource, register_datasource, restricted,
     unregister_datasource,
 )
-from djgentelella.datasources.breaks import break_groups
+from djgentelella.datasources.breaks import break_groups, comparable
 from djgentelella.datasources.computed import ComputedDataSource, with_computed
 from djgentelella.datasources.query import (
-    aggregate, apply_params, facets, pivot, selected_columns, serialize_rows,
+    aggregate, apply_params, check_break, facets, pivot, selected_columns,
+    serialize_rows,
     validate_params,
 )
 
@@ -307,6 +308,41 @@ class BreakTests(ComputedBase):
         groups = self.page(**{'break': [self.BREAK], 'search': 'Apple'})['break']
         self.assertEqual(self.titles(groups), [(0, 'Food', 1)])
         self.assertEqual(groups['total']['count'], 1)
+
+    def test_a_group_is_not_cut_by_the_one_above(self):
+        """Two levels, the first a month: its rows are not ordered by the day."""
+        for day, category in ((1, self.food), (2, self.tools), (3, self.food)):
+            Product.objects.create(name='N%d' % day, price=day, category=category,
+                                   available_since=date(2024, 5, day))
+        data = self.page(**{
+            'break': [{'column': 'available_since', 'period': 'month'},
+                      {'column': 'category'}],
+            'ordering': ['-name'],
+            'filters': [{'column': 'name', 'op': 'startswith', 'value': 'N'}]})
+        self.assertEqual([row['name'] for row in data['data']], ['N3', 'N1', 'N2'])
+        self.assertEqual([title[2] for title in self.titles(data['break'])], [3, 2, 1])
+
+    def test_two_of_the_same_name_are_two_groups(self):
+        twin = ProductCategory.objects.create(name='Food')
+        for index, category in enumerate((twin, self.food, twin, self.food)):
+            Product.objects.create(name='N%d' % index, price=1, category=category)
+        data = self.page(**{'break': [self.BREAK], 'ordering': ['name'], 'filters': [
+            {'column': 'name', 'op': 'startswith', 'value': 'N'}]})
+        self.assertEqual([row['name'] for row in data['data']],
+                         ['N1', 'N3', 'N0', 'N2'])
+
+    def test_what_a_database_does_not_tell_apart(self):
+        self.assertEqual(comparable(('Fóod ', 1), 'mysql'), ('food', 1))
+        self.assertEqual(comparable(('Fóod', 1), 'sqlite'), ('Fóod', 1))
+
+    def test_what_a_break_may_not_be(self):
+        colmap = {'data': Column('data', 'Data', 'json'),
+                  'name': Column('name', 'Name', 'string')}
+        with self.assertRaises(ValidationError):
+            check_break(colmap, {'column': 'data'})
+        with self.assertRaises(ValidationError):
+            check_break(colmap, {'column': 'name', 'aggregates': [
+                {'fn': 'count'}] * 11})
 
     def test_levels_and_periods(self):
         groups = self.page(**{'break': [

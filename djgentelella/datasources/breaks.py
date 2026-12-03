@@ -11,8 +11,10 @@ in both. They cost one query per level and one for the total.
 """
 
 import datetime
+import unicodedata
 
 from django.core.exceptions import ValidationError
+from django.db import connections
 from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -25,6 +27,17 @@ from .query import (
 
 #: Keys of one query: SQLite takes no deeper conditions.
 CHUNK = 100
+
+
+def comparable(key, vendor):
+    """``key`` as the database compares it: the collations of MySQL tell apart
+    neither case nor accents, and group such texts together."""
+    if vendor != 'mysql':
+        return key
+    return tuple(''.join(
+        char for char in unicodedata.normalize('NFKD', value.casefold())
+        if not unicodedata.combining(char)).rstrip() if isinstance(value, str)
+        else value for value in key)
 
 
 def _raw(value):
@@ -121,6 +134,7 @@ def break_groups(source, request, params, rows, *, queryset=None):
     if queryset is None:
         queryset = apply_params(source, request, params)
     groups, positions, of_rows = [], {}, []
+    vendor = connections[queryset.db].vendor
     by_level = []
     for depth in range(len(levels)):
         wanted = dict.fromkeys(row_key(levels[:depth + 1], row) for row in rows)
@@ -128,20 +142,22 @@ def break_groups(source, request, params, rows, *, queryset=None):
             raise ValidationError(
                 _('More than %(limit)d %(what)s: add a filter, or group by a column '
                   'with fewer values.') % {'limit': max_groups(), 'what': _('groups')})
-        by_level.append(_groups(queryset, levels[:depth + 1], specs[depth], wanted))
+        by_level.append({comparable(key, vendor): found for key, found in _groups(
+            queryset, levels[:depth + 1], specs[depth], wanted).items()})
     labels = []
     for depth, (_alias, name, _expr, column, period) in enumerate(levels):
-        values = {key[depth] for key in by_level[depth]}
+        values = {row_key(levels, row)[depth] for row in rows}
         labels.append({} if period else value_labels(
             source, request, column, list(values), queryset.model))
     for row in rows:
         indexes = []
         for depth, level in enumerate(levels):
             key = row_key(levels[:depth + 1], row)
-            if (depth, key) not in positions:
-                count, values = by_level[depth].get(key, (0, {}))
+            same = comparable(key, vendor)
+            if (depth, same) not in positions:
+                count, values = by_level[depth].get(same, (0, {}))
                 value, period = key[depth], level[4]
-                positions[depth, key] = len(groups)
+                positions[depth, same] = len(groups)
                 if value is None:
                     display = _('Empty')
                 elif period:
@@ -150,7 +166,7 @@ def break_groups(source, request, params, rows, *, queryset=None):
                     display = str(labels[depth].get(value, value))
                 groups.append({'level': depth, 'key': list(key), 'display': display,
                                'count': count, 'aggregates': values})
-            indexes.append(positions[depth, key])
+            indexes.append(positions[depth, same])
         of_rows.append(indexes)
     total = {}
     for found in specs:

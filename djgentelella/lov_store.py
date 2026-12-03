@@ -19,6 +19,7 @@ without the list (:class:`LOVUnavailable`, a 404). Nothing in them is code.
 between Sites and databases, with the translations of their labels.
 """
 
+import json
 import re
 
 from django.contrib.auth.models import Permission
@@ -76,7 +77,8 @@ SCHEMA = {
         'page_size': {'type': 'integer', 'minimum': 1, 'maximum': 200},
         'enabled': {'type': 'boolean'},
         'translations': {'type': 'object', 'additionalProperties': {
-            'type': 'object', 'additionalProperties': {'type': 'string'}}},
+            'type': 'object', 'additionalProperties': {
+                'type': 'string', 'maxLength': 1000}}},
     },
 }
 
@@ -293,6 +295,8 @@ def lov_errors(data, path='$', site=None, user=None):
     data. With ``user``, its data source and its permissions are ones that user
     may use."""
     errors = list(validate(data, SCHEMA, path))
+    if not errors and '\\u0000' in json.dumps(data, default=str):
+        errors.append(Error(path, _('a text has a null character')))
     if errors:
         return errors
     # What that user may do there, not in the Site of the request.

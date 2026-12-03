@@ -50,6 +50,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
+from rest_framework.validators import UniqueValidator
 
 from djgentelella.jsonutils import loads as json_loads
 from djgentelella.pagination import GTLimitOffsetPagination
@@ -389,12 +390,18 @@ def _lov_field(build, name, read=False):
         return None
     model_field = build.model._meta.get_field(name)
     integer = field_kind(build.model, name) == 'integer'
+    validators = []
+    if not read:
+        # What the field of the model has, that the declared one would lose.
+        validators = list(model_field.validators)
+        if model_field.unique:
+            validators.append(UniqueValidator(build.model._default_manager.all()))
     return LOVSerializerField(
         options['lov'], parents=options.get('parents'),
         coerce=int if integer else None, read_only=read,
         **({} if read else {
             'required': not (model_field.blank or model_field.has_default()),
-            'allow_null': model_field.null,
+            'allow_null': model_field.null, 'validators': validators,
             'allow_blank': model_field.blank and not integer}))
 
 
@@ -1132,7 +1139,8 @@ def _make_stat_view(build):
     def list_view(self, request, *args, **kwargs):
         return Response(stat_value(build, request))
 
-    return type(class_name(build, 'StatViewSet'), (viewsets.ViewSet,), {
+    return type(class_name(build, 'StatViewSet'), (
+            SafeParsersMixin, viewsets.ViewSet), {
         '__module__': __name__,
         'authentication_classes': (SessionAuthentication,),
         'permission_classes': (AllPermissionByAction,),

@@ -56,6 +56,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import DataError
 from django.db.models import Avg, Count, F, Max, Min, Q, Sum
 from django.template.loader import render_to_string
 from django.utils import formats, timezone
@@ -1044,10 +1045,11 @@ class MetricsComponent(RegionComponent):
         try:
             source, _hidden = computed_source(
                 build, region_source(build, rctx.request), rctx.request)
-            cards = metric_values(build, source, rctx.request,
-                                  query.apply_params(source, rctx.request, {}))
+            with query.safe_read():
+                cards = metric_values(build, source, rctx.request,
+                                      query.apply_params(source, rctx.request, {}))
             unavailable = False
-        except (APIException, PermissionDenied, DjangoValidationError):
+        except (APIException, PermissionDenied, DjangoValidationError, DataError):
             cards, unavailable = [], True
         context.update(cards=cards, unavailable=unavailable,
                        cards_html=render_cards(build, cards))

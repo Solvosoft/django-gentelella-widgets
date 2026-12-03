@@ -1,8 +1,10 @@
 """Reading the body of a request."""
 
+from django.db import DataError
 from django.utils.translation import gettext as _
-from rest_framework.exceptions import ParseError
+from rest_framework.exceptions import ParseError, ValidationError
 from rest_framework.parsers import JSONParser
+from rest_framework.permissions import SAFE_METHODS
 
 
 class SafeJSONParser(JSONParser):
@@ -23,3 +25,9 @@ class SafeParsersMixin:
     def get_parsers(self):
         return [SafeJSONParser() if type(parser) is JSONParser else parser
                 for parser in super().get_parsers()]
+
+    def handle_exception(self, exc):
+        if isinstance(exc, DataError) and self.request.method in SAFE_METHODS:
+            # A computed number the database cannot hold.
+            exc = ValidationError({'detail': _('A value is out of range.')})
+        return super().handle_exception(exc)

@@ -63,6 +63,8 @@ def resolve_refresh(rctx, props, path, nodes):
                        % (item.get('node'),))
         if event == 'event' and not item.get('name'):
             rctx.error(at + '.name', _('an event needs its name'))
+        if event == 'event' and item.get('name') == 'gtdesign:refreshed':
+            rctx.error(at + '.name', _('what is drawn again would draw itself again'))
         for name in item['nodes']:
             component = components.get(nodes.get(name))
             if component is None or not component.refreshable:

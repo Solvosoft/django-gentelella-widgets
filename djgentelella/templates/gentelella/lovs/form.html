@@ -9,6 +9,7 @@
       {% csrf_token %}
       {{ form }}
       <h4>{% trans 'Values' %}</h4>
+      {% if long %}{{ long }}{% else %}
       {{ formset.management_form }}
       {{ formset.non_form_errors }}
       <table class="table table-sm">
@@ -25,6 +26,7 @@
         {% endfor %}
         </tbody>
       </table>
+      {% endif %}
       <button class="btn btn-success">{% trans 'Save' %}</button>
       <a class="btn btn-secondary" href="{% url 'gt_lovs' %}">{% trans 'Back' %}</a>
     </form>
