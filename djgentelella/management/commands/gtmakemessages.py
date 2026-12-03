@@ -14,9 +14,12 @@ command, and ``--no-obsolete`` then deletes their translations:
   at the template.
 
 The ``django`` domain is the plain ``makemessages``. ``make messages`` runs it
-from the ``djgentelella`` directory.
+on the ``djgentelella`` directory with ``--root``, from another one: Celery puts
+the current directory first in ``sys.path``, and from ``djgentelella`` its
+``markdown.py`` would hide the Markdown library.
 """
 
+import os
 import re
 import shutil
 from fnmatch import fnmatchcase
@@ -61,7 +64,21 @@ class Command(makemessages.Command):
     help = (makemessages.Command.help + ' For djangojs, pg_gettext() is a keyword '
             'and the inline <script> blocks of templates are read too.')
 
+    def add_arguments(self, parser):
+        super().add_arguments(parser)
+        parser.add_argument('--root', help='The directory to run on (the '
+                            'current one by default).')
+
     def handle(self, *args, **options):
+        before = os.getcwd()
+        if options.get('root'):
+            os.chdir(options['root'])
+        try:
+            return self.run_here(*args, **options)
+        finally:
+            os.chdir(before)
+
+    def run_here(self, *args, **options):
         if options.get('domain') != 'djangojs':
             return super().handle(*args, **options)
         self.xgettext_options = self.xgettext_options + ['--keyword=pg_gettext']

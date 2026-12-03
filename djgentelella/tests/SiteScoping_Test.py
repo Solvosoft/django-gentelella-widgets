@@ -14,7 +14,8 @@ from django.core.cache import cache
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.template import Context, Template
-from django.test import RequestFactory, TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings, \
+    skipUnlessDBFeature
 
 from djgentelella import sites as gt_sites
 from djgentelella.checks import check_sites_installed
@@ -492,6 +493,7 @@ class SiteSettingsTest(TestCase):
         clean_cache(['scoped_title'], site=self.site_a)
         self.assertEqual(get_settings('scoped_title', site=self.site_a), 'Raw')
 
+    @skipUnlessDBFeature('supports_partial_indexes')
     def test_unique_key_per_site(self):
         GentelellaSettings.objects.create(key='scoped_u', value='g')
         GentelellaSettings.objects.create(key='scoped_u', value='a', site=self.site_a)

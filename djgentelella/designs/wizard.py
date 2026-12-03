@@ -63,6 +63,7 @@ from rest_framework import viewsets
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.renderers import JSONRenderer
 
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.designs import pipeline
 from djgentelella.designs.builds import DataBuild
@@ -281,7 +282,7 @@ def site_allows(build, obj, request):
     return queryset.exists()
 
 
-class WizardViewSet(viewsets.ViewSet):
+class WizardViewSet(SafeParsersMixin, viewsets.ViewSet):
     """The endpoint of a ``wizard`` node: ``POST`` runs a step, ``GET``
     resumes a draft (``?draft=<id>``) or goes back to the page."""
 

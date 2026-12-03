@@ -528,6 +528,8 @@ def resolve_page(page):
     language, which the errors and the labels of the builds are written in
     and which picks the page's translations (``document["translations"]``):
     one resolution per language.
+    A resolution is kept ``GT_DESIGNS_RESOLVE_TTL`` seconds: what it names -- a
+    flow, a page -- may be taken away without the document changing.
     ``page.document`` is read only when the cache misses, so the page may come
     with it deferred.
 
@@ -547,10 +549,12 @@ def resolve_page(page):
     key = (page.hash, page.site_id, allow_templates, allow_js,
            registry.generation(), exposure.generation(), get_language(),
            pipeline.generation(), default_context_class())
+    ttl, now = conf.resolve_ttl(), time.monotonic()
     with _cache_lock:
-        if key in _cache:
+        entry = _cache.get(key)
+        if entry is not None and entry[0] > now:
             _cache.move_to_end(key)
-            return _cache[key]
+            return entry[1]
     result = resolve(page.document, allow_templates=allow_templates,
                      allow_js=allow_js,
                      site=page.site if page.site_id is not None else None)
@@ -561,7 +565,7 @@ def resolve_page(page):
         # What it lacks -- a flow, a page it links to -- may be published later.
         return result
     with _cache_lock:
-        _cache[key] = result
+        _cache[key] = (now + ttl, result)
         while len(_cache) > max(conf.cache_size(), 1):
             _cache.popitem(last=False)
     return result

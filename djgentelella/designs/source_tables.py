@@ -33,6 +33,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.jsonutils import loads as json_loads
 from djgentelella.datasources import query
 from djgentelella.datasources.api import _int
@@ -186,7 +187,7 @@ def facets_config(build, datasource_url=None):
     return {'datasource_url': datasource_url, 'group': 'gtdesign:%s' % build.id}
 
 
-class SourceRowsMixin:
+class SourceRowsMixin(SafeParsersMixin):
     """What both endpoints share: the build of the node, its permissions,
     the source and the columns the request sees.
 

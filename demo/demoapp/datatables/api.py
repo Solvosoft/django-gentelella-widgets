@@ -1,6 +1,7 @@
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets
 from rest_framework.filters import SearchFilter, OrderingFilter
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.pagination import GTLimitOffsetPagination
 from rest_framework.response import Response
 
@@ -9,7 +10,7 @@ from .serializer import PersonFilterSet
 from ..models import Person
 
 
-class PersonViewSet(viewsets.ModelViewSet):
+class PersonViewSet(SafeParsersMixin, viewsets.ModelViewSet):
     # permission_classes = (IsAuthenticated,)
     # authentication_classes = (TokenAuthentication,)
     serializer_class = serializer.PersonDataTableSerializer

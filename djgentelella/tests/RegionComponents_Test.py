@@ -475,7 +475,7 @@ class CalendarTests(RegionBase):
         sql = [item['sql'] for item in queries.captured_queries
                if 'demoapp_meetup' in item['sql']]
         self.assertEqual(len(sql), 1, sql)
-        self.assertIn('"starts_at" <', sql[0])
+        self.assertIn('%s <' % connection.ops.quote_name('starts_at'), sql[0])
         self.assertIn('LIMIT', sql[0])
 
     def test_a_range_is_required(self):

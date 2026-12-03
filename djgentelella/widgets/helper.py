@@ -1,11 +1,12 @@
 from rest_framework import permissions
 from rest_framework import viewsets
 
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.models import Help
 from djgentelella.serializers.helper import HelperSerializer
 
 
-class HelperWidgetView(viewsets.ModelViewSet):
+class HelperWidgetView(SafeParsersMixin, viewsets.ModelViewSet):
     serializer_class = HelperSerializer
     queryset = Help.objects.all()
     permission_classes = [permissions.IsAuthenticated,

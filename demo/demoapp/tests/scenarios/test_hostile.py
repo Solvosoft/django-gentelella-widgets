@@ -2,7 +2,6 @@
 
 import json
 import logging
-import traceback
 
 from django.test import tag
 from django.urls import reverse
@@ -14,7 +13,7 @@ from .base import HOST_A, ScenarioCase, endpoint, nodes, plain_urls
 # What each query and body is: numbers no database takes, NULs, deep JSON,
 # wrong types, columns that do not exist.
 BIG = '9' * 40
-DEEP = '[' * 2000 + ']' * 2000
+DEEP = '[' * 100000
 #: Query parameters the package reads, with values nobody types.
 QUERIES = [
     {'limit': BIG}, {'offset': BIG, 'limit': '10'}, {'length': BIG, 'start': BIG},
@@ -51,15 +50,6 @@ KNOWN = {
 }
 
 
-def is_drf_recursion(exc_info):
-    """Whether it is DRF's own ``JSONParser``: it lets the ``RecursionError``
-    of a body nested too deep out (Python 3.11 reads less depth than 3.13)."""
-    if not exc_info or not issubclass(exc_info[0], RecursionError):
-        return False
-    return any(frame.filename.endswith('rest_framework/parsers.py')
-               for frame in traceback.extract_tb(exc_info[2]))
-
-
 @tag('scenarios')
 class HostileRequestTests(ScenarioCase):
     @classmethod
@@ -73,9 +63,6 @@ class HostileRequestTests(ScenarioCase):
             response = getattr(self.client, method)(
                 url, *args, headers={'host': HOST_A}, **kwargs)
             status = response.status_code
-            if status == 500 and is_drf_recursion(
-                    getattr(response, 'exc_info', None)):
-                return
         except Exception as error:  # noqa: BLE001 -- the report names it
             status = type(error).__name__
         if status not in KNOWN.get(url, ()) and (

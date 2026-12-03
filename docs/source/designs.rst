@@ -1715,6 +1715,7 @@ Setting                         Default    Meaning
 ``GT_DESIGNS_ALLOW_JS``         ``False``  ``assets.js`` may reach the page
 ``GT_DESIGNS_LOGIN_REQUIRED``   ``True``   pages need a signed-in user
 ``GT_DESIGNS_CACHE_SIZE``       ``128``    resolved pages kept per process
+``GT_DESIGNS_RESOLVE_TTL``      ``300``    seconds a process keeps a resolved page
 ``GT_DESIGNS_TRUST_TTL``        ``60``     seconds the publisher's trust is
                                            kept per process
 ``GT_DESIGNS_BASE_TEMPLATE``    see text   what ``gtdesigns/page.html``

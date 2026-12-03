@@ -10,12 +10,13 @@ from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.response import Response
 
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.permission_management import AllPermissionByAction, \
     AnyPermissionByAction
 
 
-class BaseObjectManagement(viewsets.ModelViewSet):
+class BaseObjectManagement(SafeParsersMixin, viewsets.ModelViewSet):
     serializer_class = {
         'list': None,
         'create': None,
@@ -55,6 +56,18 @@ class BaseObjectManagement(viewsets.ModelViewSet):
                     'recordsFiltered': queryset.count(),
                     'draw': self.request.GET.get('draw', 1)}
         return Response(self.get_serializer(response).data)
+
+    def get_save_kwargs(self, serializer, action):
+        """What ``serializer.save()`` gets besides the data sent, in a create
+        or an update (``action``): the owner, the tenant... Never from the
+        body. A subclass adds to ``super().get_save_kwargs(...)``."""
+        return {}
+
+    def perform_create(self, serializer):
+        serializer.save(**self.get_save_kwargs(serializer, 'create'))
+
+    def perform_update(self, serializer):
+        serializer.save(**self.get_save_kwargs(serializer, 'update'))
 
     # Declared even though it only delegates: it is the hook a subclass
     # overrides, and keeping it here puts it next to list() where it is looked
@@ -153,15 +166,12 @@ class BaseInlineObjectManagement(BaseObjectManagement):
         queryset = super().get_queryset()
         return queryset.filter(**{self.parent_field: self.get_parent_object()})
 
-    # Identical on purpose, and kept as two separate hooks because that is what
-    # a subclass overrides: both re-pin the parent from the URL and never from
-    # the payload, so an update cannot move a child under a different parent by
-    # posting another parent id.
-    def perform_create(self, serializer):
-        serializer.save(**{self.parent_field: self.get_parent_object()})
-
-    def perform_update(self, serializer):
-        serializer.save(**{self.parent_field: self.get_parent_object()})
+    # Both re-pin the parent from the URL and never from the payload, so an
+    # update cannot move a child under a different parent by posting another
+    # parent id.
+    def get_save_kwargs(self, serializer, action):
+        return {**super().get_save_kwargs(serializer, action),
+                self.parent_field: self.get_parent_object()}
 
     def get_serializer_context(self):
         context = super().get_serializer_context()

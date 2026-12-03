@@ -9,7 +9,7 @@ import json
 import sys
 import types
 from decimal import Decimal
-from unittest import mock
+from unittest import mock, skipUnless
 
 from django.contrib.auth import get_user_model
 from django.contrib.sites.models import Site
@@ -152,6 +152,8 @@ class DataSourceProposalTests(TestCase):
         self.assertEqual(len(body['data']), 2)
         self.assertEqual((body['truncated'], body['limit']), (True, 2))
 
+    @skipUnless(connection.vendor in ('postgresql', 'sqlite'),
+                'query_timeout has no limit on other databases')
     def test_the_query_timeout(self):
         with self.assertRaises(DataSourceUnavailable) as raised:
             with query_timeout(0.05):
@@ -163,6 +165,8 @@ class DataSourceProposalTests(TestCase):
             cursor.execute('SELECT 1')
             self.assertEqual(cursor.fetchone()[0], 1)
 
+    @skipUnless(connection.vendor in ('postgresql', 'sqlite'),
+                'query_timeout has no limit on other databases')
     def test_the_api_answers_504_past_the_timeout(self):
         register_datasource(SlowSource(Product, name='w34.slow', perms=[],
                                        fields=['name']))

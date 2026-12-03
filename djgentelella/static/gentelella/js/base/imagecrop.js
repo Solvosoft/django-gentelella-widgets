@@ -27,6 +27,13 @@ function gt_image_crop(instance) {
             if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
             editor.classList.add('d-none');
         };
+        var clear = function () {
+            close();
+            original = null;
+            result.classList.add('d-none');
+            preview.removeAttribute('src');
+        };
+        if (input.form) input.form.addEventListener('reset', clear);
         var open = function (file) {
             close();
             original = file;
@@ -44,12 +51,14 @@ function gt_image_crop(instance) {
 
         input.addEventListener('change', function () {
             var file = input.files && input.files[0];
-            if (!file || input.dataset.gtCropped === '1') {
+            if (input.dataset.gtCropped === '1') {
                 input.dataset.gtCropped = '';
                 return;
             }
-            if (!/^image\//.test(file.type)) {
-                close();  // not an image: the server answers why
+            if (!file || !/^image\//.test(file.type)) {
+                // Nothing chosen (the picker was cancelled), or not an image:
+                // the server answers why. Nothing of the last one is left.
+                clear();
                 return;
             }
             Promise.all([

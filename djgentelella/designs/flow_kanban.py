@@ -55,6 +55,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.designs.builds import DataBuild
 from djgentelella.designs.components import Endpoint, RuntimeComponent
 from djgentelella.designs.data_components import (
@@ -462,7 +463,7 @@ class CommentForm(forms.Form):
                                                            'class': 'form-control'}))
 
 
-class FlowKanbanViewSet(viewsets.ViewSet):
+class FlowKanbanViewSet(SafeParsersMixin, viewsets.ViewSet):
     """The endpoint of one ``flow_kanban`` node: the build :meth:`get_build`
     answers. Every object is looked up in :func:`board_queryset`; anything
     outside it is a 404."""

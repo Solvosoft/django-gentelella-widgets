@@ -4,6 +4,7 @@ import copy
 import json
 from pathlib import Path
 from types import SimpleNamespace
+import time
 from unittest import mock
 
 from django.contrib.auth.models import Permission, User
@@ -359,6 +360,22 @@ class EngineTests(DesignState, TestCase):
             expose(Country)  # what is exposed is part of the key
             engine.resolve_page(page)
             self.assertEqual(spy.call_count, 3)
+
+    def test_a_resolution_expires(self):
+        page = Page.objects.create(path='old', document=design(), is_published=True)
+        with mock.patch.object(engine, 'resolve', wraps=engine.resolve) as spy:
+            engine.resolve_page(page)
+            engine.resolve_page(page)
+            self.assertEqual(spy.call_count, 1)
+            with mock.patch.object(engine.time, 'monotonic',
+                                   return_value=time.monotonic() + 301):
+                engine.resolve_page(page)
+            self.assertEqual(spy.call_count, 2)
+            with override_settings(GT_DESIGNS_RESOLVE_TTL=0):
+                engine.clear_cache()
+                engine.resolve_page(page)
+                engine.resolve_page(page)
+            self.assertEqual(spy.call_count, 4)
 
     def test_cache_is_bounded(self):
         with override_settings(GT_DESIGNS_CACHE_SIZE=2):

@@ -15,6 +15,8 @@ class CardList {
   }
 
   async fetchData() {
+    // A slow answer does not replace the one of a later request.
+    const current = this.request = (this.request || 0) + 1;
     try {
         const queryParams = new URLSearchParams({
             page: this.page,
@@ -27,6 +29,7 @@ class CardList {
         if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
 
         const data = await response.json();
+        if (current !== this.request) return;
         this.template =  data.template || this.template;
         this.totalPages = data.totalPages || 1;
         this.recordsTotal = data.recordsTotal || 0;

@@ -208,9 +208,9 @@ JS_IGNORE = --ignore 'static/vendors/*' --ignore '*.min.js' \
 	--ignore 'static/gentelella/js/base.js' --ignore 'tests/*'
 
 messages:
-	cd djgentelella && python ../demo/manage.py gtmakemessages --all --no-obsolete \
+	cd demo && python manage.py gtmakemessages --root ../djgentelella --all --no-obsolete \
 		--ignore 'tests/*' --ignore 'static/*'
-	cd djgentelella && python ../demo/manage.py gtmakemessages -d djangojs --all \
+	cd demo && python manage.py gtmakemessages --root ../djgentelella -d djangojs --all \
 		--no-obsolete $(JS_IGNORE)
 
 trans:

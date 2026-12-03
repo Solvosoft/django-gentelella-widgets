@@ -1,6 +1,31 @@
 Changelog
 ===========
 
+0.9.0 (unreleased)
+--------------------
+
+New features
+""""""""""""""""""
+
+* ``BaseObjectManagement.get_save_kwargs(serializer, action)``: what a create
+  or an update saves besides the data sent.
+* ``djgentelella.parsers.SafeParsersMixin``: a JSON body nested too deep is a
+  400. The viewsets of djgentelella have it.
+* ``GT_DESIGNS_RESOLVE_TTL`` (300 seconds): a resolved page expires, so one
+  that names a flow or a page that was taken away is noticed.
+* The names used by generated code are public and tested
+  (see *Public names for generated code*).
+
+Bugs fixed
+""""""""""""""""""
+
+* ``BaseViewSetWithLogs`` passes ``get_log_related_objects()`` to the trash,
+  and the deletion and its log entry are one transaction.
+* A slow answer no longer replaces a later one in the cards and in the search
+  of an address; the image crop forgets the last image when the picker is
+  cancelled, the form is reset or the file is not an image; the modals of LOV
+  widgets that are gone are removed.
+
 0.8.0 (2026-11-26)
 --------------------
 

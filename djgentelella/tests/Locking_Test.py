@@ -282,7 +282,8 @@ class LockingFormTests(TestCase):
         self.assertNotIn('django_admin_log', sql)
         self.assertNotIn('django_content_type', sql)
         # The row read again (and the country of the select).
-        self.assertEqual(sql.count('FROM "demoapp_person"'), 1)
+        self.assertEqual(sql.count(
+            'FROM %s' % connection.ops.quote_name('demoapp_person')), 1)
 
     def test_without_a_version(self):
         form = LockedPersonForm(instance=self.person)

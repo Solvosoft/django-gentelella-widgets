@@ -62,3 +62,44 @@ jobs:
         cd ..
         # every label, the same command as `make test`
         make test
+
+  # SQLite hides what PostgreSQL refuses (a NUL in a text, a bigint out of
+  # range) and has no row locks: the races are only tested here.
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: demo
+          POSTGRES_PASSWORD: demo
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DB_ENGINE: postgres
+      DB_PASSWORD: demo
+
+    steps:
+    - uses: actions/checkout@v5
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.13'
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install -r test_requirements.txt
+        pip install "psycopg[binary]>=3.2"
+    - name: Compile translations
+      run: |
+        sudo apt-get install -y gettext
+        make trans
+    - name: Run Tests
+      run: |
+        cd demo/
+        python manage.py createbasejs
+        python manage.py loaddevstatic
+        cd ..
+        make test

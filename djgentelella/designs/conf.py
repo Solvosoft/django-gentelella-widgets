@@ -19,6 +19,9 @@
     still hold ``gtdesigns.publish_template`` / ``publish_js``): a permission
     taken away from them reaches the pages already served within this time.
     ``0`` checks it on every request.
+``GT_DESIGNS_RESOLVE_TTL`` (300)
+    How many seconds a process keeps a resolved page: a flow or a page it
+    names and that was taken away is noticed within this time.
 ``GT_DESIGNS_BASE_TEMPLATE`` (``'gentelella/base.html'``)
     The template ``gtdesigns/page.html`` extends.
 ``GT_DESIGNS_PAGE_CONTEXT`` (``None``)
@@ -60,6 +63,10 @@ def login_required():
 
 def cache_size():
     return int(getattr(settings, 'GT_DESIGNS_CACHE_SIZE', 128))
+
+
+def resolve_ttl():
+    return float(getattr(settings, 'GT_DESIGNS_RESOLVE_TTL', 300))
 
 
 def trust_ttl():

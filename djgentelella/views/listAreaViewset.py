@@ -7,10 +7,11 @@ from rest_framework.filters import SearchFilter, OrderingFilter
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet
 
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.serializers.paginators import PageListPagination
 
 
-class ListAreaViewset(mixins.ListModelMixin, GenericViewSet):
+class ListAreaViewset(SafeParsersMixin, mixins.ListModelMixin, GenericViewSet):
     DISTRIBUTE = {
         '1': ('', 'p-3'),
         '1/1': ('col-md-6', 'col-md-6 p-3 p-md-0'),

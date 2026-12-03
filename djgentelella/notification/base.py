@@ -7,6 +7,7 @@ from rest_framework.viewsets import GenericViewSet
 from rest_framework.response import Response
 
 from rest_framework.permissions import IsAuthenticated
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.models import Notification
 from djgentelella.notification.serializer import (
@@ -45,7 +46,7 @@ class NotificacionAPIView(
         return super().get_serializer_class()
 
 
-class NotificationViewSet(viewsets.ModelViewSet):
+class NotificationViewSet(SafeParsersMixin, viewsets.ModelViewSet):
     serializer_class = NotificationDataTableSerializer
     permission_classes = (IsAuthenticated,)
     pagination_class = GTLimitOffsetPagination

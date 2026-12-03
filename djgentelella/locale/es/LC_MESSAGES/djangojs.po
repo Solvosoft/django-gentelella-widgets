@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 11:21-0600\n"
+"POT-Creation-Date: 2026-12-02 17:39-0600\n"
 "PO-Revision-Date: 2026-10-29 12:00-0600\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -100,7 +100,7 @@ msgstr "Usuario"
 #: async_notification/templates/async_notification/newsletter_template.html:78
 #: static/gentelella/js/designs/data_components.js:116
 #: static/gentelella/js/designs/data_components.js:226
-#: static/gentelella/js/obj_api_management.js:443
+#: static/gentelella/js/obj_api_management.js:448
 msgid "Actions"
 msgstr "Acciones"
 
@@ -126,7 +126,7 @@ msgstr "No hay notificaciones seleccionadas"
 #: static/gentelella/js/base/digital_signature.js:964
 #: static/gentelella/js/base/digital_signature.js:1015
 #: static/gentelella/js/obj_api_management.js:109
-#: static/gentelella/js/obj_api_management.js:549
+#: static/gentelella/js/obj_api_management.js:554
 msgid "Success"
 msgstr "Éxito"
 
@@ -174,10 +174,10 @@ msgstr "Aceptar"
 #: static/gentelella/js/obj_api_management.js:118
 #: static/gentelella/js/obj_api_management.js:127
 #: static/gentelella/js/obj_api_management.js:155
-#: static/gentelella/js/obj_api_management.js:420
-#: static/gentelella/js/obj_api_management.js:423
-#: static/gentelella/js/obj_api_management.js:791
-#: static/gentelella/js/obj_api_management.js:795
+#: static/gentelella/js/obj_api_management.js:425
+#: static/gentelella/js/obj_api_management.js:428
+#: static/gentelella/js/obj_api_management.js:796
+#: static/gentelella/js/obj_api_management.js:800
 msgid "Error"
 msgstr "Error"
 
@@ -466,11 +466,11 @@ msgstr "¿Problemas de conexión?"
 msgid "Select or write a value"
 msgstr "Seleccione o escriba un valor"
 
-#: static/gentelella/js/base/formwidgets.js:190
+#: static/gentelella/js/base/formwidgets.js:191
 msgid "The text is too long for a QR code."
 msgstr "El texto es demasiado largo para un código QR."
 
-#: static/gentelella/js/base/formwidgets.js:277
+#: static/gentelella/js/base/formwidgets.js:278
 msgid "The camera could not be opened."
 msgstr "No se pudo abrir la cámara."
 
@@ -515,7 +515,7 @@ msgstr "Exportar"
 
 #: static/gentelella/js/base/gt_facets.js:483
 #: static/gentelella/js/datatables.js:254
-#: static/gentelella/js/obj_api_management.js:585
+#: static/gentelella/js/obj_api_management.js:590
 msgid "Clear Filters"
 msgstr "Limpiar filtros"
 
@@ -527,12 +527,12 @@ msgstr "Editar esta ayuda"
 msgid "Write the help for this field"
 msgstr "Escriba la ayuda de este campo"
 
-#: static/gentelella/js/base/lovpopup.js:106
+#: static/gentelella/js/base/lovpopup.js:114
 #, javascript-format
 msgid "Page %s"
 msgstr "Página %s"
 
-#: static/gentelella/js/base/lovpopup.js:112
+#: static/gentelella/js/base/lovpopup.js:120
 msgid "The list could not be loaded."
 msgstr "No se pudo cargar la lista."
 
@@ -757,7 +757,7 @@ msgid "Edit"
 msgstr "Editar"
 
 #: static/gentelella/js/designs/interactive_grid.js:391
-#: static/gentelella/js/obj_api_management.js:619
+#: static/gentelella/js/obj_api_management.js:624
 msgid "Delete"
 msgstr "Eliminar"
 
@@ -889,23 +889,23 @@ msgstr "Recargar el formulario con los datos actuales"
 msgid "Keep my changes on screen"
 msgstr "Mantener mis cambios en pantalla"
 
-#: static/gentelella/js/obj_api_management.js:462
+#: static/gentelella/js/obj_api_management.js:467
 msgid "This Object"
 msgstr "Este objeto"
 
-#: static/gentelella/js/obj_api_management.js:575
+#: static/gentelella/js/obj_api_management.js:580
 msgid "Create"
 msgstr "Crear"
 
-#: static/gentelella/js/obj_api_management.js:597
+#: static/gentelella/js/obj_api_management.js:602
 msgid "Detail"
 msgstr "Detalles"
 
-#: static/gentelella/js/obj_api_management.js:608
+#: static/gentelella/js/obj_api_management.js:613
 msgid "Update"
 msgstr "Actualizar"
 
-#: static/gentelella/js/obj_api_management.js:801
+#: static/gentelella/js/obj_api_management.js:806
 msgid ""
 "There was a problem performing your request. Please try again later or "
 "contact the administrator."

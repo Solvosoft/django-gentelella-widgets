@@ -47,9 +47,11 @@ class DropMarkitupColumnsTestCase(TransactionTestCase):
         with connection.cursor() as cursor:
             for column in ('_content_rendered', '_resume_rendered'):
                 cursor.execute(
-                    "ALTER TABLE %s ADD COLUMN %s text NOT NULL DEFAULT ''" % (
+                    'ALTER TABLE %s ADD COLUMN %s text NOT NULL%s' % (
                         connection.ops.quote_name(self.table),
-                        connection.ops.quote_name(column)))
+                        connection.ops.quote_name(column),
+                        # MySQL takes no default for a text, and needs none.
+                        '' if connection.vendor == 'mysql' else " DEFAULT ''"))
 
     def run_migration(self):
         with connection.schema_editor() as schema_editor:

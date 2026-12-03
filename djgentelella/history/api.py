@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.contrib.admin.models import LogEntry, ADDITION, CHANGE, DELETION
+from django.db import router, transaction
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.authentication import SessionAuthentication
@@ -112,14 +113,19 @@ class BaseViewSetWithLogs(AuthAllPermBaseObjectManagement):
 
     def perform_destroy(self, instance):
         instance = self.get_object()
-        if self.should_log(instance):
-            self._add_log(instance, DELETION, None, _('Deleted'))
+        # Both or neither: an entry of a deletion that failed is a lie.
+        with transaction.atomic(using=router.db_for_write(type(instance))):
+            if self.should_log(instance):
+                self._add_log(instance, DELETION, None, _('Deleted'))
 
-        # Soft-deletable instances record who threw them away.
-        if isinstance(instance, DeletedWithTrash):
-            instance.delete(user=self.request.user)
-        else:
-            super().perform_destroy(instance)
+            # Soft-deletable instances record who threw them away, and what
+            # they belong to: a trash scoped by those objects shows them.
+            if isinstance(instance, DeletedWithTrash):
+                instance.delete(
+                    user=self.request.user,
+                    related_objects=self.get_log_related_objects(instance))
+            else:
+                super().perform_destroy(instance)
 
 
 class HistoryViewSet(AuthAllPermBaseObjectManagement):

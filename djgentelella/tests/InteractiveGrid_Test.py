@@ -712,7 +712,10 @@ class GridQueryCountTests(GridTestCase):
                      '_version': object_version(obj)} for obj in
                     Product.objects.filter(name__startswith='N').order_by('pk')[:count]]
 
-        self.assertEqual(self.count(creates(1)), self.count(creates(10)))
+        one, ten = self.count(creates(1)), self.count(creates(10))
+        # Without the pks of a bulk insert (MySQL), each row is inserted alone.
+        bulk = connection.features.can_return_rows_from_bulk_insert
+        self.assertEqual(ten - one, 0 if bulk else 9)
         # One DELETE per table while nothing listens to the deletes of the
         # model. djgentelella.flows listens to the models its flows run on
         # (watch_deletes), and an earlier test may have published one on

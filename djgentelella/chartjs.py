@@ -35,6 +35,7 @@ new charts in the Chart.js 4 vocabulary.
 
 from rest_framework import serializers, viewsets
 from rest_framework.response import Response
+from djgentelella.parsers import SafeParsersMixin
 
 #: Dataset keys Chart.js 3 renamed. Applied by :meth:`BaseChartGetter.get_data`.
 LEGACY_DATASET_KEYS = {'steppedLine': 'stepped'}
@@ -288,7 +289,7 @@ class ScatterSerializer(serializers.Serializer):
     options = OptionsSerializer(required=True)
 
 
-class BaseChartGetter(viewsets.ViewSet):
+class BaseChartGetter(SafeParsersMixin, viewsets.ViewSet):
     serializer_class = ChartSerializer
 
     #: Read straight from ``get_<name>()`` into ``options``.

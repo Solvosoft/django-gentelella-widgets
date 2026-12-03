@@ -7,6 +7,7 @@ leaks the platform-wide count into a scoped listing.
 """
 
 import json
+from unittest import mock
 
 from django.contrib.admin.models import ADDITION, DELETION, LogEntry
 from django.contrib.auth import get_user_model
@@ -14,7 +15,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.test import APIClient
 
 from demoapp.models import Customer
@@ -159,6 +160,12 @@ class HistoryEndpointTestCase(TestCase):
         self.assertEqual(response.json()['recordsFiltered'], 0)
 
 
+class CustomerNameSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Customer
+        fields = ['name', 'phone_number', 'email']
+
+
 class FakeRequest:
     method = 'DELETE'
     path = '/probe/'
@@ -206,6 +213,38 @@ class BaseViewSetWithLogsTestCase(TestCase):
             content_type=ContentType.objects.get_for_model(Customer),
             object_id=self.customer.pk)
         self.assertEqual(trash.deleted_by, self.user)
+
+    def test_the_trash_knows_what_the_object_belongs_to(self):
+        viewset = self.make_viewset(
+            get_log_related_objects=lambda instance: [self.user])
+        viewset.perform_destroy(self.customer)
+        trash = Trash.objects.get(
+            content_type=ContentType.objects.get_for_model(Customer),
+            object_id=self.customer.pk)
+        relation = trash.gt_relations.get()
+        self.assertEqual(relation.object_id, self.user.pk)
+
+    def test_a_deletion_that_fails_leaves_no_entry(self):
+        viewset = self.make_viewset()
+        with mock.patch.object(Customer, 'delete', side_effect=RuntimeError):
+            with self.assertRaises(RuntimeError):
+                viewset.perform_destroy(self.customer)
+        self.assertFalse(LogEntry.objects.filter(action_flag=DELETION).exists())
+
+    def test_save_kwargs_reach_the_serializer(self):
+        viewset = self.make_viewset(
+            get_save_kwargs=lambda serializer, action: {'name': action})
+        serializer = CustomerNameSerializer(data={
+            'name': 'sent', 'phone_number': '9', 'email': 'e@example.com'})
+        serializer.is_valid(raise_exception=True)
+        viewset.perform_create(serializer)
+        self.assertEqual(serializer.instance.name, 'create')
+        self.customer = serializer.instance
+        serializer = CustomerNameSerializer(
+            serializer.instance, data={'email': 'f@example.com'}, partial=True)
+        serializer.is_valid(raise_exception=True)
+        viewset.perform_update(serializer)
+        self.assertEqual(serializer.instance.name, 'update')
 
     def test_request_metadata_reaches_the_log(self):
         viewset = self.make_viewset()

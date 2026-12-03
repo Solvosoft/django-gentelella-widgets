@@ -55,6 +55,7 @@ from rest_framework.relations import PrimaryKeyRelatedField
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.authorization import evaluate_condition
 from djgentelella.datasources.base import (
@@ -1033,7 +1034,7 @@ class Batch:
 
 # -- the viewset --------------------------------------------------------------------
 
-class GridMixin:
+class GridMixin(SafeParsersMixin):
     """The API of a grid: ``list``, ``retrieve`` (one row, to reload it) and
     ``save`` (a batch). Goes before ``ManagementMixin``, whose conditions,
     hidden columns and filters it shares with the tables."""

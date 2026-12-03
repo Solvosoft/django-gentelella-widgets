@@ -51,6 +51,14 @@ function gt_lov_popup(instance) {
         // Out of the form and of any transformed panel: a fixed modal inside a
         // transformed ancestor is drawn inside it, and its inputs have no name.
         document.body.appendChild(modalEl);
+        // The modals of widgets that are gone (a formset row, an htmx swap).
+        document.querySelectorAll('body > .gt-lov-popup-modal').forEach(function (other) {
+            if (other.gtSelect && !other.gtSelect.isConnected) {
+                bootstrap.Modal.getOrCreateInstance(other).dispose();
+                other.remove();
+            }
+        });
+        modalEl.gtSelect = select;
         var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
         var page = 1;
         var timer = null;

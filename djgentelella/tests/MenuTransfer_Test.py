@@ -4,7 +4,7 @@
 from django.contrib.auth.models import Permission
 from django.contrib.sites.models import Site
 from django.db import IntegrityError, transaction
-from django.test import TestCase, override_settings
+from django.test import TestCase, override_settings, skipUnlessDBFeature
 
 from djgentelella.menu import export_tree, import_tree, menu_tree, validate_tree
 from djgentelella.models import MenuItem
@@ -20,6 +20,7 @@ class MenuItemKeyTests(TestCase):
     def setUp(self):
         self.site = Site.objects.create(domain='ventas.example.com', name='Ventas')
 
+    @skipUnlessDBFeature('supports_partial_indexes')
     def test_a_key_is_unique_in_its_scope(self):
         MenuItem.objects.create(title='A', url_name='/a', key='home')
         MenuItem.objects.create(title='A', url_name='/a', key='home', site=self.site)

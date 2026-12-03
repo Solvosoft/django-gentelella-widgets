@@ -111,6 +111,22 @@ DATABASES = {
     }
 }
 
+# The suite also runs on PostgreSQL and MySQL: DB_ENGINE=postgres|mysql, with
+# DB_NAME, DB_USER, DB_PASSWORD, DB_HOST and DB_PORT.
+DB_ENGINE = os.getenv('DB_ENGINE', 'sqlite')
+if DB_ENGINE != 'sqlite':
+    DATABASES = {'default': {
+        'ENGINE': 'django.db.backends.%s' % {
+            'postgres': 'postgresql', 'mysql': 'mysql'}[DB_ENGINE],
+        'NAME': os.getenv('DB_NAME', 'demo'),
+        'USER': os.getenv('DB_USER', 'demo'),
+        'PASSWORD': os.getenv('DB_PASSWORD', ''),
+        'HOST': os.getenv('DB_HOST', '127.0.0.1'),
+        'PORT': os.getenv('DB_PORT', ''),
+    }}
+    if DB_ENGINE == 'mysql':
+        DATABASES['default']['OPTIONS'] = {'charset': 'utf8mb4'}
+
 # Password validation
 # https://docs.djangoproject.com/en/3.0/ref/settings/#auth-password-validators
 

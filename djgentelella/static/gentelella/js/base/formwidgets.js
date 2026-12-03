@@ -345,9 +345,11 @@ function gt_geocoded_address(instance) {
             });
             list.classList.remove('d-none');
         };
+        var request = 0;
         var search = function () {
             var query = input.value.trim();
             if (!query) return;
+            var current = ++request;
             button.disabled = true;
             fetch(url + '?' + new URLSearchParams({q: query}), {
                 credentials: 'same-origin', headers: {'Accept': 'application/json'}
@@ -357,15 +359,17 @@ function gt_geocoded_address(instance) {
                     return body;
                 });
             }).then(function (body) {
-                show(body.results || []);
+                // A slow answer does not replace the one of a later search.
+                if (current === request) show(body.results || []);
             }).catch(function (error) {
+                if (current !== request) return;
                 list.textContent = '';
                 var item = document.createElement('div');
                 item.className = 'list-group-item text-danger';
                 item.textContent = error.message;
                 list.appendChild(item);
                 list.classList.remove('d-none');
-            }).finally(function () { button.disabled = false; });
+            }).finally(function () { if (current === request) button.disabled = false; });
         };
         button.addEventListener('click', search);
         // Enter searches instead of submitting the form.

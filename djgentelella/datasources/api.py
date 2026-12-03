@@ -33,6 +33,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.pagination import MAX_NUMBER
 
 from .base import DataSourceUnavailable, get_datasource, query_timeout
@@ -57,7 +58,7 @@ def _int(value, default):
         return default
 
 
-class DataSourceView(APIView):
+class DataSourceView(SafeParsersMixin, APIView):
     """Base of the endpoints: finds the source, checks it may be read and
     reads the parameters.
 

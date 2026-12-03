@@ -11,7 +11,7 @@ from unittest import mock
 
 from django.contrib.auth.models import AnonymousUser, Permission, User
 from django.core.exceptions import ValidationError
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, skipUnlessDBFeature
 from django.utils import timezone
 
 from demoapp.models import AlertEvent, AlertRule, Calibration, Equipment
@@ -171,6 +171,7 @@ class FireTests(AlertTestCase):
                           renotify_after=timedelta(days=7))
         self.assertEqual(len(self.channel.sent), 2)
 
+    @skipUnlessDBFeature('supports_partial_indexes')
     def test_the_database_refuses_two_open_events_with_one_key(self):
         alerts.fire_alert(self.rule, 'x', dedupe_key='k')
         real_filter = AlertEvent.objects.filter

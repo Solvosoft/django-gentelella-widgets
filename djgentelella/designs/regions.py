@@ -78,6 +78,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
+from djgentelella.parsers import SafeParsersMixin
 from djgentelella.datasources import query
 from djgentelella.datasources.base import (
     ModelDataSource, api_error, get_datasource, project_model_of,
@@ -764,7 +765,7 @@ def region_page_context(build, request, url, *, component=None):
 
 # -- serving -------------------------------------------------------------------------
 
-class RegionMixin:
+class RegionMixin(SafeParsersMixin):
     """What the region endpoints share: the build of the node, its
     permissions and its rows.
 
