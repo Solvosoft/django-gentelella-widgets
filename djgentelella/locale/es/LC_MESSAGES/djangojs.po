@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 20:48-0600\n"
+"POT-Creation-Date: 2026-12-02 21:13-0600\n"
 "PO-Revision-Date: 2026-10-29 12:00-0600\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -100,7 +100,7 @@ msgstr "Usuario"
 #: async_notification/templates/async_notification/newsletter_template.html:61
 #: async_notification/templates/async_notification/newsletter_template.html:78
 #: static/gentelella/js/designs/data_components.js:116
-#: static/gentelella/js/designs/data_components.js:232
+#: static/gentelella/js/designs/data_components.js:233
 #: static/gentelella/js/obj_api_management.js:469
 msgid "Actions"
 msgstr "Acciones"
@@ -178,8 +178,8 @@ msgstr "Aceptar"
 #: static/gentelella/js/obj_api_management.js:176
 #: static/gentelella/js/obj_api_management.js:446
 #: static/gentelella/js/obj_api_management.js:449
-#: static/gentelella/js/obj_api_management.js:864
-#: static/gentelella/js/obj_api_management.js:868
+#: static/gentelella/js/obj_api_management.js:884
+#: static/gentelella/js/obj_api_management.js:888
 msgid "Error"
 msgstr "Error"
 
@@ -562,9 +562,9 @@ msgid "The list could not be loaded."
 msgstr "No se pudo cargar la lista."
 
 #: static/gentelella/js/base/lovselect.js:43
-#: static/gentelella/js/base/select2related.js:149
-#: static/gentelella/js/base/select2related.js:175
-#: static/gentelella/js/base/select2related.js:203
+#: static/gentelella/js/base/select2related.js:212
+#: static/gentelella/js/base/select2related.js:239
+#: static/gentelella/js/base/select2related.js:267
 msgid "Select an element"
 msgstr "Seleccione un elemento"
 
@@ -635,15 +635,15 @@ msgstr "Grabando..."
 msgid "Failed to load PDF file."
 msgstr "No se pudo cargar el archivo PDF."
 
-#: static/gentelella/js/base/pdfviewer.widget.js:363
+#: static/gentelella/js/base/pdfviewer.widget.js:372
 msgid "Invalid file"
 msgstr "Archivo inválido"
 
-#: static/gentelella/js/base/pdfviewer.widget.js:364
+#: static/gentelella/js/base/pdfviewer.widget.js:373
 msgid "Only PDF files are allowed."
 msgstr "Solo se permiten archivos PDF."
 
-#: static/gentelella/js/base/pdfviewer.widget.js:392
+#: static/gentelella/js/base/pdfviewer.widget.js:401
 msgid "Upload failed"
 msgstr "La subida falló"
 
@@ -759,63 +759,63 @@ msgstr "Descargar"
 msgid "Id"
 msgstr "Id"
 
-#: static/gentelella/js/designs/interactive_grid.js:192
-#: static/gentelella/js/designs/interactive_grid.js:264
-#: static/gentelella/js/designs/interactive_grid.js:314
+#: static/gentelella/js/designs/interactive_grid.js:193
+#: static/gentelella/js/designs/interactive_grid.js:265
+#: static/gentelella/js/designs/interactive_grid.js:315
 msgid "Save or undo your changes first."
 msgstr "Primero guarda o deshaz tus cambios."
 
-#: static/gentelella/js/designs/interactive_grid.js:300
+#: static/gentelella/js/designs/interactive_grid.js:301
 msgid "No rows"
 msgstr "Sin filas"
 
-#: static/gentelella/js/designs/interactive_grid.js:308
+#: static/gentelella/js/designs/interactive_grid.js:309
 msgid "The rows could not be read."
 msgstr "No se pudieron leer las filas."
 
-#: static/gentelella/js/designs/interactive_grid.js:388
+#: static/gentelella/js/designs/interactive_grid.js:389
 msgid "Edit"
 msgstr "Editar"
 
-#: static/gentelella/js/designs/interactive_grid.js:391
+#: static/gentelella/js/designs/interactive_grid.js:392
 #: static/gentelella/js/obj_api_management.js:661
 msgid "Delete"
 msgstr "Eliminar"
 
-#: static/gentelella/js/designs/interactive_grid.js:394
+#: static/gentelella/js/designs/interactive_grid.js:395
 msgid "Undo the changes of this row"
 msgstr "Deshacer los cambios de esta fila"
 
-#: static/gentelella/js/designs/interactive_grid.js:397
+#: static/gentelella/js/designs/interactive_grid.js:398
 msgid "Reload this row"
 msgstr "Recargar esta fila"
 
-#: static/gentelella/js/designs/interactive_grid.js:548
+#: static/gentelella/js/designs/interactive_grid.js:556
 msgid "That row is no longer available."
 msgstr "Esa fila ya no está disponible."
 
-#: static/gentelella/js/designs/interactive_grid.js:558
+#: static/gentelella/js/designs/interactive_grid.js:566
 msgid "The row was reloaded with the current data."
 msgstr "Se recargó la fila con los datos actuales."
 
-#: static/gentelella/js/designs/interactive_grid.js:561
+#: static/gentelella/js/designs/interactive_grid.js:569
 msgid "The row could not be read."
 msgstr "No se pudo leer la fila."
 
-#: static/gentelella/js/designs/interactive_grid.js:591
+#: static/gentelella/js/designs/interactive_grid.js:599
 msgid "Nothing to save."
 msgstr "No hay nada que guardar."
 
-#: static/gentelella/js/designs/interactive_grid.js:596
+#: static/gentelella/js/designs/interactive_grid.js:604
 msgid "Saving..."
 msgstr "Guardando..."
 
-#: static/gentelella/js/designs/interactive_grid.js:613
-#: static/gentelella/js/designs/interactive_grid.js:656
+#: static/gentelella/js/designs/interactive_grid.js:621
+#: static/gentelella/js/designs/interactive_grid.js:664
 msgid "The changes could not be saved."
 msgstr "No se pudieron guardar los cambios."
 
-#: static/gentelella/js/designs/interactive_grid.js:638
+#: static/gentelella/js/designs/interactive_grid.js:646
 msgid "Saved."
 msgstr "Guardado."
 
@@ -930,7 +930,11 @@ msgstr "Detalles"
 msgid "Update"
 msgstr "Actualizar"
 
-#: static/gentelella/js/obj_api_management.js:874
+#: static/gentelella/js/obj_api_management.js:844
+msgid "The export failed."
+msgstr "La exportación falló."
+
+#: static/gentelella/js/obj_api_management.js:894
 msgid ""
 "There was a problem performing your request. Please try again later or "
 "contact the administrator."

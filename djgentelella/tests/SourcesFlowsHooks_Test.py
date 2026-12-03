@@ -6,6 +6,7 @@ handler and the per-request exporter resolvers (datasources);
 object went away (flows); ``ConditionRequest`` as the way to evaluate on
 behalf of a user (authorization conditions).
 """
+from importlib.util import find_spec
 import json
 from decimal import Decimal
 from unittest import mock
@@ -308,7 +309,8 @@ class ExporterResolverTests(SourceCase):
         self.assertEqual(info['formats'], sorted(info['formats']))
         self.assertEqual(ds_export.available_formats(
             RequestFactory().get('/', HTTP_X_APP='sales')),
-            ['csv', 'xlsx', 'json', 'pdf', 'pdf:invoice'])
+            ['csv', 'xlsx', *(['ods'] if find_spec('odf') else []), 'json', 'pdf',
+             'pdf:invoice'])
         response = self.client.get(self.url('export'), {'fmt': 'pdf:invoice'},
                                    HTTP_X_APP='sales')
         self.assertEqual(response.content, b'layout of tests.sources.expenses')

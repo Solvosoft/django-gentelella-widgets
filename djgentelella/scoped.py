@@ -409,6 +409,15 @@ def has_object_perm(user, perm, obj):
         return user.has_perm(perm) or user.has_perm(perm, obj)
 
 
+def has_global_perm(user, perm):
+    """Whether ``user`` has ``perm`` without a context: what the rows of no Site --
+    of every one -- take. A permission of a scope is not one of them."""
+    if not scopes_enabled():
+        return user.has_perm(perm)
+    with using_scope(None):
+        return user.has_perm(perm)
+
+
 def has_object_perms(user, perms, obj):
     """:func:`has_object_perm` for each of ``perms``."""
     return all(has_object_perm(user, perm, obj) for perm in perms)

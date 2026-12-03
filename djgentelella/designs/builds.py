@@ -214,6 +214,9 @@ class ObjectManagementBuild(DataBuild):
     #: (:mod:`djgentelella.designs.computed`), as plain dicts.
     computed: list = field(default_factory=list)
     break_by: list = field(default_factory=list)
+    #: The formats of the export button (:class:`~djgentelella.objectexport.
+    #: ExportMixin`), with the permissions of the list.
+    export_formats: list = field(default_factory=list)
     #: The actions on one row, whose conditions about the object are
     #: evaluated with each row (:func:`~djgentelella.designs.conditions.
     #: row_conditions`). A class attribute, not a field.

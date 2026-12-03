@@ -131,6 +131,10 @@ class InteractiveGridBuild(ObjectManagementBuild):
     page_size: int = 25
     #: Versions are checked on every update and delete of a batch.
     optimistic_lock: bool = True
+    #: ``(request, objects) -> {pk: {column: [text]}}`` (the pk, or its text), of the
+    #: objects of the page: errors the rows already have,
+    #: shown until their cell is edited (``GridMixin.get_initial_errors``).
+    initial_errors: object = None
     #: Its conditions on one row (:func:`~djgentelella.designs.conditions.
     #: row_conditions`). A class attribute, not a field.
     row_actions = ('update', 'destroy')
@@ -160,6 +164,10 @@ def grid_can_edit(source, request=None):
         except (KeyError, LookupError):
             return False
     return isinstance(source, ModelDataSource) and project_model_of(source) is not None
+
+
+#: The errors a row has before it is edited, in the rows of a grid.
+ERRORS_FIELD = '_errors'
 
 
 # -- conditions and permissions for one request -------------------------------------
@@ -1104,7 +1112,27 @@ class GridMixin(SafeParsersMixin):
             count = len(page)
         else:
             count = self.paginator.count
-        return Response(self.get_serializer({'data': page, 'count': count}).data)
+        data = self.get_serializer({'data': page, 'count': count}).data
+        self.add_initial_errors(data['data'], page)
+        return Response(data)
+
+    def get_initial_errors(self, objects):
+        """``{pk: {column: [text]}}`` of the rows with errors before any edit."""
+        fn = self.gtdesign_build.initial_errors
+        return fn(self.request, objects) if fn is not None else {}
+
+    def add_initial_errors(self, rows, objects):
+        found = self.get_initial_errors(objects) or {}
+        if not found:
+            return
+        for row, obj in zip(rows, objects, strict=True):
+            errors = {name: [str(text) for text in (
+                          [texts] if isinstance(texts, str) else texts)]
+                      for name, texts in (found.get(obj.pk)
+                                          or found.get(str(obj.pk)) or {}).items()
+                      if name in row and name in self.gtdesign_build.list_fields}
+            if errors:
+                row[ERRORS_FIELD] = errors
 
     def retrieve(self, request, *args, **kwargs):
         obj = self.get_object()

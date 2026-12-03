@@ -391,3 +391,25 @@ the value it has the html selector on the page.
 
 
 
+
+-------------------------
+Depending on other fields
+-------------------------
+
+.. code:: python
+
+    product = forms.ModelChoiceField(
+        Product.objects.all(),
+        widget=AutocompleteSelect('product', depends={'category': 'kind'},
+                                  params={'org_pk': 3}))
+
+Each search sends the value of the field ``kind`` of the form (several, separated by
+commas) as ``category``, and the select is emptied when that value changes -- and so are
+those that depend on it. ``params`` are fixed, and the browser may change them: the lookup
+validates them. ``data-s2filter-*`` (CSS selectors) works as before, and beside it.
+
+The lookup filters with ``depends_fields = {'category': 'category'}``: all of them, and
+no rows without one. It narrows, it does not authorize, and **the widget does not
+validate**: the form narrows its queryset with ``lookup_queryset(LookupClass, request,
+{'category': value})`` (``djgentelella.views.select2autocomplete``), which does not check
+the permissions of the lookup. It is for forms: a DRF serializer validates on its own.

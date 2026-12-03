@@ -1,0 +1,5 @@
+{% load i18n %}{% if kind %}<div class="gt-file-viewer" style="--gt-file-viewer-height: {{ height }}">
+{% if kind == 'pdf' %}<div class="pdfviewer-preview gt-file-viewer-box" data-widget="FileViewer" data-pdf-url="{{ url }}">{% include "gentelella/widgets/pdf_preview.html" %}</div>
+{% elif kind == 'image' %}<img class="gt-file-viewer-box img-fluid" src="{{ url }}" alt="{{ name }}" loading="lazy">{% endif %}
+{% if download or kind == 'link' %}<a class="gt-file-viewer-link" href="{{ url }}" target="_blank" rel="noopener noreferrer"{% if kind == 'link' %} download{% endif %}><i class="fa fa-download" aria-hidden="true"></i> {{ name }}</a>{% endif %}
+</div>{% endif %}

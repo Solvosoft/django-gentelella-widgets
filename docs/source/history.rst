@@ -316,3 +316,17 @@ takes one (``update``, ``partial_update``, ``destroy``; an ``@action`` calls
 ``check_justification()``). Without ``_justification`` in the body, of 10 to 1,000
 characters, it is a 400; a DELETE may send it percent encoded in ``X-GT-Justification``.
 It is kept in ``extra['justification']``. ObjectCRUD asks for it and sends the change again.
+
+The history of an object as a data source
+-----------------------------------------
+
+.. code:: python
+
+    # gtdatasources.py
+    register_datasource(ObjectHistorySource(
+        'shop.order_history', Order,
+        lambda request: Order.objects.get(pk=request.resolver_match.kwargs['pk'])))
+
+``djgentelella.history.sources.ObjectHistorySource`` gives the entries of one object -- for
+a ``timeline`` -- to who may ``view`` it and has ``perms`` (``['admin.view_logentry']``),
+both asked about the object. Otherwise there are no rows. ``extra`` is not a column.

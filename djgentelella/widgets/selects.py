@@ -1,13 +1,40 @@
+import json
+
 from django.urls import reverse_lazy
 
 from djgentelella.widgets.core import Select, update_kwargs, SelectMultiple
 
 
+#: What select2 and the lookups send by themselves.
+RESERVED_PARAMS = frozenset({'term', 'page', 'selected', 'q', '_type'})
+
+
+def lookup_params(depends, params):
+    depends, params = dict(depends or {}), dict(params or {})
+    wrong = sorted(RESERVED_PARAMS & (set(depends) | set(params)))
+    if wrong:
+        raise ValueError('These parameters of an autocomplete are reserved: %s'
+                         % ', '.join(wrong))
+    return depends, params
+
+
 class BaseAutocomplete:
+    #: ``{parameter: form field}`` sent with each search; the select is emptied when
+    #: one of them changes.
+    depends = {}
+    #: Fixed parameters of each search. The browser may change them: the lookup
+    #: validates them.
+    params = {}
+
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
         context['url'] = reverse_lazy(self.baseurl, args=self.extra_url_args,
                                       kwargs=self.extra_url_kwargs)
+        attrs = context['widget']['attrs']
+        if self.depends:
+            attrs['data-gtdepends'] = json.dumps(self.depends)
+        if self.params:
+            attrs['data-gtparams'] = json.dumps(self.params)
         return context
 
     def optgroups(self, name, value, attrs=None):
@@ -61,34 +88,49 @@ class AutocompleteSelectMultipleBase(BaseAutocomplete, SelectMultiple):
                                                              extraskwargs=True)
 
 
-def AutocompleteSelect(url, url_suffix='-list', url_args=[], url_kwargs={}, attrs={}):
+def AutocompleteSelect(url, url_suffix='-list', url_args=[], url_kwargs={}, attrs={},
+                       depends=None, params=None):
+    depends_map, fixed_params = lookup_params(depends, params)
+
     class AutocompleteSelect(AutocompleteSelectBase):
         baseurl = url + url_suffix
         extra_attrs = attrs.copy()
         extra_url_kwargs = url_kwargs.copy()
         extra_url_args = url_args.copy()
+        depends = depends_map
+        params = fixed_params
 
     return AutocompleteSelect
 
 
 def AutocompleteSelectMultiple(url, url_suffix='-list', url_args=[], url_kwargs={},
-                               attrs={}):
+                               attrs={},
+                               depends=None, params=None):
+    depends_map, fixed_params = lookup_params(depends, params)
+
     class AutocompleteSelectMultiple(AutocompleteSelectMultipleBase):
         baseurl = url + url_suffix
         extra_attrs = attrs.copy()
         extra_url_kwargs = url_kwargs.copy()
         extra_url_args = url_args.copy()
+        depends = depends_map
+        params = fixed_params
 
     return AutocompleteSelectMultiple
 
 
 def AutocompleteSelectImage(url, url_suffix='-list', url_args=[], url_kwargs={},
-                            attrs={}):
+                            attrs={},
+                            depends=None, params=None):
+    depends_map, fixed_params = lookup_params(depends, params)
+
     class ImgAutocompleteSelect(AutocompleteSelectBase):
         baseurl = url + url_suffix
         extra_attrs = attrs.copy()
         extra_url_kwargs = url_kwargs.copy()
         extra_url_args = url_args.copy()
+        depends = depends_map
+        params = fixed_params
 
         def __init__(self, attrs=None, choices=(), extraskwargs=False):
             if attrs is None:
@@ -106,12 +148,17 @@ def AutocompleteSelectImage(url, url_suffix='-list', url_args=[], url_kwargs={},
 
 
 def AutocompleteSelectMultipleImage(url, url_suffix='-list', url_args=[], url_kwargs={},
-                                    attrs={}):
+                                    attrs={},
+                                    depends=None, params=None):
+    depends_map, fixed_params = lookup_params(depends, params)
+
     class ImgAutocompleteSelectMultiple(AutocompleteSelectMultipleBase):
         baseurl = url + url_suffix
         extra_attrs = attrs.copy()
         extra_url_kwargs = url_kwargs.copy()
         extra_url_args = url_args.copy()
+        depends = depends_map
+        params = fixed_params
 
         def __init__(self, attrs=None, choices=(), extraskwargs=True):
             if attrs is None:

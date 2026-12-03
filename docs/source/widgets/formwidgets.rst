@@ -179,6 +179,34 @@ in one field, two ranges (``RangePairInput``) that clean to ``(low, high)``;
     budget = RangePairField(min_value=0, max_value=1000, step=50, suffix=' $')
 
 --------------------------------
+Quantity and unit
+--------------------------------
+
+:class:`~djgentelella.fields.extras.QuantityUnitField` is an amount and its unit in one
+field; it cleans to ``Quantity(amount, unit, base)``:
+
+.. code:: python
+
+    class StockForm(GTForm, forms.ModelForm):
+        stock = QuantityUnitField(units=[], to_base=to_grams, min_value=0)
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            # Two columns of the model: units and limits of this form.
+            self.fields['stock'].units = [(u.pk, u.name) for u in units_of(self.instance)]
+            self.fields['stock'].max_value = self.instance.container.free_grams
+            if self.instance.pk:
+                self.initial['stock'] = (self.instance.amount, self.instance.unit_id)
+
+        def save(self, commit=True):
+            stock = self.cleaned_data['stock']
+            self.instance.amount, self.instance.unit_id = stock.amount, stock.unit
+            return super().save(commit)
+
+The limits are in the unit ``to_base`` gives; one that raises or gives ``None`` is an error
+of the field. The unit is compared as text and is the value of the list.
+
+--------------------------------
 Combobox
 --------------------------------
 

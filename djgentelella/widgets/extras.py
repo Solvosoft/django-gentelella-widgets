@@ -12,7 +12,7 @@ from django.forms import CheckboxInput as DJCheckboxInput, \
 from django.utils.translation import gettext_lazy as _
 
 from djgentelella.assets import versioned_static
-from .core import Select, TextInput, js_widget_name, update_kwargs
+from .core import NumberInput, Select, TextInput, js_widget_name, update_kwargs
 
 
 class StarRatingInput(DJNumberInput):
@@ -157,6 +157,45 @@ class RangePairInput(MultiWidget):
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
         context['labels'] = [_('Minimum'), _('Maximum')]
+        return context
+
+
+class QuantityUnitInput(MultiWidget):
+    """A number and its unit (``QuantityUnitField``). The value is an ``(amount,
+    unit)`` pair, or a dict with both."""
+
+    template_name = 'gentelella/widgets/quantity_unit.html'
+
+    def __init__(self, attrs=None, choices=(), min_value=None, step='any'):
+        number = dict(attrs or {}, step=step)
+        if min_value is not None:
+            number['min'] = min_value
+        super().__init__([NumberInput(attrs=number), Select(attrs=dict(attrs or {}))],
+                         attrs=None)
+        self.choices = choices
+
+    @property
+    def choices(self):
+        return self.widgets[1].choices
+
+    @choices.setter
+    def choices(self, value):
+        self.widgets[1].choices = value
+
+    def decompress(self, value):
+        if not value:
+            return [None, None]
+        if isinstance(value, dict):
+            return [value.get('amount'), value.get('unit')]
+        return (list(value)[:2] + [None, None])[:2]
+
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        for widget, label in zip(context['widget']['subwidgets'],
+                                 (_('Quantity'), _('Unit')), strict=True):
+            widget['attrs']['aria-label'] = label
+            # The whole is required; a half is the error of the field.
+            widget['attrs'].pop('required', None)
         return context
 
 

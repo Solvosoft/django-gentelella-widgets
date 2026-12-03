@@ -1,0 +1,12 @@
+{% extends 'gentelella/base.html' %}
+{% load i18n gtfiles %}
+{% block content %}
+<div class="x_panel">
+  <form method="post" id="more_form">{% csrf_token %}
+    {{ form.as_horizontal }}
+    <button class="btn btn-success">{% trans 'Save' %}</button>
+  </form>
+  {% if quantity %}<p id="more_result">{{ quantity.amount }} {{ quantity.unit }} = {{ quantity.base }} g</p>{% endif %}
+  {% url 'morewidgets-pdf' as pdf %}{% file_viewer pdf height='40vh' %}
+</div>
+{% endblock %}

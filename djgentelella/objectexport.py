@@ -64,6 +64,10 @@ class ExportMixin:
     def get_export_queryset(self):
         return self.filter_queryset(self.get_queryset())
 
+    def get_export_hidden(self):
+        """The columns whoever asks may not see, of ``export_fields`` too."""
+        return getattr(self, 'gtdesign_hidden', None) or ()
+
     def _row_fields(self):
         """``{name: source}`` of the fields a row of ``list`` has."""
         self.action = 'list'
@@ -80,7 +84,7 @@ class ExportMixin:
 
     def get_export_fields(self, queryset):
         """``[(path, label or None)]`` of the columns."""
-        hidden = getattr(self, 'gtdesign_hidden', ()) or ()
+        hidden = set(self.get_export_hidden())
         if self.export_fields:
             pairs = [item if isinstance(item, (list, tuple)) else (item, None)
                      for item in self.export_fields]
@@ -92,7 +96,7 @@ class ExportMixin:
                 field = queryset.model._meta.get_field(path.split('__')[0])
             except (FieldDoesNotExist, AttributeError):
                 continue
-            if path.split('__')[0] in hidden or field.auto_created and \
+            if {path, path.split('__')[0]} & hidden or field.auto_created and \
                     not field.concrete:
                 continue
             found.append((path, label))

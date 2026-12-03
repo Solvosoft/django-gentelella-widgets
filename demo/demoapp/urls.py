@@ -36,7 +36,7 @@ from .storyLine.views import storyline_view
 from .storymap.views import gigapixel_view, mapbased_view
 from .tagging import views as tagging
 from .maps.views import map_dashboard_view, map_point_view
-from .formwidgets.views import form_widgets_view
+from .formwidgets.views import form_widgets_view, more_widgets_view, sample_pdf
 from .timeline.views import timeline_view
 from .views import (
     knobView,
@@ -240,6 +240,8 @@ urlpatterns = (
         ),
         path('maps/dashboard', map_dashboard_view, name='map-dashboard'),
         path('formwidgets/', form_widgets_view, name='formwidgets'),
+        path('formwidgets/more/', more_widgets_view, name='morewidgets'),
+        path('formwidgets/sample.pdf', sample_pdf, name='morewidgets-pdf'),
         path('formwidgets/<int:pk>/', form_widgets_view, name='formwidgets-edit'),
         path('datatable_view', datatableViewExample, name='datatable_view'),
         # CardTable

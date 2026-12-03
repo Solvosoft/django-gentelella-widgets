@@ -228,6 +228,7 @@
             urls: config.urls,
             datatable_element: '#' + id + '_table',
             modal_ids: config.modal_ids,
+            export_formats: config.export_formats || [],
             actions: {table_actions: [], object_actions: rowLinks(config).concat(rowButtons(id, config)),
                       title: gettext('Actions'), className: 'no-export-col'},
             datatable_inits: {

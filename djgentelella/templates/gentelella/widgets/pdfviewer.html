@@ -22,44 +22,7 @@
 <div class="gt-upload-progress" aria-hidden="true"></div>
 
 <div class="pdfviewer-preview {% if not has_value %}d-none{% endif %}">
-    <div class="pdfviewer-controls my-2 d-flex align-items-center justify-content-center gap-2 flex-wrap">
-        <div class="btn-group" role="group">
-            <button type="button" class="btn btn-light btn-sm pdfviewer-prev" title="{% trans 'Previous page' %}">
-                <i class="fa fa-angle-left"></i>
-            </button>
-            <span class="btn btn-light btn-sm disabled pdfviewer-page-info">
-                <span class="pdfviewer-page-num">1</span> / <span class="pdfviewer-page-count">1</span>
-            </span>
-            <button type="button" class="btn btn-light btn-sm pdfviewer-next" title="{% trans 'Next page' %}">
-                <i class="fa fa-angle-right"></i>
-            </button>
-        </div>
-        <div class="btn-group" role="group">
-            <button type="button" class="btn btn-light btn-sm pdfviewer-zoom-out" title="{% trans 'Zoom out' %}">
-                <i class="fa fa-minus"></i>
-            </button>
-            <span class="btn btn-light btn-sm disabled pdfviewer-zoom-level">100%</span>
-            <button type="button" class="btn btn-light btn-sm pdfviewer-zoom-in" title="{% trans 'Zoom in' %}">
-                <i class="fa fa-plus"></i>
-            </button>
-        </div>
-        <button type="button" class="btn btn-light btn-sm pdfviewer-fit-width" title="{% trans 'Fit to width' %}">
-            <i class="fa fa-arrows-h"></i>
-        </button>
-    </div>
-    <div class="pdfviewer-canvas-container">
-        <canvas class="pdfviewer-canvas"></canvas>
-    </div>
-    <div class="pdfviewer-loading d-none">
-        <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">{% trans 'Loading...' %}</span>
-        </div>
-    </div>
-    <div class="pdfviewer-error d-none alert alert-danger mt-2">
-        <i class="fa fa-exclamation-triangle"></i>
-        <span class="pdfviewer-error-message"></span>
-    </div>
-</div>
+{% include "gentelella/widgets/pdf_preview.html" %}</div>
 
 <div id="remove_{{ widget.name }}" class="checkbox">
     <label class="">

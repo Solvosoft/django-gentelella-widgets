@@ -312,6 +312,14 @@ document.gtwidgets = {
         instance.each(function (i, e) { e.gtwidget = new GTDataSourceExport(e); });
     },
     // djgentelella.lov (base/lovselect.js)
+    FileViewer: function (instance) {
+        // pdf.js is a module: it runs after this script.
+        if (typeof pdfjsLib === 'undefined') {
+            window.addEventListener('load', function () { instance.pdfviewerwidget(); });
+        } else {
+            instance.pdfviewerwidget();
+        }
+    },
     LOVSelect: function (instance) {
         gt_lov_select(instance);
     },

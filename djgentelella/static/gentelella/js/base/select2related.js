@@ -88,7 +88,70 @@ function get_s2filter_parameters(elemid, params){
             filters[key.replace("s2filter", "").toLowerCase()] = $(value).val();
         }
     });
+    let parents = gt_select_depends($(elemid));
+    Object.assign(filters, parents.params);
+    Object.keys(parents.depends).forEach(function (param) {
+        filters[param] = gt_select_parent_value($(elemid), parents.depends[param]);
+    });
     return filters;
+}
+
+/* `depends` and `params` of an AutocompleteSelect. */
+function gt_select_depends(elem){
+    let found = {depends: {}, params: {}};
+    try {
+        found.depends = JSON.parse(elem.attr('data-gtdepends') || '{}');
+        found.params = JSON.parse(elem.attr('data-gtparams') || '{}');
+    } catch (e) {
+        console.error('AutocompleteSelect: invalid depends', e);
+    }
+    return found;
+}
+
+function gt_select_parent_name(elem, name){
+    // The prefix of its form: its own name minus the field.
+    let own = elem.attr('name') || '';
+    let cut = own.lastIndexOf('-');
+    return cut === -1 ? name : own.substring(0, cut + 1) + name;
+}
+
+function gt_select_parent_value(elem, name){
+    let target = gt_select_parent_name(elem, name);
+    let scope = elem.closest('form');
+    if (!scope.length) scope = $(document.body);
+    let field = scope.find('input, select, textarea').filter(function () { return this.name === target; });
+    if (!field.length) return '';
+    if (field[0].type === 'checkbox' || field[0].type === 'radio') field = field.filter(':checked');
+    return field.map(function () { let v = $(this).val(); return Array.isArray(v) ? v.join(',') : v; })
+        .get().filter(Boolean).join(',');
+}
+
+/* Empty a select when a field it depends on gets another value. */
+function gt_select_bind_depends(elem){
+    let depends = gt_select_depends(elem).depends;
+    let names = Object.keys(depends).map(function (param) { return depends[param]; });
+    if (!names.length) return;
+    let scope = elem.closest('form');
+    if (!scope.length) scope = $(document.body);
+    let ns = elem.data('gtdependsns');
+    if (!ns) {
+        gt_select_bind_depends.uid = (gt_select_bind_depends.uid || 0) + 1;
+        ns = '.gtdepends' + gt_select_bind_depends.uid;
+        elem.data('gtdependsns', ns);
+    }
+    let last = {};
+    names.forEach(function (name) { last[name] = gt_select_parent_value(elem, name); });
+    scope.off(ns).on('change' + ns, function (event) {
+        names.forEach(function (name) {
+            if (!event.target || event.target.name !== gt_select_parent_name(elem, name)) return;
+            let current = gt_select_parent_value(elem, name);
+            if (last[name] === current) return;
+            last[name] = current;
+            // Not the value itself only: what was chosen before is not an option any more.
+            elem.find('option').remove();
+            elem.val(null).trigger('change');
+        });
+    });
 }
 
 function bind_auto_reset_children(relatedobjs){
@@ -166,6 +229,7 @@ $.fn.select2related = function(action, relatedobjs=[]) {
                 };
                 extract_select2_context(contexts2, $(this.relatedobjs[x]['id']));
                 this.relatedobjs[x]['s2']=$(this.relatedobjs[x]['id']).select2(contexts2);
+                gt_select_bind_depends($(this.relatedobjs[x]['id']));
 
             }
         }

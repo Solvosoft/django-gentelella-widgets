@@ -23,6 +23,10 @@ New features
   ``export_formats`` in ObjectCRUD is its button. ODS exports (``odfpy``).
 * ``djgentelella.export_jobs`` (optional app): the large exports of the data sources in
   the background.
+* ``QuantityUnitField``, ``AutocompleteSelect(depends=, params=)`` with
+  ``depends_fields`` and ``lookup_queryset()``, ``{% file_viewer %}``,
+  ``ObjectHistorySource``, ``initial_errors`` in the interactive grid and
+  ``export_formats`` in the tables of a design.
 * ``window.GT`` (``api``, ``formErrors``, ``confirm``, ``justification``) and the actions
   of ObjectCRUD with a ``modal``.
 * ``scope_field`` in ``ModelDataSource``, and the URLs of the data sources under a
@@ -72,6 +76,8 @@ New features
 Bugs fixed
 """"""""""""""""""
 
+* The text of an option of an image autocomplete was put in the page as HTML.
+* ``register_lookups`` returned ``None`` instead of the class.
 * **Security**: ``/gtapis/userbase/`` and ``/gtapis/groupbase/`` listed the
   usernames and the groups to anyone: their ``perms`` were never read. They take
   ``auth.change_user`` (``change_group``) or ``can_manage_permissions``.

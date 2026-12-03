@@ -26,5 +26,7 @@ def register_lookups(prefix='', basename=None):
                 routes.register(prefix, klass, basename=basename)
         else:
             routes.register(prefix, klass, basename=basename)
+        # The name of the class is still the class.
+        return klass
 
     return decore

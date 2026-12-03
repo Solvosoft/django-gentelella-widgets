@@ -211,6 +211,15 @@ $.fn.pdfviewerwidget = function(){
         };
     }
 
+    // Without an upload ({% file_viewer %}).
+    if (this.is('.pdfviewer-preview')) {
+        return this.each(function () {
+            var viewer = createPDFViewer(this);
+            $(this).data('pdfviewer', viewer);
+            viewer.loadPDF(this.getAttribute('data-pdf-url')).catch(function () {});
+        });
+    }
+
     // Widget initialization (follows fileupload.widget.js pattern)
     $.each($(this), function(i, e){
         var $this = $(e);

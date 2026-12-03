@@ -565,6 +565,11 @@ type                            what it is
     ``designs.refresh.region_html_view_for(build, perms=[...], parent='')``, with its
     URL in ``data-gt-refresh-url`` of the node and the rules, as JSON, in a
     ``data-gt-refresh-rules`` attribute.
+``export_formats``
+    ``["csv", "xlsx"]``: the export button of an ``object_management`` (or inline) over
+    a model: every row as it is filtered, with the columns and headers of the table and
+    the permissions of its list (:doc:`object_management`).
+
 ``row_buttons``
     Buttons on each row (``cards`` and ``flow_kanban`` too, not a list over a
     ``datasource``), at most 10::

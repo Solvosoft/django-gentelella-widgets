@@ -78,6 +78,7 @@ from djgentelella.parsers import SafeParsersMixin
 from djgentelella.objectmanagement import (
     AuthAllPermBaseObjectManagement, BaseInlineObjectManagement,
 )
+from djgentelella.objectexport import ExportMixin
 from djgentelella.permission_management import (
     AllPermissionByAction, all_permission, get_actions_by_perms,
 )
@@ -901,6 +902,12 @@ def _management_viewset(build):
         bases = (row_buttons.RowButtonsMixin,) + bases
         attrs.update(row_buttons=list(build.row_buttons),
                      row_links=list(build.row_links))
+    if build.export_formats:
+        bases = (ExportMixin,) + bases
+        attrs['export_formats'] = tuple(build.export_formats)
+        # The columns of the table, and their headers.
+        attrs['export_fields'] = [(name, build.column_labels.get(name))
+                                  for name in build.list_fields]
     if build.optimistic_lock:
         # Its get_object() goes through ManagementMixin's: the conditions
         # (403) come before the version (409).

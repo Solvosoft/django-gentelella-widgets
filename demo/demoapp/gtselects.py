@@ -7,6 +7,7 @@ from djgentelella.views.select2autocomplete import (
     GPaginator,
 )
 from rest_framework.authentication import SessionAuthentication
+from rest_framework.permissions import IsAuthenticated
 from djgentelella.permission_management import AllPermission
 from django.contrib.auth import get_user_model
 
@@ -106,3 +107,13 @@ class UsersLookup(BaseSelect2View):
     fields = ['username']
     authentication_classes = [SessionAuthentication]
     pagination_class = GPaginatorMoreElements
+
+
+@register_lookups(prefix='productbycategory', basename='productbycategory')
+class ProductByCategoryLookup(BaseSelect2View):
+    """The products of the category the form holds (``depends``)."""
+    model = models.Product
+    fields = ['name']
+    depends_fields = {'category': 'category'}
+    authentication_classes = [SessionAuthentication]
+    permission_classes = [IsAuthenticated]

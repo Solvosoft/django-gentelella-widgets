@@ -1,6 +1,6 @@
 from django import forms
 
-from djgentelella.fields.extras import RangePairField, RatingField
+from djgentelella.fields.extras import QuantityUnitField, RangePairField, RatingField
 from djgentelella.fields.imagecrop import ImageCropField
 from djgentelella.fields.lov import LOVChoiceField
 from djgentelella.forms.forms import GTForm
@@ -11,8 +11,11 @@ from djgentelella.widgets.geocoding import GeocodedAddressInput
 from djgentelella.widgets.lov import LOVPopupSelect
 from djgentelella.widgets.maps import MapPointInput
 from djgentelella.widgets.markdown import MarkdownInput
+from djgentelella.widgets.selects import AutocompleteSelect
+from djgentelella.views.select2autocomplete import lookup_queryset
 
-from demoapp.models import WidgetShowcase
+from demoapp.gtselects import ProductByCategoryLookup
+from demoapp.models import Product, ProductCategory, WidgetShowcase
 
 CATEGORIES = ['Hardware', 'Software', 'Services', 'Training']
 
@@ -63,3 +66,26 @@ class WidgetShowcaseForm(GTForm, forms.ModelForm):
         budget = self.cleaned_data.get('budget') or (None, None)
         self.instance.budget_min, self.instance.budget_max = budget
         return super().save(commit=commit)
+
+
+def to_grams(amount, unit):
+    return amount * {'g': 1, 'kg': 1000}[unit]
+
+
+class MoreWidgetsForm(GTForm):
+    weight = QuantityUnitField(units=[('g', 'g'), ('kg', 'kg')], to_base=to_grams,
+                               min_value=1, max_value=5000, decimal_places=2)
+    category = forms.ModelChoiceField(ProductCategory.objects.all(),
+                                      widget=genwidgets.Select)
+    product = forms.ModelChoiceField(
+        Product.objects.all(), required=False,
+        widget=AutocompleteSelect('productbycategory',
+                                  depends={'category': 'category'}))
+
+    def __init__(self, *args, request=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # The browser only suggests: the product has to be one of the category.
+        category = self.data.get(self.add_prefix('category')) if self.is_bound \
+            else None
+        self.fields['product'].queryset = lookup_queryset(
+            ProductByCategoryLookup, request, {'category': category})

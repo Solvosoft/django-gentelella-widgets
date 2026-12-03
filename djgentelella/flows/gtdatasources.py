@@ -31,5 +31,5 @@ class TaskDataSource(ModelDataSource):
     def base_queryset(self, request):
         # for_user() is distinct(): filtering by its pks keeps the grouping
         # and the counts of the facets free of it.
-        visible = visible_tasks(request.user)
+        visible = visible_tasks(request.user, request)
         return Task.objects.filter(pk__in=visible.values('pk'))

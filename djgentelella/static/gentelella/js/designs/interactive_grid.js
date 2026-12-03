@@ -88,7 +88,8 @@
         this.deleted = false;
         this.dirty = false;
         this.initial = null;
-        this.failure = null;
+        this.failure = this.data._errors ? {code: 'invalid', initial: true, errors: this.data._errors} : null;
+        delete this.data._errors;
         this.tr = null;
     }
 
@@ -464,7 +465,7 @@
                         'td[data-column="' + CSS.escape(focus) + '"] select, td[data-column="' + CSS.escape(focus) + '"] textarea');
                     if (input) { input.focus(); }
                 }
-                grid.drawState(row);
+                if (row.failure) { grid.showErrors(row); } else { grid.drawState(row); }
             });
         },
 
@@ -498,7 +499,14 @@
             var grid = this;
             if (!row.editing || row.initial === null || row.isNew) { return; }
             this.collect(row).then(function (values) {
-                var dirty = Object.keys(grid.changes(row, values)).length > 0;
+                var changed = Object.keys(grid.changes(row, values));
+                var dirty = changed.length > 0;
+                if (row.failure && row.failure.initial && dirty) {
+                    // What the row came with goes away as its cell is edited.
+                    changed.forEach(function (name) { delete row.failure.errors[name]; });
+                    if (!Object.keys(row.failure.errors).length) { row.failure = null; }
+                    grid.showErrors(row);
+                }
                 if (dirty !== row.dirty) {
                     row.dirty = dirty;
                     grid.drawState(row);

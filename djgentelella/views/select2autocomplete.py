@@ -1,6 +1,9 @@
+import copy
 from collections import OrderedDict
 
+from django.core.exceptions import ValidationError
 from django.db.models import Q
+from django.http import QueryDict
 from rest_framework import generics
 from rest_framework import serializers
 from rest_framework import viewsets
@@ -130,6 +133,9 @@ class BaseSelect2View(generics.ListAPIView, viewsets.GenericViewSet):
     # page whose five rows are all selected reaches the browser and leaves the
     # dropdown looking empty. Excluding them here keeps every page full.
     exclude_selected = False
+    #: ``{parameter: ORM path}``: only the rows with the values the fields the widget
+    #: ``depends`` on send, and none without one.
+    depends_fields = None
     #: The foreign key to ``sites.Site`` the rows are limited by: those of
     #: the request's Site and the global ones. ``None`` (the default) takes
     #: the ``site_field`` the model was exposed to designs with
@@ -188,15 +194,36 @@ class BaseSelect2View(generics.ListAPIView, viewsets.GenericViewSet):
         if self.ref_field is not None:
             relq = self.query_get(self.ref_name, '')
             if relq:
-                queryset = queryset.filter(**{self.ref_field + '__in': relq})
+                queryset = self.filter_any(queryset, self.ref_field, relq)
             else:
                 queryset = queryset.none()
 
+        queryset = self.filter_depends(queryset)
         if q and self.fields:
             queryset = self.filter_data(queryset, q)
         if self.exclude_selected and self.selected:
             queryset = queryset.exclude(**{f'{self.id_field}__in': self.selected})
         return queryset
+
+    def filter_depends(self, queryset):
+        for name, path in (self.depends_fields or {}).items():
+            values = self.query_get(name, '')
+            if not values:
+                return queryset.none()
+            queryset = self.filter_any(queryset, path, values)
+        return queryset
+
+    @staticmethod
+    def filter_any(queryset, path, values):
+        """The rows whose ``path`` is one of ``values``; none if one is not a value."""
+        # An integer out of range is an error of the database; what no column holds,
+        # no row has.
+        values = [value for value in values if not (
+            value.strip('-').isdecimal() and abs(int(value)) >= 2 ** 63)]
+        try:
+            return queryset.filter(**{path + '__in': values})
+        except (ValueError, TypeError, ValidationError):
+            return queryset.none()
 
     def get_queryset(self):
         assert self.model is not None, (
@@ -252,3 +279,24 @@ class BaseSelectImg2View(BaseSelect2View):
     def get_serializer_class(self):
         return model_serializer_class(
             self, ['id', 'text', 'url', 'disabled', 'selected'])
+
+
+def lookup_queryset(view_class, request, data=None, **kwargs):
+    """The rows ``view_class`` -- a :class:`BaseSelect2View` -- offers ``request`` when
+    the fields it depends on hold ``data`` (``{parameter: value or values}``): what a
+    form validates its choice with, since the widget does not. ``kwargs`` are those of
+    the URL. ``depends_fields`` narrows, it does not authorize, and this does not check
+    the permissions of the lookup: the form has its own."""
+    query = QueryDict(mutable=True)
+    for name, value in (data or {}).items():
+        values = value if isinstance(value, (list, tuple, set)) else [value]
+        query[name] = ','.join(str(getattr(item, 'pk', item)) for item in values
+                               if item is not None)
+    copied = copy.copy(getattr(request, '_request', request))
+    copied.GET = query
+    view = view_class()
+    view.args, view.kwargs, view.format_kwarg = (), kwargs, None
+    view.action, view.action_map = 'list', {'get': 'list'}
+    view.request = view.initialize_request(copied)
+    view.request.user = getattr(request, 'user', None)
+    return view.filter_queryset(view.get_queryset())

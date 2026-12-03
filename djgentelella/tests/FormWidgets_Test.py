@@ -74,7 +74,9 @@ def image_file(name='photo.png', fmt='PNG', size=(40, 30)):
 class WidgetMapTests(SimpleTestCase):
     def test_new_widgets_are_offered_at_the_end(self):
         for kind, keys in NEW_WIDGETS.items():
-            choices = widgetmap.widget_choices(kind)
+            # The LOV widgets take options and go after all (E4).
+            choices = [key for key in widgetmap.widget_choices(kind)
+                       if key not in widgetmap.LOV_WIDGETS or key in keys]
             self.assertEqual(choices[0], DEFAULTS[kind], kind)
             self.assertEqual(choices[-len(keys):], keys, kind)
 

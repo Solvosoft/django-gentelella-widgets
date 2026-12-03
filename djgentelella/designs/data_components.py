@@ -47,6 +47,7 @@ from rest_framework.exceptions import PermissionDenied as APIPermissionDenied
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.datasources.base import datasource_url as source_url
 from djgentelella.datasources.base import get_datasource
+from djgentelella.datasources.export import FORMAT_ORDER, available_formats
 from djgentelella.designs import (
     computed, conditions, factories, format, pipeline, row_buttons, source_tables,
 )
@@ -768,6 +769,10 @@ class ObjectManagementComponent(RuntimeComponent):
                 },
             },
             'row_buttons': row_buttons.ROW_BUTTONS_SCHEMA,
+            'export_formats': {
+                'type': 'array', 'items': {'enum': list(FORMAT_ORDER)},
+                'x-hidden-in': ['list'],
+                'title': 'Formats of the export button (the rows as filtered)'},
             # List mode only.
             'computed': {**computed.COMPUTED_SCHEMA, 'x-hidden-in': ['form']},
             'break': {**computed.BREAK_SCHEMA, 'x-hidden-in': ['form']},
@@ -798,7 +803,7 @@ class ObjectManagementComponent(RuntimeComponent):
         props = node.get('props') or {}
         build = data_build(ObjectManagementBuild, node, rctx)
         for name in ('model', 'form', 'notify', 'action_conditions', 'pipeline',
-                     'site_field', 'row_buttons'):
+                     'site_field', 'row_buttons', 'export_formats'):
             if props.get(name):
                 rctx.error(path + '.props.' + name,
                            _('a list over a data source only reads: it has no '
@@ -922,6 +927,7 @@ class ObjectManagementComponent(RuntimeComponent):
         build.perms = perms
         build.row_links = row_links
         build.row_buttons = buttons
+        build.export_formats = list(dict.fromkeys(props.get('export_formats') or []))
         build.notify = notify
         build.lookups = lookups
         build.columns = columns_of(found)
@@ -1000,8 +1006,11 @@ class ObjectManagementComponent(RuntimeComponent):
             modal_ids['detail'] = '#%s_detail_modal' % prefix
         if allowed['destroy']:
             modal_ids['destroy'] = '#%s_delete_modal' % prefix
+        formats = [fmt for fmt in build.export_formats
+                   if fmt in available_formats(rctx.request)]
         config = {
             'id': build.id,
+            'export_formats': formats,
             'urls': {
                 'list_url': base,
                 'create_url': base,

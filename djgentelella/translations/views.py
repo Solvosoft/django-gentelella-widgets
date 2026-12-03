@@ -29,6 +29,7 @@ from djgentelella.jsonutils import loads as json_loads
 from djgentelella import lov as lovs
 from djgentelella import translations as core
 from djgentelella.models import MenuItem
+from djgentelella.scoped import has_global_perm
 from djgentelella.sites import get_current_site, site_q
 from djgentelella.translations import store, transfer
 
@@ -120,14 +121,28 @@ def _site(request):
     return get_current_site(request)
 
 
+def _global_sections(request):
+    """The kinds whose global objects the user may change: those of every Site, so
+    a permission of one scope is not enough."""
+    return [name for name, perm in (('pages', PAGE_PERM), ('menus', MENU_PERM))
+            if has_global_perm(request.user, perm)]
+
+
+def _limited(request, section, queryset):
+    queryset = queryset.filter(site_q(_site(request)))
+    if section in _global_sections(request):
+        return queryset
+    return queryset.filter(site__isnull=False)
+
+
 def _pages(request):
     """The pages of the request's Site and the global ones."""
-    return _page_model().objects.filter(site_q(_site(request)))
+    return _limited(request, 'pages', _page_model().objects.all())
 
 
 def _menu_items(request):
     """The menu items of the request's Site and the global ones."""
-    return MenuItem.objects.filter(site_q(_site(request)))
+    return _limited(request, 'menus', MenuItem.objects.all())
 
 
 @login_required
@@ -284,7 +299,8 @@ def translations_missing(request, language):
     if language not in core.language_codes():
         raise Http404()
     data = transfer.export_translations(languages=[language], sections=sections,
-                                        request=request, site=_site(request))
+                                        request=request, site=_site(request),
+                                        global_sections=_global_sections(request))
     pages = [{'page': entry, 'texts': [text for text in entry['texts']
                                        if not text['translations']]}
              for entry in data.get('pages', [])]
@@ -316,7 +332,8 @@ def translations_export(request):
                  if code in core.language_codes()] or None
     data = transfer.export_translations(
         languages=languages, sections=sections, request=request,
-        empty=request.GET.get('missing', '1') != '0', site=_site(request))
+        empty=request.GET.get('missing', '1') != '0', site=_site(request),
+        global_sections=_global_sections(request))
     response = HttpResponse(json.dumps(data, ensure_ascii=False, indent=2),
                             content_type='application/json; charset=utf-8')
     response['Content-Disposition'] = 'attachment; filename="translations.json"'
@@ -346,7 +363,7 @@ def translations_import(request):
             raise PermissionDenied
     summary, errors = transfer.import_translations(
         data, dry_run=bool(request.POST.get('dry_run')), request=request,
-        site=_site(request))
+        site=_site(request), global_sections=_global_sections(request))
     if errors:
         for error in errors[:50]:
             messages.error(request, str(error))

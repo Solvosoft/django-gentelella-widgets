@@ -834,7 +834,27 @@ function ObjectCRUD(uniqueid, objconfig = {}) {
             ['limit', 'offset', 'draw', 'start', 'length'].forEach(function (key) { delete params[key]; });
             params.fmt = fmt;
             let url = this.config.urls.export_url || this.config.urls.list_url.replace(/\?.*$/, '') + 'export/';
-            window.location.assign(url + '?' + $.param(params, true));
+            let instance = this;
+            // Not a navigation: a 403 or a 413 is said here.
+            return fetch(url + '?' + $.param(params, true), {credentials: 'same-origin'}).then(function (response) {
+                let disposition = response.headers.get('content-disposition') || '';
+                if (!response.ok || disposition.indexOf('attachment') === -1) {
+                    return response.json().catch(function () { return {}; }).then(function (data) {
+                        let detail = [].concat((data && data.detail) || []).join(' ');
+                        instance.error_text(instance, detail || gettext('The export failed.'));
+                    });
+                }
+                return response.blob().then(function (blob) {
+                    let name = /filename="?([^";]+)"?/.exec(disposition);
+                    let link = document.createElement('a');
+                    link.href = URL.createObjectURL(blob);
+                    link.download = name ? name[1] : 'export.' + fmt;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(function () { URL.revokeObjectURL(link.href); }, 60000);
+                });
+            }).catch(error => instance.handle_error(instance, error));
         },
         // An action with a form in a modal, sent to an @action (approve, move...).
         'show_action_modal': function (data, action) {

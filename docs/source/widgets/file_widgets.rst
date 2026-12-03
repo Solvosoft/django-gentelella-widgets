@@ -268,3 +268,17 @@ In your view, handle the uploaded files as you would with standard Django file u
     - HTTPS connection (browsers require secure context for camera/microphone access)
     - User permission to access camera/microphone
     - Modern browser with MediaRecorder API support
+
+--------------
+Showing a file
+--------------
+
+.. code:: html+django
+
+    {% load gtfiles %}
+    {% file_viewer document.file height='60vh' download=True %}
+
+A PDF in the viewer, an image, or a link, by its extension; an SVG or an HTML page is only
+a link. It takes a file of a model or a URL (``http``, ``https`` or relative); an empty or a
+missing one shows nothing. Who may read it is said by the view that serves it, which sends
+``X-Content-Type-Options: nosniff``: the extension does not prove what is inside.

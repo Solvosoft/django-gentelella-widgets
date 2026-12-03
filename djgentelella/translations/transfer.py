@@ -47,9 +47,11 @@ SECTIONS = ('pages', 'menus', 'lovs')
 ALL_SITES = object()
 
 
-def _scoped(queryset, site):
+def _scoped(queryset, site, with_global=True):
     """``queryset`` limited to ``site`` and the global rows, unless ``site``
     is :data:`ALL_SITES`."""
+    if not with_global:
+        queryset = queryset.filter(site__isnull=False)
     return queryset if site is ALL_SITES else queryset.filter(site_q(site))
 
 
@@ -71,16 +73,16 @@ def _lov_site(request, site):
     return None if site is ALL_SITES else site
 
 
-def _pages(site=ALL_SITES):
+def _pages(site=ALL_SITES, with_global=True):
     if not store.designs_installed():
         return []
     from djgentelella.designs.models import Page  # noqa: PLC0415 optional app
-    return _scoped(Page.objects.select_related('site'), site).order_by(
+    return _scoped(Page.objects.select_related('site'), site, with_global).order_by(
         'site_id', 'path')
 
 
 def export_translations(*, languages=None, sections=SECTIONS, request=None,
-                        empty=True, site=ALL_SITES):
+                        empty=True, site=ALL_SITES, global_sections=SECTIONS):
     """The translations as the JSON-friendly ``dict`` of the module's format.
 
     ``languages`` limits them to those codes (default: every language
@@ -89,7 +91,7 @@ def export_translations(*, languages=None, sections=SECTIONS, request=None,
     or not, so a translator can fill the gaps; without it, only the texts
     with a translation. With ``request``, only the LOVs its user may open;
     with ``site``, only the pages and menu items of that Site and the global
-    ones.
+    ones -- of the ``global_sections``.
     """
     languages = None if languages is None else list(languages)
     domains = dict(Site.objects.values_list('pk', 'domain'))
@@ -99,7 +101,7 @@ def export_translations(*, languages=None, sections=SECTIONS, request=None,
              if code != core.default_language()]}
     if 'pages' in sections:
         pages = []
-        for page in _pages(site):
+        for page in _pages(site, 'pages' in global_sections):
             stored = store.page_translations(page)
             texts = []
             for text in store.page_texts(page):
@@ -117,7 +119,8 @@ def export_translations(*, languages=None, sections=SECTIONS, request=None,
     if 'menus' in sections:
         menus = []
         for item in _scoped(MenuItem.objects.filter(key__isnull=False),
-                            site).order_by('site_id', 'key'):
+                            site, 'menus' in global_sections).order_by(
+                                'site_id', 'key'):
             found = _only(item.translations, languages)
             if found or empty:
                 menus.append({'site': _domain(item.site_id, domains),
@@ -139,16 +142,17 @@ def export_translations(*, languages=None, sections=SECTIONS, request=None,
     return data
 
 
-def _page(domain, path, site=ALL_SITES):
+def _page(domain, path, site=ALL_SITES, with_global=True):
     from djgentelella.designs.models import Page  # noqa: PLC0415 optional app
-    query = _scoped(Page.objects.filter(path=path), site)
+    query = _scoped(Page.objects.filter(path=path), site, with_global)
     return (query.filter(site__isnull=True) if domain is None
             else query.filter(site__domain=domain)).first()
 
 
-def _menu_item(domain, key, site=ALL_SITES):
+def _menu_item(domain, key, site=ALL_SITES, with_global=True):
     try:
-        return _scoped(MenuItem.objects.all(), site).get_by_natural_key(key, domain)
+        return _scoped(MenuItem.objects.all(), site, with_global).get_by_natural_key(
+            key, domain)
     except MenuItem.DoesNotExist:
         return None
 
@@ -161,7 +165,7 @@ def _check_translations(value, where, errors):
     return True
 
 
-def _plan(data, request=None, site=ALL_SITES):
+def _plan(data, request=None, site=ALL_SITES, global_sections=SECTIONS):
     """``(work, errors)``: what importing ``data`` writes, as
     ``[(kind, object, update)]``. An object out of ``site`` is not found, and
     a LOV the user of ``request`` may not open is refused."""
@@ -190,7 +194,8 @@ def _plan(data, request=None, site=ALL_SITES):
                 or not isinstance(entry.get('texts'), list):
             errors.append(Error(where, _('a page is {site, path, texts}')))
             continue
-        page = _page(entry.get('site'), entry['path'], site)
+        page = _page(entry.get('site'), entry['path'], site,
+                     'pages' in global_sections)
         if page is None:
             errors.append(Error(where, _('there is no page %(path)s in %(site)s') % {
                 'path': entry['path'], 'site': entry.get('site') or _('global')}))
@@ -211,7 +216,8 @@ def _plan(data, request=None, site=ALL_SITES):
         if not isinstance(entry, dict) or not isinstance(entry.get('key'), str):
             errors.append(Error(where, _('a menu item is {site, key, translations}')))
             continue
-        item = _menu_item(entry.get('site'), entry['key'], site)
+        item = _menu_item(entry.get('site'), entry['key'], site,
+                          'menus' in global_sections)
         if item is None:
             errors.append(Error(where, _('there is no menu item %(key)s in '
                                          '%(site)s') % {
@@ -245,20 +251,22 @@ def _plan(data, request=None, site=ALL_SITES):
     return work, errors
 
 
-def validate_translations_data(data, *, request=None, site=ALL_SITES):
+def validate_translations_data(data, *, request=None, site=ALL_SITES,
+                               global_sections=SECTIONS):
     """The :class:`~djgentelella.designs.jsonschema.Error` list of a
     translations file; empty means :func:`import_translations` takes it."""
-    return _plan(data, request, site)[1]
+    return _plan(data, request, site, global_sections)[1]
 
 
-def import_translations(data, *, dry_run=False, request=None, site=ALL_SITES):
+def import_translations(data, *, dry_run=False, request=None, site=ALL_SITES,
+                        global_sections=SECTIONS):
     """Write the translations of ``data``: ``(summary, [])``, or
     ``(None, errors)`` and nothing written. ``summary`` counts the pages,
     menu items and LOVs touched. ``dry_run`` validates everything (each
     object's own checks included) and rolls back. With ``request``, a LOV its
     user may not open is an error; with ``site``, so is an object of another
     Site."""
-    work, errors = _plan(data, request, site)
+    work, errors = _plan(data, request, site, global_sections)
     if errors:
         return None, errors
     summary = {'pages': 0, 'menus': 0, 'lovs': 0}

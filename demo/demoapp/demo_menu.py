@@ -57,6 +57,8 @@ def sidebar():
         section(
             'Forms',
             item('All form widgets', 'formwidgets', 'fa fa-star'),
+            item('Quantity, dependent select, files', 'morewidgets',
+                 'fa fa-balance-scale'),
             item('Inputs', icon='fa fa-tasks', children=[
                 item('Knob', 'knobwidgets', 'fa fa-adjust'),
                 item('Input mask', 'input-mask-list', 'fa fa-ellipsis-h'),

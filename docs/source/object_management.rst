@@ -429,7 +429,9 @@ Exporting the rows as they are filtered
 filters, the search and the order of the list, at most ``export_max_rows`` (50,000; past
 it, a 413). It takes the ``perms`` of ``export_filtered`` or those of ``list``. Without
 ``export_fields`` the columns are the model fields of a row, and those a condition hides
-are left out -- in both cases. It does not call ``list()``: write in
+are left out -- in both cases; a viewset that hides them by another name says them in
+``get_export_hidden()``. A relation and a choice are their text; a LOV is its stored
+value. With ``parent_perms`` by action, the export takes those of ``list``. It does not call ``list()``: write in
 ``get_export_queryset()`` what yours narrows (the check ``djgentelella.W005`` warns).
 ``export_formats: [...]`` in the configuration of ObjectCRUD is the button;
 ``urls.export_url``, its address when it is not ``export/`` under ``list_url``.

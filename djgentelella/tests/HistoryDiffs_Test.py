@@ -28,6 +28,7 @@ from djgentelella.history.serializers import (
 from djgentelella.history.utils import add_log
 from djgentelella.objectexport import ExportMixin
 from djgentelella.objectmanagement import AuthAllPermBaseObjectManagement
+from djgentelella.parents import ParentObjectMixin
 from djgentelella.permission_management import AllPermissionByAction
 from djgentelella.tests.DesignsData_Test import grant
 
@@ -348,6 +349,24 @@ class ExportViewsetTests(DiffBase):
 
         _status, data = self.export(Hidden)
         self.assertEqual([column['name'] for column in data['columns']], ['name'])
+
+        class Own(ExportProducts):
+            export_fields = ('name', 'category__name', 'price')
+
+            def get_export_hidden(self):
+                return {'category__name', 'price'}
+
+        _status, data = self.export(Own)
+        self.assertEqual([column['name'] for column in data['columns']], ['name'])
+
+    def test_the_perms_of_the_parent_are_those_of_the_list(self):
+        class Child(ParentObjectMixin):
+            action = 'export_filtered'
+            parent_perms = {'list': ['a.b']}
+
+        self.assertEqual(Child().get_parent_perms(), ['a.b'])
+        Child.parent_perms = {'list': ['a.b'], 'export_filtered': ['c.d']}
+        self.assertEqual(Child().get_parent_perms(), ['c.d'])
 
     def test_the_permissions(self):
         reader = User.objects.create_user('none')

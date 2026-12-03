@@ -12,7 +12,7 @@ function decore_select2 (data) {
 
 function decore_img_select2 (data) {
   if(!data.url && data.text){
-      return $('<span>'+data.text+'</span>');
+      return $('<span></span>').text(data.text);
   }
   if (!data.url) {
     return "";
@@ -20,6 +20,9 @@ function decore_img_select2 (data) {
   let img_width = "2em";   let img_height="2em;";
   if(data.img_width != undefined){img_width=data.img_width;}
   if(data.img_height != undefined){ img_height=data.img_height; }
-  var $state = $('<span><img style="width: '+img_width+'; height: '+img_height+';" src="' + data.url+ '" class="img-flag" /> ' +  data.text + '</span>');
+  // As text and attributes: the names come from users.
+  var $state = $('<span></span>').append(
+      $('<img class="img-flag">').css({width: img_width, height: String(img_height).replace(';', '')}).attr('src', data.url),
+      document.createTextNode(' ' + data.text));
   return $state;
 };

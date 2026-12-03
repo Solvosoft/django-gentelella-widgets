@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import Group
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import Http404, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -23,6 +24,7 @@ from djgentelella.flows.exceptions import TaskNotAllowed, TransitionNotAllowed
 from djgentelella.flows.models import FlowInstance, Task
 from djgentelella.flows.utils import json_safe
 from djgentelella.forms.forms import GTForm
+from djgentelella.scoped import has_global_perm
 from djgentelella.widgets import core as genwidgets
 
 
@@ -359,18 +361,26 @@ def filter_tasks(queryset, params, now=None):
     return queryset
 
 
-def visible_tasks(user):
+def visible_tasks(user, request=None):
     """The tasks of the user and of their groups; everything with
-    ``gtflows.view_task``."""
-    if user.has_perm('gtflows.view_task'):
-        return Task.objects.all()
-    return Task.objects.for_user(user)
+    ``gtflows.view_task``, or the tasks of the Site of ``request`` when it is a
+    permission of its scope (:mod:`djgentelella.scoped`)."""
+    own = Task.objects.for_user(user)
+    if has_global_perm(user, 'gtflows.view_task'):
+        # A scope may take away what is had everywhere.
+        if request is None or user.has_perm('gtflows.view_task'):
+            return Task.objects.all()
+        return own
+    site = current_site(request) if request is not None else None
+    if site is None or not user.has_perm('gtflows.view_task'):
+        return own
+    return Task.objects.filter(Q(instance__site=site) | Q(pk__in=own.values('pk')))
 
 
 @login_required
 def task_inbox(request):
     """Every task waiting for the user, of any flow (or of none)."""
-    base = visible_tasks(request.user)
+    base = visible_tasks(request.user, request)
     queryset = filter_tasks(base, request.GET).select_related(
         'instance', 'actual_owner', 'content_type')
     page = Paginator(queryset, 25).get_page(request.GET.get('page'))
