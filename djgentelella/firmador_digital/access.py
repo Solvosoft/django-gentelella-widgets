@@ -23,6 +23,8 @@ from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.utils.module_loading import import_string
 from djgentelella.jsonutils import loads as json_loads
 
+from djgentelella.scoped import has_object_perm
+
 logger = logging.getLogger('djgentelella')
 
 #: Salt of the signed references, only used for them.
@@ -125,7 +127,7 @@ def default_document_access(user, instance, field_name, action):
     perms = ['change'] if action == SIGN else ['view', 'change']
     for perm in perms:
         name = '%s.%s_%s' % (opts.app_label, perm, opts.model_name)
-        if user.has_perm(name) or user.has_perm(name, instance):
+        if has_object_perm(user, name, instance):
             return True
     return False
 

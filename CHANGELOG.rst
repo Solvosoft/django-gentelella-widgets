@@ -17,6 +17,10 @@ New features
   ``parent_perms`` (a list or by action), ``parent_site_field`` and
   ``has_parent_permission()``; overriding ``get_parent_queryset()`` skips none.
   ``BaseInlineObjectManagement`` has it.
+* Permissions on a context object (``djgentelella.scoped``): the project says what a
+  user may do in a Site, an application, a laboratory... with providers that a backend
+  asks in every ``has_perm``. ``GT_SITE_GROUPS_RESOLVER`` now counts in the flows.
+  The ``AllPermission*`` classes call ``super()``.
 * Dynamic actions in the forms of a design, and checked on the server
   (``dynamic_actions_server``, ``DynamicActionsSerializerMixin``).
 * ``refresh`` in the root of a design: regions drawn again without loading the page.

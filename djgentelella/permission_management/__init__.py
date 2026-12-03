@@ -29,7 +29,8 @@ class AllPermission(BasePermission):
         super().__init__()
 
     def has_permission(self, request, view):
-        return all_permission(request.user, self.perms)
+        return super().has_permission(request, view) and \
+            all_permission(request.user, self.perms)
 
 
 class AnyPermission(BasePermission):
@@ -38,7 +39,8 @@ class AnyPermission(BasePermission):
         super().__init__()
 
     def has_permission(self, request, view):
-        return any_permission(request.user, self.perms)
+        return super().has_permission(request, view) and \
+            any_permission(request.user, self.perms)
 
 
 class AllPermissionByAction(BasePermission):
@@ -56,7 +58,8 @@ class AllPermissionByAction(BasePermission):
         if perms is None:
             return False  # unmapped action => 403
 
-        return all_permission(request.user, perms)
+        return super().has_permission(request, view) and \
+            all_permission(request.user, perms)
 
 
 class AnyPermissionByAction(BasePermission):
@@ -74,7 +77,8 @@ class AnyPermissionByAction(BasePermission):
         if perms is None:
             return False
 
-        return any_permission(request.user, perms)
+        return super().has_permission(request, view) and \
+            any_permission(request.user, perms)
 
 
 def get_actions_by_perms(user, actions_list):

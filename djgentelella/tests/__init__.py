@@ -105,3 +105,4 @@ from .Computed_Test import *
 from .ComputedDesigns_Test import *
 from .StoredLov_Test import *
 from .DynamicServer_Test import *
+from .Scoped_Test import *

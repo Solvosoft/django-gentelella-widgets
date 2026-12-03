@@ -33,7 +33,9 @@
     }
 
     function readRows(id, node) {
+        // With its facets, and without losing its javascript.
         if (node.gtregion && node.gtregion.fetchData) { node.gtregion.fetchData(); return true; }
+        if (node.gtregion && node.gtregion.reload) { node.gtregion.reload(); return true; }
         if (typeof window.gtdesign_reload_data === 'function' && window.gtdesign_reload_data(id, node)) { return true; }
         return false;
     }

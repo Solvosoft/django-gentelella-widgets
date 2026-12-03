@@ -32,6 +32,7 @@ from django.utils.translation import gettext as _
 from rest_framework.routers import SimpleRouter
 
 from djgentelella.assets import versioned_static
+from djgentelella.scoped import using_scope
 from djgentelella.authorization import evaluate_condition, validate_condition
 from djgentelella.designs import (conf, exposure, format, pipeline, registry,
                                   translations)
@@ -487,8 +488,10 @@ def page_trust(page):
     user = page.updated_by
     if not user.is_active:
         return False, False
-    return (wants_templates and user.has_perm('gtdesigns.publish_template'),
-            wants_js and user.has_perm('gtdesigns.publish_js'))
+    # Of whoever published it, in the Site of the page, not in the one that asks.
+    with using_scope(page.site if page.site_id is not None else None):
+        return (wants_templates and user.has_perm('gtdesigns.publish_template'),
+                wants_js and user.has_perm('gtdesigns.publish_js'))
 
 
 def cached_page_trust(page):
@@ -504,7 +507,7 @@ def cached_page_trust(page):
     ttl = conf.trust_ttl()
     if not any(wants) or page.updated_by_id is None or page.pk is None or ttl <= 0:
         return page_trust(page)
-    key = (page.pk, page.updated_by_id, page.updated_at, wants)
+    key = (page.pk, page.site_id, page.updated_by_id, page.updated_at, wants)
     now = time.monotonic()
     with _cache_lock:
         entry = _trust_cache.get(key)

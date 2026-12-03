@@ -101,3 +101,43 @@ def check_view_perms(app_configs=None, **kwargs):
                 % (name, ', '.join(missing)),
                 hint='Add each action to perms.', obj=view, id='djgentelella.W002')
     return [found[key] for key in sorted(found)]
+
+
+@checks.register(checks.Tags.security)
+def check_scoped_permissions(app_configs=None, **kwargs):
+    """``GT_PERMISSION_PROVIDERS`` (:mod:`djgentelella.scoped`) asked by a backend
+    that goes first, in requests the middleware opens the context of."""
+    if not getattr(settings, 'GT_PERMISSION_PROVIDERS', None):
+        return []
+    # It imports the auth backends.
+    from djgentelella import scoped  # noqa: PLC0415
+    found = []
+    backends = list(settings.AUTHENTICATION_BACKENDS)
+    if not backends or not scoped._is_backend(backends[0]):
+        found.append(checks.Error(
+            'ScopePermissionBackend is not the first of AUTHENTICATION_BACKENDS: '
+            'another backend would grant what GT_PERMISSION_PROVIDERS deny.',
+            id='djgentelella.E002'))
+    middleware = list(settings.MIDDLEWARE)
+    if scoped.MIDDLEWARE not in middleware:
+        found.append(checks.Warning(
+            'GT_PERMISSION_PROVIDERS without %s: no request has a context.'
+            % scoped.MIDDLEWARE, id='djgentelella.W003'))
+        return found
+    position = middleware.index(scoped.MIDDLEWARE)
+    late = [name for name in (
+        'django.contrib.auth.middleware.AuthenticationMiddleware',
+        'django.contrib.sites.middleware.CurrentSiteMiddleware')
+        if name in middleware and middleware.index(name) > position]
+    if late:
+        found.append(checks.Warning(
+            '%s goes after %s.' % (scoped.MIDDLEWARE, ', '.join(late)),
+            hint='Put it after whatever sets request.user and request.site.',
+            id='djgentelella.W004'))
+    for name in ('GT_PERMISSION_PROVIDERS',):
+        try:
+            scoped.permission_providers()
+        except ImportError as error:
+            found.append(checks.Error('%s: %s' % (name, error),
+                                      id='djgentelella.E003'))
+    return found

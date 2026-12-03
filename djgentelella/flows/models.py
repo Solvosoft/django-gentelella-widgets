@@ -7,6 +7,7 @@ nothing of it, so models of other apps may point here.
 
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.fields import GenericForeignKey
@@ -22,7 +23,9 @@ from django.utils.translation import gettext_lazy as _
 from djgentelella.flows import signals
 from djgentelella.flows.exceptions import TaskNotAllowed
 from djgentelella.notification import create_notification
+from djgentelella.scoped import groups_depend_on_scope, scope_group_pks
 from djgentelella.settings import USER_MODEL_BASE
+from djgentelella.sites import resolve_site
 
 
 def _person(user):
@@ -211,6 +214,27 @@ class FlowTransitionLog(models.Model):
         return '%s: %s -> %s' % (self.transition, self.source, self.target)
 
 
+def group_q(user, field, site_field, rows):
+    """``Q`` of the rows whose ``field`` is one of the groups of ``user`` that count
+    in their Site (``site_field``): with ``GT_SITE_GROUPS_RESOLVER``, those of each
+    Site of ``rows``. With ``GT_SCOPE_GROUPS_RESOLVER`` the groups depend on the
+    object, which a query does not know: every group of the user here, and each
+    object is checked when it is opened."""
+    if not getattr(settings, 'GT_SITE_GROUPS_RESOLVER', None) or \
+            getattr(settings, 'GT_SCOPE_GROUPS_RESOLVER', None):
+        return Q(**{field + '__in': user.groups.all()})
+    sites = set(rows.order_by().values_list(site_field, flat=True).distinct())
+    sites.add(None)
+    found = Q(pk__in=[])
+    for site in sites:
+        pks = scope_group_pks(user, site=resolve_site(site))
+        if not pks:
+            continue
+        where = {site_field + '__isnull': True} if site is None else {site_field: site}
+        found |= Q(**where, **{field + '__in': pks})
+    return found
+
+
 class TaskQuerySet(models.QuerySet):
     def open(self):
         return self.filter(state__in=Task.OPEN)
@@ -222,7 +246,8 @@ class TaskQuerySet(models.QuerySet):
         return self.filter(
             Q(actual_owner=user) | Q(info_from=user)
             | Q(actual_owner__isnull=True, potential_owners=user)
-            | Q(actual_owner__isnull=True, groups__in=user.groups.all())
+            | Q(actual_owner__isnull=True) & group_q(user, 'groups', 'instance__site',
+                                                     self)
         ).distinct()
 
     def inbox(self, user):
@@ -319,7 +344,11 @@ class Task(models.Model):
             return False
         if self.potential_owners.filter(pk=user.pk).exists():
             return True
-        return self.groups.filter(pk__in=user.groups.values('pk')).exists()
+        if not groups_depend_on_scope():
+            return self.groups.filter(pk__in=user.groups.values('pk')).exists()
+        site = self.instance.site if self.instance_id is not None else None
+        obj = self.content_object if self.object_id else None
+        return self.groups.filter(pk__in=scope_group_pks(user, obj, site)).exists()
 
     def can_view(self, user):
         if user is None or not user.is_authenticated:

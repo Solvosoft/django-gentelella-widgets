@@ -1,6 +1,8 @@
 """Who may read an :class:`~djgentelella.async_notification.models.AttachedFile`:
 one rule for the preview views and for the images an email carries."""
 
+from djgentelella.scoped import has_object_perm
+
 
 def _model_perm(model, action):
     return '%s.%s_%s' % (model._meta.app_label, action, model._meta.model_name)
@@ -11,7 +13,7 @@ def _has_model_perm(user, obj, *actions):
     asked without and with the object (object permission backends)."""
     for action in actions:
         perm = _model_perm(type(obj), action)
-        if user.has_perm(perm) or user.has_perm(perm, obj):
+        if has_object_perm(user, perm, obj):
             return True
     return False
 

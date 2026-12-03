@@ -107,7 +107,8 @@ def resolve_row_buttons(rctx, path, model, items):
             button.url_name, button.page = link.url_name, link.page
             button.flow, button.transition = link.flow, link.transition
         else:
-            found = rctx.pipeline_step(button.target, at + '.target')
+            found = pipeline._find_process(rctx, button.target, at + '.target',
+                                           'process')
             if found is None:
                 continue
             if found.kind != 'process':

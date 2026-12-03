@@ -29,6 +29,7 @@ from django.utils.translation import gettext as _
 from djgentelella.designs.jsonschema import Error, validate
 from djgentelella.lov import LOV, code_lov
 from djgentelella.models import ListOfValues, LOVTranslation
+from djgentelella.scoped import using_scope
 from djgentelella.sites import resolve_site, site_pk, site_request
 from djgentelella.translations import validate_language
 
@@ -294,6 +295,13 @@ def lov_errors(data, path='$', site=None, user=None):
     errors = list(validate(data, SCHEMA, path))
     if errors:
         return errors
+    # What that user may do there, not in the Site of the request.
+    with using_scope(site_request(site, user)):
+        return _lov_errors(data, path, site, user)
+
+
+def _lov_errors(data, path, site, user):
+    errors = []
     name = data['name']
     if not NAME.match(name):
         errors.append(Error(path + '.name', _('%r is not a name for a list') % (name,)))

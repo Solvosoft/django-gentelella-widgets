@@ -88,6 +88,7 @@ from djgentelella.flows.exceptions import (
     TransitionBlocked,
     TransitionNotAllowed,
 )
+from djgentelella.flows.models import group_q
 from djgentelella.flows.models import (
     FlowDefinition,
     FlowInstance,
@@ -96,6 +97,7 @@ from djgentelella.flows.models import (
     forget_object,
 )
 from djgentelella.flows.utils import json_safe, to_datetime
+from djgentelella.scoped import object_scope, scope_group_pks
 from djgentelella.sites import get_current_site, site_q
 
 logger = logging.getLogger(__name__)
@@ -757,7 +759,9 @@ class Flow:
         assigned = FlowInstance.objects.filter(
             flow=self.name, content_type=self.content_type(),
             object_id=OuterRef('flow_key')).filter(
-            Q(assigned_to=user) | Q(assigned_group__in=user.groups.all()))
+            Q(assigned_to=user) | group_q(user, 'assigned_group', 'site',
+                                          FlowInstance.objects.filter(
+                                              flow=self.name)))
         return Q(Exists(assigned))
 
     # -- reach ----------------------------------------------------------------------
@@ -883,9 +887,14 @@ class Flow:
                 'transition': transition.label,
                 'state': ', '.join(str(self.state_label(state)) for state in states)
                 or '-'}, STATE
-        if not system and not self.may_attempt(transition, user):
-            return False, _('You cannot run %(transition)s.') % {
-                'transition': transition.label}, PERMS
+        if not system:
+            # Asked about the object, in its Site when there is no request.
+            with object_scope(obj, default=instance.site if instance is not None
+                              else None):
+                allowed = self.may_attempt(transition, user)
+            if not allowed:
+                return False, _('You cannot run %(transition)s.') % {
+                    'transition': transition.label}, PERMS
         if transition.condition is not None:
             context = ActionContext(
                 obj=obj, user=user, flow=self, instance=instance,
@@ -1274,7 +1283,7 @@ class Flow:
         group = instance.assigned_group_id if instance else None
         return {
             'claim': bool(group and not assigned_to
-                          and user.groups.filter(pk=group).exists()),
+                          and group in scope_group_pks(user, obj, instance.site)),
             'release': bool(assigned_to and assigned_to == user.pk),
             'reassign': self.can_reassign(user),
         }

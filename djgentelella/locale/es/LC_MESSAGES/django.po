@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 19:41-0600\n"
+"POT-Creation-Date: 2026-12-02 20:11-0600\n"
 "PO-Revision-Date: 2026-10-29 12:00-0600\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -40,7 +40,7 @@ msgstr "Sitio desconocido."
 msgid "Flag %(name)s updated."
 msgstr "Flag %(name)s actualizada."
 
-#: admin.py:177 admin.py:219 flows/models.py:587
+#: admin.py:177 admin.py:219 flows/models.py:616
 msgid "Action"
 msgstr "Acción"
 
@@ -62,7 +62,7 @@ msgstr "Media"
 msgid "Critical"
 msgstr "Crítica"
 
-#: alerts/models.py:60 flows/models.py:42 models.py:315 models.py:872
+#: alerts/models.py:60 flows/models.py:45 models.py:315 models.py:872
 #: templates/admin/djgentelella/gentelellasettings/flags.html:51
 #: templates/gentelella/lovs/index.html:10
 msgid "Name"
@@ -333,7 +333,7 @@ msgstr "Enviada"
 msgid "Failed"
 msgstr "Fallido"
 
-#: async_notification/models.py:99 flows/models.py:247 flows/models.py:580
+#: async_notification/models.py:99 flows/models.py:272 flows/models.py:609
 msgid "Cancelled"
 msgstr "Cancelada"
 
@@ -342,7 +342,7 @@ msgid "List of email addresses or group references"
 msgstr "Lista de direcciones de correo o referencias a grupos"
 
 #: async_notification/models.py:118 async_notification/models.py:300
-#: flows/models.py:106 models.py:766
+#: flows/models.py:109 models.py:766
 #: templates/gentelella/feedback/detail.html:13
 #: templates/gentelella/feedback/inbox.html:10
 #: templates/gentelella/feedback/inbox.html:24
@@ -481,7 +481,7 @@ msgstr "Archivo adjunto"
 msgid "Attached Files"
 msgstr "Archivos adjuntos"
 
-#: async_notification/models.py:212 flows/models.py:47 flows/models.py:263
+#: async_notification/models.py:212 flows/models.py:50 flows/models.py:288
 #: models.py:634 templates/gentelella/widgets/calendar.html:49
 #: templates/gentelella/widgets/calendar.html:96
 msgid "Title"
@@ -652,7 +652,7 @@ msgid "Close"
 msgstr "Cerrar"
 
 #: async_notification/templates/async_notification/_editor_modal.html:23
-#: flows/models.py:111 flows/models.py:179
+#: flows/models.py:114 flows/models.py:182
 #: templates/gentelella/flows/detail.html:113
 msgid "Variables"
 msgstr "Variables"
@@ -912,78 +912,78 @@ msgstr "content_type inválido"
 msgid "Object not found"
 msgstr "Objeto no encontrado"
 
-#: authorization.py:415
+#: authorization.py:422
 #, python-format
 msgid "conditions nest at most %d levels"
 msgstr "las condiciones se anidan como mucho %d niveles"
 
-#: authorization.py:418
+#: authorization.py:425
 #, python-format
 msgid "a condition must be an object, not %s"
 msgstr "una condición debe ser un objeto, no %s"
 
-#: authorization.py:424
+#: authorization.py:431
 msgid "empty condition"
 msgstr "condición vacía"
 
-#: authorization.py:426
+#: authorization.py:433
 #, python-format
 msgid "a condition has exactly one of %(nodes)s; got %(keys)s"
 msgstr "una condición tiene exactamente una de %(nodes)s; tiene %(keys)s"
 
-#: authorization.py:432
+#: authorization.py:439
 #, python-format
 msgid "unexpected key(s) in a %(kind)r condition: %(keys)s"
 msgstr "clave(s) inesperada(s) en una condición %(kind)r: %(keys)s"
 
-#: authorization.py:439
+#: authorization.py:446
 msgid "must be a list of conditions"
 msgstr "debe ser una lista de condiciones"
 
-#: authorization.py:448
+#: authorization.py:455
 msgid "must be \"app.codename\" or a non-empty list of them"
 msgstr "debe ser \"app.codename\" o una lista no vacía de ellos"
 
-#: authorization.py:453
+#: authorization.py:460
 #, python-format
 msgid "%r is not an \"app.codename\" permission"
 msgstr "%r no es un permiso \"app.codename\""
 
-#: authorization.py:457
+#: authorization.py:464
 msgid "must be a group name or a non-empty list of them"
 msgstr "debe ser el nombre de un grupo o una lista no vacía de ellos"
 
-#: authorization.py:461
+#: authorization.py:468
 msgid "must be the name of an authorization"
 msgstr "debe ser el nombre de una autorización"
 
-#: authorization.py:463
+#: authorization.py:470
 #, python-format
 msgid "unknown authorization %r"
 msgstr "autorización desconocida %r"
 
-#: authorization.py:466
+#: authorization.py:473
 msgid "must be a flag name"
 msgstr "debe ser el nombre de un flag"
 
-#: authorization.py:469
+#: authorization.py:476
 #, python-format
 msgid "must be one of %s"
 msgstr "debe ser uno de %s"
 
-#: authorization.py:473
+#: authorization.py:480
 msgid "must be the key of a setting"
 msgstr "debe ser la clave de una configuración"
 
-#: authorization.py:476
+#: authorization.py:483
 msgid "a \"setting\" condition takes \"equals\" or \"in\" (one of them)"
 msgstr "una condición \"setting\" lleva \"equals\" o \"in\" (uno de los dos)"
 
-#: authorization.py:479
+#: authorization.py:486
 msgid "must be a string, a number or a boolean"
 msgstr "debe ser una cadena, un número o un booleano"
 
-#: authorization.py:484
+#: authorization.py:491
 msgid "must be a list of strings, numbers or booleans"
 msgstr "debe ser una lista de cadenas, números o booleanos"
 
@@ -1122,11 +1122,11 @@ msgstr "\"fmt\" debe ser una cadena de texto."
 msgid "The body has to be a JSON object."
 msgstr "El cuerpo debe ser un objeto JSON."
 
-#: datasources/base.py:69
+#: datasources/base.py:70
 msgid "The data source is not available right now."
 msgstr "La fuente de datos no está disponible en este momento."
 
-#: datasources/base.py:94
+#: datasources/base.py:95
 msgid "The query took too long: narrow it with filters."
 msgstr "La consulta tardó demasiado: acótela con filtros."
 
@@ -1175,7 +1175,7 @@ msgstr "Número de argumentos incorrecto para %s."
 msgid "Invalid literal in an expression."
 msgstr "Literal no válido en una expresión."
 
-#: datasources/computed.py:134 datasources/query.py:168 lov_store.py:263
+#: datasources/computed.py:134 datasources/query.py:168 lov_store.py:264
 #, python-format
 msgid "Unknown column: %s"
 msgstr "Columna desconocida: %s"
@@ -1565,7 +1565,7 @@ msgid "data source %r needs djgentelella.datasources in INSTALLED_APPS"
 msgstr ""
 "la fuente de datos %r necesita djgentelella.datasources en INSTALLED_APPS"
 
-#: designs/components.py:403 lov_store.py:249
+#: designs/components.py:403 lov_store.py:250
 #, python-format
 msgid "unknown data source %r"
 msgstr "fuente de datos desconocida %r"
@@ -1849,41 +1849,41 @@ msgstr "el nodo %r no tiene una fuente de datos que filtrar"
 msgid "Value"
 msgstr "Valor"
 
-#: designs/engine.py:264
+#: designs/engine.py:265
 msgid "a node has props.condition or meta.condition, not both"
 msgstr "un nodo lleva props.condition o meta.condition, no los dos"
 
-#: designs/engine.py:277
+#: designs/engine.py:278
 #, python-format
 msgid "duplicate id %(id)r, also at %(path)s"
 msgstr "id duplicado %(id)r, también en %(path)s"
 
-#: designs/engine.py:284
+#: designs/engine.py:285
 #, python-format
 msgid "unknown component type %r"
 msgstr "tipo de componente desconocido %r"
 
-#: designs/engine.py:288
+#: designs/engine.py:289
 #, python-format
 msgid "the root must be a page, not a %r"
 msgstr "la raíz debe ser una página, no un %r"
 
-#: designs/engine.py:292
+#: designs/engine.py:293
 #, python-format
 msgid "a %r can only be the root"
 msgstr "un %r solo puede ser la raíz"
 
-#: designs/engine.py:294
+#: designs/engine.py:295
 #, python-format
 msgid "a %(type)r cannot go in a %(parent)r (only in %(allowed)s)"
 msgstr "un %(type)r no puede ir en un %(parent)r (solo en %(allowed)s)"
 
-#: designs/engine.py:299
+#: designs/engine.py:300
 #, python-format
 msgid "a %r cannot have children"
 msgstr "un %r no puede tener hijos"
 
-#: designs/engine.py:420
+#: designs/engine.py:421
 msgid "only \"page\" designs can be served"
 msgstr "solo se pueden servir diseños \"page\""
 
@@ -1958,8 +1958,8 @@ msgstr "%(field)r no es un campo de %(model)s que el diseño pueda mostrar"
 msgid "%r cannot be shown on a card"
 msgstr "%r no se puede mostrar en una tarjeta"
 
-#: designs/flow_kanban.py:475 flows/models.py:201 flows/models.py:559
-#: flows/models.py:596 flows/views.py:30 flows/views.py:41 flows/views.py:303
+#: designs/flow_kanban.py:475 flows/models.py:204 flows/models.py:588
+#: flows/models.py:625 flows/views.py:30 flows/views.py:41 flows/views.py:303
 #: flows/views.py:318 flows/views.py:323 models.py:761
 #: templates/gentelella/feedback/detail.html:16
 #: templates/gentelella/feedback/inbox.html:24
@@ -2508,7 +2508,7 @@ msgstr ""
 "%r no es \"page:<ruta>\", \"flow:<nombre>\", un nombre de URL del proyecto "
 "ni una ruta local"
 
-#: designs/pipeline.py:747 designs/row_buttons.py:114
+#: designs/pipeline.py:747 designs/row_buttons.py:115
 #, python-format
 msgid "%(name)r is a %(kind)s, not a %(said)s"
 msgstr "%(name)r es de tipo %(kind)s, no %(said)s"
@@ -2560,11 +2560,11 @@ msgid "unknown field"
 msgstr "campo desconocido"
 
 #: designs/publishing.py:146 flows/definitions.py:270 flows/definitions.py:272
-#: lov_store.py:233 menu.py:575 menu.py:577
+#: lov_store.py:234 menu.py:575 menu.py:577
 msgid "required"
 msgstr "obligatorio"
 
-#: designs/publishing.py:148 lov_store.py:332 menu.py:584
+#: designs/publishing.py:148 lov_store.py:340 menu.py:584
 msgid "wrong type"
 msgstr "tipo incorrecto"
 
@@ -2582,7 +2582,7 @@ msgstr "más de %d caracteres"
 msgid "a list of \"app_label.codename\""
 msgstr "una lista de \"app_label.codename\""
 
-#: designs/publishing.py:163 lov_store.py:286 menu.py:613
+#: designs/publishing.py:163 lov_store.py:287 menu.py:613
 #, python-format
 msgid "no permission %s"
 msgstr "no existe el permiso %s"
@@ -2646,7 +2646,7 @@ msgid "facets panel %(panel)r filters another data source than %(source)r"
 msgstr ""
 "el panel de facetas %(panel)r filtra otra fuente de datos que %(source)r"
 
-#: designs/regions.py:603 designs/source_tables.py:110 lov_store.py:255
+#: designs/regions.py:603 designs/source_tables.py:110 lov_store.py:256
 #, python-format
 msgid "the columns of data source %r cannot be read"
 msgstr "no se pueden leer las columnas de la fuente de datos %r"
@@ -2709,7 +2709,7 @@ msgstr "%r no es un GTPointField (\"lat,lng\")"
 msgid "row buttons need rows of a model"
 msgstr "los botones de fila necesitan filas de un modelo"
 
-#: designs/row_buttons.py:84 lov_store.py:328 lov_store.py:391
+#: designs/row_buttons.py:84 lov_store.py:336 lov_store.py:399
 #, python-format
 msgid "%r is repeated"
 msgstr "%r está repetido"
@@ -2718,7 +2718,7 @@ msgstr "%r está repetido"
 msgid "a link takes no params"
 msgstr "un enlace no lleva parámetros"
 
-#: designs/row_buttons.py:307
+#: designs/row_buttons.py:308
 msgid "Done."
 msgstr "Hecho."
 
@@ -3408,56 +3408,56 @@ msgstr "%(where)s: %(name)s = %(value)r no es válido"
 msgid "Flows"
 msgstr "Flujos"
 
-#: flows/base.py:879 flows/base.py:1059 flows/base.py:1106
+#: flows/base.py:883 flows/base.py:1068 flows/base.py:1115
 #, python-format
 msgid "The flow is %(status)s."
 msgstr "El flujo está %(status)s."
 
-#: flows/base.py:882
+#: flows/base.py:886
 #, python-format
 msgid "%(transition)s cannot run from %(state)s."
 msgstr "%(transition)s no se puede ejecutar desde %(state)s."
 
-#: flows/base.py:887
+#: flows/base.py:896
 #, python-format
 msgid "You cannot run %(transition)s."
 msgstr "No puede ejecutar %(transition)s."
 
-#: flows/base.py:897
+#: flows/base.py:906
 #, python-format
 msgid "%(transition)s is not possible now."
 msgstr "%(transition)s no es posible ahora."
 
-#: flows/base.py:910
+#: flows/base.py:919
 msgid "This version of the flow has no such transition."
 msgstr "Esta versión del flujo no tiene esa transición."
 
-#: flows/base.py:1080
+#: flows/base.py:1089
 #, python-format
 msgid "%(name)s cannot run on many objects."
 msgstr "%(name)s no se puede ejecutar sobre varios objetos."
 
-#: flows/base.py:1111
+#: flows/base.py:1120
 msgid "The object of this task no longer exists."
 msgstr "El objeto de esta tarea ya no existe."
 
-#: flows/base.py:1165
+#: flows/base.py:1174
 msgid "Only a running flow can be suspended."
 msgstr "Solo se puede suspender un flujo en ejecución."
 
-#: flows/base.py:1172
+#: flows/base.py:1181
 msgid "The flow is not suspended."
 msgstr "El flujo no está suspendido."
 
-#: flows/base.py:1181
+#: flows/base.py:1190
 msgid "The flow has ended already."
 msgstr "El flujo ya terminó."
 
-#: flows/base.py:1200
+#: flows/base.py:1209
 msgid "Nothing failed: nothing to retry."
 msgstr "Nada falló: no hay nada que reintentar."
 
-#: flows/base.py:1286
+#: flows/base.py:1295
 #, python-format
 msgid "You cannot %(action)s it."
 msgstr "No puede %(action)s."
@@ -3513,7 +3513,7 @@ msgstr "si no"
 msgid "%(flow)s: current state %(state)s"
 msgstr "%(flow)s: estado actual %(state)s"
 
-#: flows/diagram.py:245 flows/diagram.py:247 flows/models.py:95
+#: flows/diagram.py:245 flows/diagram.py:247 flows/models.py:98
 #: templates/gentelella/flows/tasks/inbox.html:13
 #: templates/gentelella/flows/tasks/inbox.html:44
 msgid "Flow"
@@ -3558,60 +3558,60 @@ msgstr "camino recorrido"
 msgid "you can run it"
 msgstr "puede ejecutarla"
 
-#: flows/gtdatasources.py:21 flows/models.py:301
+#: flows/gtdatasources.py:21 flows/models.py:326
 #: templates/gentelella/flows/detail.html:91
 msgid "Tasks"
 msgstr "Tareas"
 
-#: flows/models.py:43 flows/models.py:96
+#: flows/models.py:46 flows/models.py:99
 msgid "Version"
 msgstr "Versión"
 
-#: flows/models.py:45 flows/models.py:131 models.py:50 models.py:186
+#: flows/models.py:48 flows/models.py:134 models.py:50 models.py:186
 #: models.py:632 models.py:669 models.py:759 models.py:811 models.py:871
 #: templates/gentelella/feedback/detail.html:15
 #: templates/gentelella/theme/roller.html:15
 msgid "Site"
 msgstr "Sitio"
 
-#: flows/models.py:48
+#: flows/models.py:51
 msgid "Document"
 msgstr "Documento"
 
-#: flows/models.py:50 templates/gentelella/theme/roller.html:52
+#: flows/models.py:53 templates/gentelella/theme/roller.html:52
 msgid "Active"
 msgstr "Activa"
 
-#: flows/models.py:56
+#: flows/models.py:59
 msgid "Flow definition"
 msgstr "Definición de flujo"
 
-#: flows/models.py:57
+#: flows/models.py:60
 msgid "Flow definitions"
 msgstr "Definiciones de flujo"
 
-#: flows/models.py:88
+#: flows/models.py:91
 msgid "Running"
 msgstr "En ejecución"
 
-#: flows/models.py:89
+#: flows/models.py:92
 msgid "Suspended"
 msgstr "Suspendido"
 
-#: flows/models.py:90 flows/models.py:112 flows/models.py:178 models.py:750
+#: flows/models.py:93 flows/models.py:115 flows/models.py:181 models.py:750
 msgid "Error"
 msgstr "Error"
 
-#: flows/models.py:91 flows/models.py:181 flows/models.py:246
-#: flows/models.py:294 flows/models.py:579
+#: flows/models.py:94 flows/models.py:184 flows/models.py:271
+#: flows/models.py:319 flows/models.py:608
 msgid "Completed"
 msgstr "Completado"
 
-#: flows/models.py:92
+#: flows/models.py:95
 msgid "Terminated"
 msgstr "Terminado"
 
-#: flows/models.py:104 flows/models.py:279 models.py:301
+#: flows/models.py:107 flows/models.py:304 models.py:301
 #: templates/gentelella/flows/detail.html:19
 #: templates/gentelella/flows/detail.html:94
 #: templates/gentelella/flows/inbox.html:24
@@ -3621,19 +3621,19 @@ msgstr "Terminado"
 msgid "State"
 msgstr "Estado"
 
-#: flows/models.py:115 templates/gentelella/flows/detail.html:41
+#: flows/models.py:118 templates/gentelella/flows/detail.html:41
 msgid "Assigned to"
 msgstr "Asignado a"
 
-#: flows/models.py:118
+#: flows/models.py:121
 msgid "Assigned group"
 msgstr "Grupo asignado"
 
-#: flows/models.py:122
+#: flows/models.py:125
 msgid "In this state since"
 msgstr "En este estado desde"
 
-#: flows/models.py:125 flows/models.py:283
+#: flows/models.py:128 flows/models.py:308
 #: templates/gentelella/flows/_due.html:1
 #: templates/gentelella/flows/inbox.html:24
 #: templates/gentelella/flows/tasks/detail.html:18
@@ -3642,90 +3642,90 @@ msgstr "En este estado desde"
 msgid "Due"
 msgstr "Vence"
 
-#: flows/models.py:137
+#: flows/models.py:140
 msgid "Flow instance"
 msgstr "Instancia de flujo"
 
-#: flows/models.py:138
+#: flows/models.py:141
 msgid "Flow instances"
 msgstr "Instancias de flujo"
 
-#: flows/models.py:172 flows/models.py:194
+#: flows/models.py:175 flows/models.py:197
 #: templates/gentelella/flows/inbox.html:41
 msgid "Transition"
 msgstr "Transición"
 
-#: flows/models.py:173
+#: flows/models.py:176
 msgid "Automatic"
 msgstr "Automática"
 
-#: flows/models.py:174
+#: flows/models.py:177
 msgid "Timer"
 msgstr "Temporizador"
 
-#: flows/models.py:175
+#: flows/models.py:178
 msgid "Activity"
 msgstr "Actividad"
 
-#: flows/models.py:176
+#: flows/models.py:179
 msgid "Signal"
 msgstr "Señal"
 
-#: flows/models.py:177 flows/models.py:300
+#: flows/models.py:180 flows/models.py:325
 #: templates/gentelella/flows/detail.html:94
 #: templates/gentelella/flows/tasks/inbox.html:44
 msgid "Task"
 msgstr "Tarea"
 
-#: flows/models.py:180 templates/gentelella/widgets/calendar.html:124
+#: flows/models.py:183 templates/gentelella/widgets/calendar.html:124
 #: templates/gentelella/widgets/record_audio.html:5
 #: templates/gentelella/widgets/record_photo.html:7
 #: templates/gentelella/widgets/record_video.html:6
 msgid "Start"
 msgstr "Iniciar"
 
-#: flows/models.py:182 flows/views.py:257
+#: flows/models.py:185 flows/views.py:257
 msgid "Suspend"
 msgstr "Suspender"
 
-#: flows/models.py:183 flows/views.py:257
+#: flows/models.py:186 flows/views.py:257
 msgid "Resume"
 msgstr "Reanudar"
 
-#: flows/models.py:184 flows/views.py:258
+#: flows/models.py:187 flows/views.py:258
 msgid "Terminate"
 msgstr "Terminar"
 
-#: flows/models.py:185 flows/views.py:258
+#: flows/models.py:188 flows/views.py:258
 msgid "Retry"
 msgstr "Reintentar"
 
-#: flows/models.py:186 templates/gentelella/flows/detail.html:49
+#: flows/models.py:189 templates/gentelella/flows/detail.html:49
 #: templates/gentelella/flows/tasks/detail.html:24
 msgid "Claim"
 msgstr "Tomar"
 
-#: flows/models.py:187 templates/gentelella/flows/detail.html:52
+#: flows/models.py:190 templates/gentelella/flows/detail.html:52
 #: templates/gentelella/flows/tasks/detail.html:27
 msgid "Release"
 msgstr "Liberar"
 
-#: flows/models.py:188 templates/gentelella/flows/assign.html:3
+#: flows/models.py:191 templates/gentelella/flows/assign.html:3
 #: templates/gentelella/flows/assign.html:7
 #: templates/gentelella/flows/assign.html:14
 #: templates/gentelella/flows/detail.html:55
 msgid "Reassign"
 msgstr "Reasignar"
 
-#: flows/models.py:195
+#: flows/models.py:198
 msgid "From"
 msgstr "Desde"
 
-#: flows/models.py:196 flows/models.py:593
+#: flows/models.py:199 flows/models.py:622
 msgid "To"
 msgstr "Hasta"
 
-#: flows/models.py:198 flows/models.py:558 flows/models.py:590
+#: flows/models.py:201 flows/models.py:587 flows/models.py:619
 #: flows/variables.py:103 flows/views.py:36 flows/views.py:301 models.py:294
 #: models.py:630 models.py:757 models.py:809 models.py:852
 #: templates/gentelella/blocks/permissions_management.html:17
@@ -3735,59 +3735,59 @@ msgstr "Hasta"
 msgid "User"
 msgstr "Usuario"
 
-#: flows/models.py:200
+#: flows/models.py:203
 msgid "Kind"
 msgstr "Tipo"
 
-#: flows/models.py:202 flows/models.py:290 models.py:389 models.py:635
+#: flows/models.py:205 flows/models.py:315 models.py:389 models.py:635
 msgid "Data"
 msgstr "Datos"
 
-#: flows/models.py:207
+#: flows/models.py:210
 msgid "Flow event"
 msgstr "Evento de flujo"
 
-#: flows/models.py:208
+#: flows/models.py:211
 msgid "Flow events"
 msgstr "Eventos de flujo"
 
-#: flows/models.py:243
+#: flows/models.py:268
 msgid "Unassigned"
 msgstr "Sin asignar"
 
-#: flows/models.py:244
+#: flows/models.py:269
 msgid "Assigned"
 msgstr "Asignada"
 
-#: flows/models.py:245 flows/models.py:577
+#: flows/models.py:270 flows/models.py:606
 msgid "Information requested"
 msgstr "Información solicitada"
 
-#: flows/models.py:248 flows/models.py:581 flows/templatetags/gtflows.py:146
+#: flows/models.py:273 flows/models.py:610 flows/templatetags/gtflows.py:146
 msgid "Expired"
 msgstr "Vencida"
 
-#: flows/models.py:251
+#: flows/models.py:276
 msgid "Urgent"
 msgstr "Urgente"
 
-#: flows/models.py:251
+#: flows/models.py:276
 msgid "High"
 msgstr "Alta"
 
-#: flows/models.py:251
+#: flows/models.py:276
 msgid "Normal"
 msgstr "Normal"
 
-#: flows/models.py:252
+#: flows/models.py:277
 msgid "Low"
 msgstr "Baja"
 
-#: flows/models.py:252
+#: flows/models.py:277
 msgid "Lowest"
 msgstr "Mínima"
 
-#: flows/models.py:265 models.py:291
+#: flows/models.py:290 models.py:291
 #: templates/gentelella/flows/tasks/detail.html:13
 #: templates/gentelella/menu/notification_list.html:42
 #: templates/gentelella/widgets/calendar.html:71
@@ -3795,91 +3795,91 @@ msgstr "Mínima"
 msgid "Description"
 msgstr "Descripción"
 
-#: flows/models.py:268
+#: flows/models.py:293
 msgid "Potential owners"
 msgstr "Responsables posibles"
 
-#: flows/models.py:270
+#: flows/models.py:295
 msgid "Groups"
 msgstr "Grupos"
 
-#: flows/models.py:273 models.py:875
+#: flows/models.py:298 models.py:875
 #: templates/gentelella/flows/tasks/detail.html:15
 #: templates/gentelella/flows/tasks/inbox.html:44
 msgid "Owner"
 msgstr "Responsable"
 
-#: flows/models.py:277
+#: flows/models.py:302
 msgid "Information from"
 msgstr "Información de"
 
-#: flows/models.py:281 templates/gentelella/flows/tasks/detail.html:14
+#: flows/models.py:306 templates/gentelella/flows/tasks/detail.html:14
 #: templates/gentelella/flows/tasks/inbox.html:20
 #: templates/gentelella/flows/tasks/inbox.html:44
 msgid "Priority"
 msgstr "Prioridad"
 
-#: flows/models.py:289 templates/gentelella/flows/detail.html:94
+#: flows/models.py:314 templates/gentelella/flows/detail.html:94
 #: templates/gentelella/flows/tasks/detail.html:19
 msgid "Outcome"
 msgstr "Resultado"
 
-#: flows/models.py:369
+#: flows/models.py:398
 #, python-format
 msgid "You cannot %(action)s this task now."
 msgstr "No puede %(action)s esta tarea ahora."
 
-#: flows/models.py:424
+#: flows/models.py:453
 msgid "You cannot comment on this task."
 msgstr "No puede comentar en esta tarea."
 
-#: flows/models.py:434
+#: flows/models.py:463
 #, python-format
 msgid "%(outcome)s is not an outcome of this task."
 msgstr "%(outcome)s no es un resultado de esta tarea."
 
-#: flows/models.py:442
+#: flows/models.py:471
 msgid "The object of this task no longer exists; the task was cancelled."
 msgstr "El objeto de esta tarea ya no existe; la tarea se canceló."
 
-#: flows/models.py:564
+#: flows/models.py:593
 msgid "Task comment"
 msgstr "Comentario de tarea"
 
-#: flows/models.py:565
+#: flows/models.py:594
 msgid "Task comments"
 msgstr "Comentarios de tarea"
 
-#: flows/models.py:573 history/api.py:79 models.py:639 models.py:773
+#: flows/models.py:602 history/api.py:79 models.py:639 models.py:773
 #: models.py:818
 msgid "Created"
 msgstr "Creado"
 
-#: flows/models.py:574
+#: flows/models.py:603
 msgid "Claimed"
 msgstr "Tomada"
 
-#: flows/models.py:575
+#: flows/models.py:604
 msgid "Released"
 msgstr "Liberada"
 
-#: flows/models.py:576
+#: flows/models.py:605
 msgid "Delegated"
 msgstr "Delegada"
 
-#: flows/models.py:578
+#: flows/models.py:607
 msgid "Information submitted"
 msgstr "Información enviada"
 
-#: flows/models.py:582
+#: flows/models.py:611
 msgid "Escalated"
 msgstr "Escalada"
 
-#: flows/models.py:602 flows/models.py:603
+#: flows/models.py:631 flows/models.py:632
 msgid "Task history"
 msgstr "Historial de la tarea"
 
-#: flows/models.py:630
+#: flows/models.py:659
 msgid "The object of the flow was deleted."
 msgstr "El objeto del flujo fue eliminado."
 
@@ -4046,7 +4046,8 @@ msgstr "%(field)s no tiene valor y su campo no está disponible."
 
 #: forms/dynamic_server.py:357
 msgid "a field the rule hides or disables cannot be required by it"
-msgstr "un campo que la regla oculta o deshabilita no puede ser obligatorio por ella"
+msgstr ""
+"un campo que la regla oculta o deshabilita no puede ser obligatorio por ella"
 
 #: forms/dynamic_server.py:361
 msgid "\"clear\" goes with \"hide\" and its fields"
@@ -4167,54 +4168,54 @@ msgstr ""
 "Este registro solo se puede guardar junto con la versión que leíste. "
 "Recárgalo e inténtalo de nuevo."
 
-#: lov_store.py:242
+#: lov_store.py:243
 msgid "data sources are not installed"
 msgstr "las fuentes de datos no están instaladas"
 
-#: lov_store.py:266
+#: lov_store.py:267
 #, python-format
 msgid "Column %s cannot be used here."
 msgstr "La columna %s no se puede usar aquí."
 
-#: lov_store.py:269
+#: lov_store.py:270
 #, python-format
 msgid "%r is not in \"depends_on\" and \"parents\" both"
 msgstr "%r no está a la vez en \"depends_on\" y en \"parents\""
 
-#: lov_store.py:299
+#: lov_store.py:307
 #, python-format
 msgid "%r is not a name for a list"
 msgstr "%r no es un nombre de lista"
 
-#: lov_store.py:305
+#: lov_store.py:313
 #, python-format
 msgid "%r is not a parameter name"
 msgstr "%r no es un nombre de parámetro"
 
-#: lov_store.py:309
+#: lov_store.py:317
 #, python-format
 msgid "the list %r is of the code and cannot be replaced"
 msgstr "la lista %r es del código y no se puede sustituir"
 
-#: lov_store.py:313
+#: lov_store.py:321
 #, python-format
 msgid "the list in code depends on %s"
 msgstr "la lista del código depende de %s"
 
-#: lov_store.py:318
+#: lov_store.py:326
 msgid "a list over a data source has no values of its own"
 msgstr "una lista sobre una fuente de datos no tiene valores propios"
 
-#: lov_store.py:322
+#: lov_store.py:330
 msgid "a list of values has no data source"
 msgstr "una lista de valores no tiene fuente de datos"
 
-#: lov_store.py:336
+#: lov_store.py:344
 #, python-format
 msgid "%r is not in \"depends_on\""
 msgstr "%r no está en \"depends_on\""
 
-#: lov_store.py:383
+#: lov_store.py:391
 #, python-format
 msgid "must be a list of at most %d lists"
 msgstr "debe ser una lista de %d listas como mucho"

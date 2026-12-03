@@ -36,7 +36,7 @@ def validate(document, user=None, site=None, *, context=None):
     project's rules wherever a page is published."""
     trusted_templates = trusted_js = False
     if user is not None:
-        page = Page(document=document, updated_by=user)
+        page = Page(document=document, updated_by=user, site=resolve_site(site))
         trusted_templates, trusted_js = engine.page_trust(page)
     _resolved, errors = engine.resolve(document, allow_templates=trusted_templates,
                                        allow_js=trusted_js, site=resolve_site(site),

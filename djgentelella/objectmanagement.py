@@ -15,6 +15,7 @@ from djgentelella.parsers import SafeParsersMixin
 from djgentelella.pagination import GTLimitOffsetPagination
 from djgentelella.permission_management import AllPermissionByAction, \
     AnyPermissionByAction
+from djgentelella.scoped import has_object_perms
 from djgentelella.serializers import DataTableSerializer
 
 logger = logging.getLogger(__name__)
@@ -114,7 +115,7 @@ class BaseObjectManagement(SafeParsersMixin, viewsets.ModelViewSet):
         logged)."""
         rule = self.row_actions[name]
         perms = self._row_action_perms(name, rule)
-        if perms and not self.request.user.has_perms(perms):
+        if perms and not has_object_perms(self.request.user, perms, obj):
             return False
         if isinstance(rule, dict) and ('perms' in rule or 'condition' in rule):
             rule = rule.get('condition', True)

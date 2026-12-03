@@ -53,6 +53,7 @@ from django.utils.module_loading import import_string
 from django.utils.translation import gettext as _
 from rest_framework.permissions import BasePermission
 
+from djgentelella import scoped
 from djgentelella.jsonutils import loads as json_loads
 from djgentelella.autodiscover import autodiscover_once
 from djgentelella.designs.jsonschema import Error
@@ -199,9 +200,13 @@ def check_authorization(name, request, obj=None):
     cache = None
     if use_cache:
         obj_key = _obj_key(obj)
-        if obj_key is not None:
+        scope = scoped.current_scope()
+        # A scope without a pk has no key that lasts: not kept.
+        if obj_key is not None and (scope is None
+                                    or getattr(scope, 'pk', None) is not None):
             user = _user_of(request)
-            key = (name, getattr(user, 'pk', None), obj_key)
+            key = (name, getattr(user, 'pk', None), obj_key,
+                   None if scope is None else scoped.scope_key(scope))
             cache = _request_cache(request, _AUTH_CACHE_ATTR)
             if cache is not None and key in cache:
                 return cache[key]
@@ -258,6 +263,8 @@ class ConditionRequest:
         self.POST = QueryDict()
         self.COOKIES = {}
         self.META = {}
+        #: For djgentelella.scoped: the context is the one of this "request".
+        self.gt_is_request = True
 
     @staticmethod
     def _site(site):
@@ -563,7 +570,8 @@ def evaluate_condition(cond, request, obj=None):
         return False
     user = _user_of(request)
     site = get_current_site(request)
-    return _evaluate(cond, request, obj, user, site)
+    with scoped.for_request(request):
+        return _evaluate(cond, request, obj, user, site)
 
 
 def _evaluate(cond, request, obj, user, site):
@@ -577,11 +585,11 @@ def _evaluate(cond, request, obj, user, site):
         return not _evaluate(value, request, obj, user, site)
     if kind == 'perm':
         perms = _string_list(value)
-        if user.has_perms(perms):
-            return True
         # Object permissions (django-guardian & co.): ModelBackend says no to
-        # any object, so this only adds.
-        return obj is not None and user.has_perms(perms, obj)
+        # any object, so this only adds. Both are asked about the object.
+        with scoped.object_scope(obj):
+            return user.has_perms(perms) or (
+                obj is not None and user.has_perms(perms, obj))
     if kind == 'auth':
         return check_authorization(value, request, obj)
     if kind == 'group':

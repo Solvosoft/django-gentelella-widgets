@@ -36,6 +36,7 @@ from rest_framework.exceptions import (
     APIException, ValidationError as DRFValidationError,
 )
 
+from djgentelella.scoped import for_request
 from djgentelella.sites import get_current_site, site_q, site_request
 from djgentelella.autodiscover import autodiscover_once
 
@@ -355,7 +356,8 @@ class DataSource:
         user = getattr(request, 'user', None)
         if user is None or not user.is_authenticated:
             return False
-        return bool(self.perms is None or user.has_perms(list(self.perms)))
+        with for_request(request):
+            return bool(self.perms is None or user.has_perms(list(self.perms)))
 
     def get_label(self):
         return self.label or self.name

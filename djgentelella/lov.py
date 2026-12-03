@@ -44,6 +44,7 @@ from django.db.models.query import ModelIterable
 
 from djgentelella import translations
 from djgentelella.autodiscover import autodiscover_once
+from djgentelella.scoped import for_request
 
 logger = logging.getLogger(__name__)
 
@@ -85,9 +86,10 @@ class LOV:
         if self.login_required or self.perms:
             if user is None or not user.is_authenticated:
                 return False
-        if self.perms and not user.has_perms(self.perms):
-            return False
-        return True
+        if not self.perms:
+            return True
+        with for_request(request):
+            return user.has_perms(self.perms)
 
     def parents(self, values):
         """``values`` reduced to the parents this LOV declares, None if empty."""
