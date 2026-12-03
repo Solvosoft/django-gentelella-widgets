@@ -61,7 +61,7 @@ class OmittedRuleTests(SimpleTestCase):
         self.assertEqual(self.errors(FlagSerializer, QueryDict('why=&on=true')), [])
 
 
-class RowKeyTests(SimpleTestCase):
+class RowButtonKeyTests(SimpleTestCase):
     def test_the_key_is_quoted_in_the_url(self):
         button = SimpleNamespace(key='a')
         base = [{'key': 'a', 'url': '/x/PK/run/a/', 'placeholder': 'PK'}]
