@@ -276,7 +276,9 @@ class HistoryViewSet(AuthAllPermBaseObjectManagement):
         filters = {'gt_relations__content_type__in': ctypes}
         related_ids = self.request.GET.getlist('related_id')
         if related_ids:
-            filters['gt_relations__object_id__in'] = related_ids
+            # What is not the id of a row is the id of none.
+            filters['gt_relations__object_id__in'] = [
+                pk for pk in related_ids if pk.isdecimal() and len(pk) < 19]
         return queryset.filter(**filters).distinct()
 
     def scope_queryset(self, queryset):

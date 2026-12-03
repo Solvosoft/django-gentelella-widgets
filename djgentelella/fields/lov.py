@@ -94,7 +94,10 @@ class LOVFieldMixin:
                     value = field.widget.value_from_datadict(
                         form.data, form.files, key)
                 else:
-                    value = form.data.get(key)
+                    row = getattr(form, 'instance', None)
+                    # What the form does not write, its row keeps.
+                    value = getattr(row, name) if getattr(row, 'pk', None) \
+                        is not None and hasattr(row, name) else form.data.get(key)
             else:
                 field = form.fields.get(name)
                 value = (form.get_initial_for_field(field, name)

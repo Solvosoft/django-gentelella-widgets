@@ -1189,7 +1189,8 @@ class BuildParentMixin(ParentObjectMixin):
     def get_parent_perms(self):
         perms = getattr(self.build, 'parent_perms', None)
         if not perms:
-            raise PermissionDenied()
+            # Django's: the views that are not of DRF take it too.
+            raise DjangoPermissionDenied()
         return perms
 
 

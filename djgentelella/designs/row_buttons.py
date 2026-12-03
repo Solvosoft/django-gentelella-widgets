@@ -127,13 +127,17 @@ def resolve_row_buttons(rctx, path, model, items):
 
 # -- which a row shows ---------------------------------------------------------------
 
+def button_perms(button, model):
+    """The permissions of ``button``: by default, for a process, changing the row."""
+    if button.perms or button.kind != 'process':
+        return list(button.perms)
+    return ['%s.change_%s' % (model._meta.app_label, model._meta.model_name)]
+
+
 def button_allowed(button, request, obj, site_field=''):
     """Whether ``request`` may use ``button`` on ``obj``: its permissions (by
     default, changing the row; a link needs none) and its condition."""
-    perms = list(button.perms)
-    if not perms and button.kind == 'process':
-        meta = obj._meta
-        perms = ['%s.change_%s' % (meta.app_label, meta.model_name)]
+    perms = button_perms(button, type(obj))
     if perms and not has_object_perms(request.user, perms, obj):
         return False
     if button.kind == 'process' and global_row_denied(
@@ -257,6 +261,17 @@ class RowButtonsMixin:
         build = getattr(self, 'gtdesign_build', None) or getattr(self, 'build', None)
         return getattr(build, 'site_field', '') or ''
 
+    def row_button_parent_denied(self, button, model):
+        """Whether ``button`` is refused on every row of an inline table: its rows
+        have no Site of their own and their parent is of every one, as for
+        changing them (:func:`~djgentelella.scoped.global_row_denied`)."""
+        if button.kind != 'process' or getattr(self, 'parent_model', None) is None \
+                or self.row_button_site_field() or site_field_of(model):
+            return False
+        return global_row_denied(
+            self.request.user, button_perms(button, model), self.get_parent_object(),
+            getattr(self, 'parent_site_field', ''))
+
     def row_button_node(self):
         """The id of the node the rows belong to, or ``None``."""
         build = getattr(self, 'gtdesign_build', None) or getattr(self, 'build', None)
@@ -287,9 +302,12 @@ class RowButtonsMixin:
         pks = [row.get('id', row.get('pk')) for row in rows]
         objects = {str(pk): obj for pk, obj in
                    self.get_queryset().in_bulk([pk for pk in pks if pk]).items()}
+        denied = {button.key for button in buttons
+                  if self.row_button_parent_denied(button, self.get_queryset().model)}
         for pk, row in zip(pks, rows, strict=True):
             obj = objects.get(str(pk))
             flags = {'button_' + button.key: obj is not None
+                     and button.key not in denied
                      and button_allowed(button, request, obj,
                                         self.row_button_site_field())
                      for button in buttons}
@@ -312,9 +330,12 @@ class RowButtonsMixin:
 
         def read():
             try:
-                return self.row_button_object(pk)
+                row = self.row_button_object(pk)
             except (ValueError, TypeError, OverflowError, ValidationError):
                 raise Http404() from None
+            if self.row_button_parent_denied(button, type(row)):
+                raise PermissionDenied()
+            return row
 
         result = run_button(button, request, read, node=self.row_button_node(),
                             site_field=self.row_button_site_field())

@@ -13,10 +13,15 @@ from djgentelella.jsonutils import loads as json_loads
 LOOKUPS = frozenset(JSONField().get_lookups()) | frozenset(Field.get_lookups())
 
 
+#: The keys of one search and the segments of one path: each is a join of lookups.
+MAX_KEYS, MAX_SEGMENTS = 20, 10
+
+
 def plain_path(key):
     """Whether ``key`` is the path of a value of the JSON, and nothing else."""
-    return bool(key) and '\0' not in key and all(
-        part and part not in LOOKUPS for part in key.split('__'))
+    parts = key.split('__')
+    return bool(key) and '\0' not in key and len(parts) <= MAX_SEGMENTS and all(
+        part and part not in LOOKUPS for part in parts)
 
 
 class HistoryFilterSet(FilterSet):
@@ -54,7 +59,7 @@ class HistoryFilterSet(FilterSet):
         if any(str(key).split('__')[0] in (DIFFS_KEY, JUSTIFICATION_KEY)
                for key in wanted):
             return queryset.none()
-        if not all(plain_path(key) for key in wanted):
+        if len(wanted) > MAX_KEYS or not all(plain_path(key) for key in wanted):
             return queryset.none()
         lookups = {
             'gt_relations__data__%s' % key: val for key, val in wanted.items()

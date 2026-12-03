@@ -121,11 +121,19 @@ class LOVSerializerField(serializers.Field):
             name = self.lov_parents.get(param, param)
             if name in kept:  # a rule does not take what was sent
                 parents[param] = kept[name]
-            elif hasattr(sent, 'get') and name in sent:
+            elif hasattr(sent, 'get') and name in sent and not self._keeps(
+                    instance, name):
                 parents[param] = _plain(sent.get(name))
             else:
                 parents[param] = _plain(getattr(instance, name, None))
         return parents
+
+    def _keeps(self, instance, name):
+        """Whether ``instance`` keeps its ``name`` whatever is sent: the serializer
+        does not write it (a hidden or a read only field)."""
+        field = self.parent.fields.get(name)
+        return instance is not None and hasattr(instance, name) and (
+            field is None or field.read_only)
 
     def _parents_changed(self, lov, instance, parents):
         return any(_text(value) != _text(self._parents_of(lov, instance)[param])

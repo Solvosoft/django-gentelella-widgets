@@ -1,7 +1,7 @@
 import copy
 from collections import OrderedDict
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import FieldDoesNotExist, ValidationError
 from django.db.models import Q
 from django.http import QueryDict
 from rest_framework import generics, serializers, viewsets
@@ -10,6 +10,9 @@ from rest_framework.response import Response
 
 from djgentelella.designs.exposure import request_site, site_field_of
 from djgentelella.sites import site_q
+
+#: The texts of one search (a term with commas): each is searched in each field.
+MAX_TERMS = 20
 
 """
 {
@@ -120,6 +123,50 @@ def model_serializer_class(view, fields):
     return serializer_class
 
 
+def path_field(model, path):
+    """The model field at the end of an ORM path; ``None`` for anything else
+    (an annotation, a transform)."""
+    field = None
+    for part in path.split('__'):
+        if model is None:
+            return None
+        try:
+            field = model._meta.pk if part == 'pk' else model._meta.get_field(part)
+        except FieldDoesNotExist:
+            return None
+        model = field.related_model
+    while field.is_relation:
+        field = getattr(field, 'target_field', None)
+        if field is None:
+            return None
+    return field
+
+
+def read_value(model, path, value):
+    """``value`` as the column of ``path`` reads it, or the error it raises."""
+    field = path_field(model, path)
+    if field is not None:
+        return field.to_python(value)
+    try:  # not known: it may be a number
+        return int(value)
+    except ValueError:
+        return value
+
+
+def in_range(value):
+    """Whether a database takes ``value``: an integer out of range is an error,
+    and what no column holds no row has."""
+    return not isinstance(value, int) or -2 ** 63 <= value < 2 ** 63
+
+
+def column_takes(model, path, value):
+    """Whether the column of ``path`` may hold ``value``."""
+    try:
+        return in_range(read_value(model, path, value))
+    except (ValueError, TypeError, OverflowError, ValidationError):
+        return False
+
+
 class BaseSelect2View(generics.ListAPIView, viewsets.GenericViewSet):
     """Base of the lookups: options of ``model`` searched by ``fields``."""
 
@@ -206,9 +253,11 @@ class BaseSelect2View(generics.ListAPIView, viewsets.GenericViewSet):
 
         queryset = self.filter_depends(queryset)
         if q and self.fields:
-            queryset = self.filter_data(queryset, q)
+            queryset = self.filter_data(queryset, q[:MAX_TERMS])
         if self.exclude_selected and self.selected:
-            queryset = queryset.exclude(**{f'{self.id_field}__in': self.selected})
+            queryset = queryset.exclude(**{f'{self.id_field}__in': [
+                value for value in self.selected
+                if column_takes(queryset.model, self.id_field, value)]})
         return queryset
 
     def filter_depends(self, queryset):
@@ -222,13 +271,11 @@ class BaseSelect2View(generics.ListAPIView, viewsets.GenericViewSet):
     @staticmethod
     def filter_any(queryset, path, values):
         """The rows whose ``path`` is one of ``values``; none if one is not a value."""
-        # An integer out of range is an error of the database; what no column holds,
-        # no row has.
-        values = [value for value in values if len(value) < 19 or not (
-            value.removeprefix('-').isdecimal())]
         try:
+            values = [value for value in values
+                      if in_range(read_value(queryset.model, path, value))]
             return queryset.filter(**{path + '__in': values})
-        except (ValueError, TypeError, ValidationError):
+        except (ValueError, TypeError, OverflowError, ValidationError):
             return queryset.none()
 
     def get_queryset(self):

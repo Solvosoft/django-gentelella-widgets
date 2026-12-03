@@ -18,7 +18,7 @@ It is not authorization: a field someone may not see is not in their form.
 from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import ValidationError
-from django.db.models import Model, QuerySet
+from django.db.models import BooleanField, Model, QuerySet
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
@@ -159,7 +159,7 @@ class DynamicActionsFormMixin:
     dynamic_actions_server = False
 
     def full_clean(self):
-        self._gt_changed = {}
+        self._gt_changed, self._gt_cleared = {}, []
         try:
             return super().full_clean()
         finally:
@@ -190,6 +190,8 @@ class DynamicActionsFormMixin:
             elif state.get('required'):
                 field.required = True
         super()._clean_fields()
+        self._gt_cleared = [name for name, state in states.items()
+                            if dropped(state) and state.get('clear')]
         for name, state in states.items():
             if dropped(state):
                 self._keep(name, state)
@@ -205,10 +207,49 @@ class DynamicActionsFormMixin:
             except ValidationError:
                 self.cleaned_data[name] = None
         model = getattr(getattr(self, '_meta', None), 'model', None)
+        if state.get('clear') and self.cleaned_data.get(name, '') is None:
+            self.cleaned_data[name] = emptied(model, name)
         error = missing_value(model, name, self.cleaned_data.get(name)) \
             if name in self.cleaned_data else None
         if error:
             self.add_error(None, error)
+
+    def _post_clean(self):
+        # construct_instance() leaves a field with a default that was not sent as
+        # it is: one that was cleared would keep its value.
+        options = getattr(self, '_meta', None)
+        for name in getattr(self, '_gt_cleared', ()):
+            field = model_field(getattr(options, 'model', None), name)
+            if field is None or field.many_to_many or not field.has_default() or \
+                    name not in self.cleaned_data or \
+                    options.fields is not None and name not in options.fields or \
+                    options.exclude is not None and name in options.exclude:
+                continue
+            if self.cleaned_data[name] is not None or field.null:
+                field.save_form_data(self.instance, self.cleaned_data[name])
+        super()._post_clean()
+
+
+def model_field(model, name):
+    """The concrete field ``name`` of ``model``, or None."""
+    try:
+        field = model._meta.get_field(name)
+    except Exception:  # noqa: BLE001 -- no model, or not a field of it
+        return None
+    return field if field.concrete else None
+
+
+def emptied(model, name):
+    """What the column has once ``name`` is cleared: its default, when it takes
+    neither NULL nor an empty text."""
+    field = model_field(model, name)
+    if field is None or field.null or field.many_to_many:
+        return None
+    if field.empty_strings_allowed:
+        return ''
+    if isinstance(field, BooleanField):
+        return False
+    return field.get_default() if field.has_default() else None
 
 
 def missing_value(model, name, value):
@@ -348,11 +389,7 @@ def wild(fields, names):
 def _empty(model, field):
     if isinstance(field, (serializers.ManyRelatedField, serializers.ListSerializer)):
         return []
-    try:
-        model_field = model._meta.get_field(field.source)
-    except Exception:  # noqa: BLE001 -- not a field of the model
-        return None
-    return '' if model_field.empty_strings_allowed and not model_field.null else None
+    return emptied(model, field.source)
 
 
 # -- rules as data --------------------------------------------------------------------

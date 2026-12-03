@@ -5,6 +5,14 @@
 (function () {
     'use strict';
 
+    // For what is put inside HTML: the titles of ObjectCRUD and the button of
+    // SweetAlert2 are read as HTML.
+    function escape(value) {
+        return String(value === undefined || value === null ? '' : value).replace(/[&<>"']/g, function (char) {
+            return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char];
+        });
+    }
+
     function csrfToken() {
         var input = document.querySelector('input[name="csrfmiddlewaretoken"]');
         if (input) { return input.value; }
@@ -27,7 +35,7 @@
     function confirmed(button) {
         if (!button.confirm) { return Promise.resolve(true); }
         return Swal.fire({icon: 'question', text: button.confirm, showCancelButton: true,
-                          confirmButtonText: button.label,
+                          confirmButtonText: escape(button.label),
                           cancelButtonText: gettext('Cancel')})
             .then(function (answer) { return answer.isConfirmed; });
     }
@@ -70,7 +78,7 @@
     window.gtdesign_row_buttons = function (id, options) {
         return ((options && options.buttons) || []).map(function (button) {
             return {
-                name: button.name, title: button.label, i_class: button.icon,
+                name: button.name, title: escape(button.label), i_class: escape(button.icon),
                 run: function (data, crud) {
                     run(button, data.id, {node: id, done: function () {
                         if (crud && crud.datatable) { crud.datatable.ajax.reload(null, false); }
