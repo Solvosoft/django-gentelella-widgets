@@ -3,7 +3,7 @@ import json
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
-from djgentelella.lov import get_lov
+from djgentelella.lov import CODE_ONLY, MissingLOV, form_lov
 from djgentelella.widgets.core import Select, SelectMultiple, update_kwargs
 
 
@@ -29,27 +29,40 @@ class LOVSelectBase:
         self.lov_prefix = None
         self.lov_parent_values = {}
         self.lov_request = None
+        self.lov_site = CODE_ONLY
         attrs = update_kwargs(attrs, self.widget_name, base_class='form-control ')
         super().__init__(attrs, extraskwargs=False)
 
     def depends_on(self):
         """``{lov parameter: form field}``."""
         return {name: self.parents.get(name, name)
-                for name in get_lov(self.lov).depends_on}
+                for name in self.get_lov().depends_on}
+
+    def get_lov(self):
+        return form_lov(self.lov, self.lov_request, self.lov_site)
 
     def get_context(self, name, value, attrs):
         context = super().get_context(name, value, attrs)
         widget_attrs = context['widget']['attrs']
         widget_attrs['data-url'] = reverse('gt-lov', args=[self.lov])
         widget_attrs['data-lov'] = self.lov
+        if isinstance(self.get_lov(), MissingLOV):
+            widget_attrs['disabled'] = True
+            widget_attrs['title'] = _('The list of values %s is not available.') \
+                % self.lov
         widget_attrs['data-lov-depends'] = json.dumps(self.depends_on())
         if self.lov_prefix is not None:
             widget_attrs['data-lov-prefix'] = self.lov_prefix
         return context
 
     def label_for(self, value):
-        lov = get_lov(self.lov)
-        label = lov.label(value, self.lov_parent_values, self.lov_request)
+        try:
+            label = self.get_lov().label(value, self.lov_parent_values,
+                                         self.lov_request)
+        except LookupError:
+            if self.lov_site is CODE_ONLY and self.lov_request is None:
+                raise
+            label = None  # the data source of the LOV is not there
         return str(value) if label is None else label
 
     def optgroups(self, name, value, attrs=None):

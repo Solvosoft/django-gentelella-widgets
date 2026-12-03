@@ -24,6 +24,9 @@ from django.utils.translation import gettext as _
 from djgentelella.designs import conf, exposure, pipeline
 from djgentelella.designs.forms import build_form, registered_lookups
 from djgentelella.designs.jsonschema import Error, validate
+from djgentelella.lov import get_lov
+from djgentelella.lov_store import DBLOV
+from djgentelella.models import ListOfValues
 from djgentelella.sites import get_current_site, site_request
 
 __all__ = ['Endpoint', 'Error', 'NodeBuild', 'ResolveContext', 'RuntimeComponent',
@@ -331,6 +334,25 @@ class ResolveContext:
         if found is None and path is not None:
             self.error(path, _('no pipeline step %r is registered') % (name,))
         return found
+
+    def lov(self, name, path=None):
+        """The :class:`~djgentelella.lov.LOV` called ``name`` -- of the design's
+        Site, global, in code or, not there yet, of any Site -- or ``None``,
+        reporting why at ``path`` when one is given. Publishing also asks for it
+        in the Site. Nothing of it is run.
+
+        The hook of every LOV a design names.
+        """
+        try:
+            return get_lov(name, self.site)
+        except LookupError:
+            pass
+        row = ListOfValues.objects.filter(name=name, enabled=True).first()
+        if row is not None:
+            return DBLOV(row)
+        if path is not None:
+            self.error(path, _('no list of values %r') % (name,))
+        return None
 
     def form(self, key, path):
         """The :class:`~djgentelella.designs.forms.FormBuild` of ``forms[key]``."""

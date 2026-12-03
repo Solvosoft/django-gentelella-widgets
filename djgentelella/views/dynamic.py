@@ -25,6 +25,7 @@ from django.views.decorators.http import require_GET, require_POST
 from djgentelella.jsonutils import loads as json_loads
 from djgentelella.forms.dynamic import load_token, server_methods
 from djgentelella.lov import get_lov
+from djgentelella.sites import get_current_site
 
 MAX_FIELDS = 500
 MAX_QUERY = 200
@@ -114,7 +115,7 @@ def dynamic_action_view(request):
 @require_GET
 def lov_view(request, name):
     try:
-        lov = get_lov(name)
+        lov = get_lov(name, get_current_site(request), request)
     except LookupError:
         return _error(_('Unknown list of values.'), 404)
     if not lov.has_permission(request):
@@ -130,7 +131,10 @@ def lov_view(request, name):
         '\0', '')[:MAX_QUERY]
     parents = {key: (request.GET.get(key) or '').replace('\0', '')
                if key in request.GET else None for key in lov.depends_on}
-    rows, more = lov.page(request, parents, q, page)
+    try:
+        rows, more = lov.page(request, parents, q, page)
+    except LookupError:  # the data source of the list is not there
+        return _error(_('Unknown list of values.'), 404)
     return JsonResponse({
         'results': [{'id': value, 'text': label} for value, label in rows],
         'pagination': {'more': more},

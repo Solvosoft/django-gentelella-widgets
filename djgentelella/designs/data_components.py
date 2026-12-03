@@ -574,6 +574,7 @@ def table_columns(build, hidden=()):
     ``hidden`` ones (their condition does not hold)."""
     columns = []
     markdown = set(factories.markdown_fields(build))
+    lovs = factories.lov_fields(build)
     for name in build.list_fields:
         if name in hidden:
             continue
@@ -589,6 +590,9 @@ def table_columns(build, hidden=()):
                                  for value, text in model_field.flatchoices]
         if kind == 'm2m' and lookup:
             column['multiple'] = True
+        if name in lovs:
+            # Its row is {id, text}; it is searched, not filtered.
+            column.update(kind='fk', type='readonly')
         if name in markdown:
             # Its row carries <name>_html, cleaned on the server.
             column['markdown'] = True

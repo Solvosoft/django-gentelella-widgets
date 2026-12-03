@@ -860,6 +860,57 @@ class PushPreference(models.Model):
         return '%s: %s' % (self.user, self.enabled)
 
 
+class ListOfValues(models.Model):
+    """A list of values kept in the database (:mod:`djgentelella.lov`), of one
+    Site or global: its own ``entries``, or columns of a data source."""
+
+    STATIC, DATASOURCE = 'static', 'datasource'
+    KINDS = [(STATIC, _('Values')), (DATASOURCE, _('Data source'))]
+
+    site = models.ForeignKey('sites.Site', on_delete=models.CASCADE, null=True,
+                             blank=True, related_name='+', verbose_name=_('Site'))
+    name = models.CharField(_('Name'), max_length=100)
+    label = models.CharField(_('Label'), max_length=255, blank=True)
+    #: Who made it: a free label, as in ``register_lov(owner=)``.
+    owner = models.CharField(_('Owner'), max_length=100, blank=True)
+    kind = models.CharField(_('Type'), max_length=20, choices=KINDS, default=STATIC)
+    entries = models.JSONField(_('Values'), default=list, blank=True)
+    source = models.JSONField(_('Data source'), default=dict, blank=True)
+    depends_on = models.JSONField(_('Depends on'), default=list, blank=True)
+    perms = models.JSONField(_('Permissions'), default=list, blank=True)
+    login_required = models.BooleanField(_('Only signed-in users'), default=True)
+    page_size = models.PositiveSmallIntegerField(_('Page size'), default=20)
+    #: Disabled, it hides the global list (or the one in code) of its name.
+    enabled = models.BooleanField(_('Enabled'), default=True)
+    updated_at = models.DateTimeField(_('Updated'), auto_now=True)
+    updated_by = models.ForeignKey(USER_MODEL_BASE, on_delete=models.SET_NULL,
+                                   null=True, blank=True, related_name='+',
+                                   verbose_name=_('Updated by'))
+
+    class Meta:
+        ordering = ['name', 'pk']
+        verbose_name = _('List of values')
+        verbose_name_plural = _('Lists of values')
+        permissions = [
+            ('change_global_lov', _('Can change the global lists of values'))]
+        constraints = [
+            models.UniqueConstraint(fields=['site', 'name'],
+                                    name='djgentelella_lov_unique_site'),
+            models.UniqueConstraint(fields=['name'],
+                                    condition=models.Q(site__isnull=True),
+                                    name='djgentelella_lov_unique_global'),
+        ]
+
+    def __str__(self):
+        return self.label or self.name
+
+    def as_data(self):
+        """The list as data, as the transfer writes it: no pk, no Site."""
+        return {name: getattr(self, name) for name in (
+            'name', 'label', 'owner', 'kind', 'entries', 'source', 'depends_on',
+            'perms', 'login_required', 'page_size', 'enabled')}
+
+
 class LOVTranslation(models.Model):
     """The label of one value of a LOV (:mod:`djgentelella.lov`) in one
     language (C20). The LOV shows it instead of its own label when that

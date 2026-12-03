@@ -14,6 +14,8 @@ from django.utils.translation import gettext as _
 from djgentelella.designs import engine, format, pipeline
 from djgentelella.designs.data_components import publishing_path
 from djgentelella.designs.models import Page, normalize_path
+from djgentelella.forms import widgetmap
+from djgentelella.lov import get_lov
 from djgentelella.sites import lock_scope, resolve_site
 
 
@@ -54,6 +56,22 @@ def permission_objects(perms):
     return list(_permissions_query(perms))
 
 
+def _lov_errors(document, site):
+    """The lists of values the forms name that are not in ``site``."""
+    errors = []
+    for key, form in (document.get('forms') or {}).items():
+        for name, options in (form.get('widget_options') or {}).items():
+            if (form.get('widgets') or {}).get(name) not in widgetmap.LOV_WIDGETS:
+                continue
+            try:
+                get_lov(options['lov'], site)
+            except LookupError:
+                errors.append(format.Error(
+                    '$.forms.%s.widget_options.%s.lov' % (key, name),
+                    _('no list of values %r in this Site') % (options['lov'],)))
+    return errors
+
+
 def publish(document, *, site=None, path=None, user=None, published=True,
             context=None):
     """``(page, [])`` after saving the page, ``(None, errors)`` without saving.
@@ -74,6 +92,8 @@ def publish(document, *, site=None, path=None, user=None, published=True,
         # Only here, not in validate(): the choices read the data of the Site.
         errors = [format.Error(where, message) for where, message in
                   pipeline.document_choice_errors(document, resolve_site(site))]
+    if not errors:
+        errors = _lov_errors(document, resolve_site(site))
     if errors:
         return None, errors
     path = normalize_path(path) if path else default_path(document)

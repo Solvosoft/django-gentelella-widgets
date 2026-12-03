@@ -135,6 +135,13 @@ NAMES = [
 
 #: name: (positional arguments, keywords) it is called with.
 CALLS = {
+    'fields.lov.LOVChoiceField': (1, ['parents', 'coerce', 'site', 'keep_current']),
+    'serializers.lov.LOVSerializerField': (1, ['parents', 'coerce', 'keep_current']),
+    'widgets.lov.LOVSelect': (0, ['lov', 'parents', 'attrs']),
+    'designs.builds.RowButton': (2, [
+        'icon', 'kind', 'target', 'params', 'condition', 'confirm', 'perms']),
+    'designs.row_buttons.row_buttons_context': (2, ['url', 'model']),
+    'designs.data_components.stat_page_context': (2, []),
     'async_notification.registry.register_context': (0, ['code', 'models', 'subject']),
     'async_notification.sending.send_email_from_template': (3, ['user']),
     'authorization.evaluate_condition': (3, []),

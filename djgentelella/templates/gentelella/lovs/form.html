@@ -1,0 +1,33 @@
+{% extends 'gentelella/base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'List of values' %}{% endblock %}
+{% block content %}
+<div class="x_panel gt-lovs">
+  <div class="x_title"><h2>{% trans 'List of values' %} <small>{{ row.name }}</small></h2><div class="clearfix"></div></div>
+  <div class="x_content">
+    <form method="post">
+      {% csrf_token %}
+      {{ form }}
+      <h4>{% trans 'Values' %}</h4>
+      {{ formset.management_form }}
+      {{ formset.non_form_errors }}
+      <table class="table table-sm">
+        <thead><tr><th>{% trans 'Value' %}</th><th>{% trans 'Label' %}</th><th>{% trans 'Only when' %} <small class="text-muted">{"country": "cr"}</small></th><th>{% trans 'Enabled' %}</th><th>{% trans 'Delete' %}</th></tr></thead>
+        <tbody>
+        {% for entry in formset %}
+        <tr>
+          <td>{{ entry.value }}{{ entry.value.errors }}{{ entry.non_field_errors }}</td>
+          <td>{{ entry.label }}{{ entry.label.errors }}</td>
+          <td>{{ entry.parents }}{{ entry.parents.errors }}</td>
+          <td>{{ entry.enabled }}</td>
+          <td>{{ entry.DELETE }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <button class="btn btn-success">{% trans 'Save' %}</button>
+      <a class="btn btn-secondary" href="{% url 'gt_lovs' %}">{% trans 'Back' %}</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

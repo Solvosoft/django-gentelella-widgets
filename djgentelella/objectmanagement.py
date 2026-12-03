@@ -56,6 +56,8 @@ class BaseObjectManagement(SafeParsersMixin, viewsets.ModelViewSet):
         base_queryset = self.get_queryset()
         queryset = self.filter_queryset(base_queryset)
         data = self.paginate_queryset(queryset)
+        #: The rows of the page, for the fields that read for all of them.
+        self._gt_page = data
         response = {'data': data, 'recordsTotal': base_queryset.count(),
                     'recordsFiltered': queryset.count(),
                     'draw': self.request.GET.get('draw', 1)}
@@ -66,6 +68,12 @@ class BaseObjectManagement(SafeParsersMixin, viewsets.ModelViewSet):
             result = DataTableSerializer(response).data
         self.add_row_actions(result['data'], data)
         return Response(result)
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if getattr(self, '_gt_page', None):
+            context['gt_page'] = self._gt_page
+        return context
 
     def _list_is_envelope(self):
         """Whether the serializer of ``list`` is the envelope of the rows, and

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 19:10-0600\n"
+"POT-Creation-Date: 2026-12-02 19:27-0600\n"
 "PO-Revision-Date: 2026-10-29 12:00-0600\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,33 +18,33 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.2.2\n"
 
-#: admin.py:114
+#: admin.py:116
 #: templates/admin/djgentelella/gentelellasettings/change_list.html:4
 msgid "Feature flags"
 msgstr "Flags de funcionalidad"
 
-#: admin.py:128
+#: admin.py:130
 msgid "Invalid flag name."
 msgstr "Nombre de flag inválido."
 
-#: admin.py:131
+#: admin.py:133
 msgid "Invalid flag state."
 msgstr "Estado de flag inválido."
 
-#: admin.py:137
+#: admin.py:139
 msgid "Unknown site."
 msgstr "Sitio desconocido."
 
-#: admin.py:143
+#: admin.py:145
 #, python-format
 msgid "Flag %(name)s updated."
 msgstr "Flag %(name)s actualizada."
 
-#: admin.py:175 admin.py:217 flows/models.py:587
+#: admin.py:177 admin.py:219 flows/models.py:587
 msgid "Action"
 msgstr "Acción"
 
-#: admin.py:192 admin.py:193 templates/gentelella/flows/detail.html:82
+#: admin.py:194 admin.py:195 templates/gentelella/flows/detail.html:82
 #: templates/gentelella/flows/status.html:7
 #: templates/gentelella/flows/tasks/detail.html:72
 msgid "History"
@@ -62,8 +62,9 @@ msgstr "Media"
 msgid "Critical"
 msgstr "Crítica"
 
-#: alerts/models.py:60 flows/models.py:42 models.py:315
+#: alerts/models.py:60 flows/models.py:42 models.py:315 models.py:872
 #: templates/admin/djgentelella/gentelellasettings/flags.html:51
+#: templates/gentelella/lovs/index.html:10
 msgid "Name"
 msgstr "Nombre"
 
@@ -448,7 +449,7 @@ msgstr "Tipo de contenido"
 msgid "Object ID"
 msgstr "ID del objeto"
 
-#: async_notification/models.py:185
+#: async_notification/models.py:185 templates/gentelella/lovs/index.html:34
 msgid "File"
 msgstr "Archivo"
 
@@ -646,7 +647,7 @@ msgstr "No se encontraron resultados."
 #: templates/gentelella/widgets/addtreeselect.html:29
 #: templates/gentelella/widgets/calendar.html:44
 #: templates/gentelella/widgets/calendar.html:90
-#: templates/gentelella/widgets/calendar.html:132 widgets/lov.py:100
+#: templates/gentelella/widgets/calendar.html:132 widgets/lov.py:113
 msgid "Close"
 msgstr "Cerrar"
 
@@ -1020,6 +1021,7 @@ msgstr "Previsualización de"
 #: templates/gentelella/blocks/permissions_management.html:41
 #: templates/gentelella/digital_signature/update_signature_settings.html:29
 #: templates/gentelella/feedback/detail.html:28
+#: templates/gentelella/lovs/form.html:28
 #: templates/gentelella/pwa/preferences.html:40
 #: templates/gentelella/theme/roller.html:31
 #: templates/gentelella/translations/form.html:28
@@ -1060,6 +1062,8 @@ msgstr "Actualizar"
 #: templates/gentelella/blocks/crud_list.html:15
 #: templates/gentelella/cruds/_form.html:22
 #: templates/gentelella/cruds/list.html:117
+#: templates/gentelella/lovs/form.html:15
+#: templates/gentelella/lovs/index.html:20
 #: templates/gentelella/widgets/calendar.html:130
 msgid "Delete"
 msgstr "Eliminar"
@@ -1171,7 +1175,7 @@ msgstr "Número de argumentos incorrecto para %s."
 msgid "Invalid literal in an expression."
 msgstr "Literal no válido en una expresión."
 
-#: datasources/computed.py:134 datasources/query.py:168
+#: datasources/computed.py:134 datasources/query.py:168 lov_store.py:263
 #, python-format
 msgid "Unknown column: %s"
 msgstr "Columna desconocida: %s"
@@ -1295,14 +1299,14 @@ msgid "Unknown export format: %s"
 msgstr "Formato de exportación desconocido: %s"
 
 #: datasources/export.py:397 datasources/query.py:948
-#: designs/data_components.py:611 designs/flow_kanban.py:188
+#: designs/data_components.py:615 designs/flow_kanban.py:188
 #: designs/regions.py:365 designs/templatetags/gtdesigns_tags.py:26
 #: templates/gentelella/widgets/checkyesno.html:4 widgets/core.py:803
 msgid "Yes"
 msgstr "Sí"
 
 #: datasources/export.py:397 datasources/query.py:948
-#: designs/data_components.py:611 designs/flow_kanban.py:188
+#: designs/data_components.py:615 designs/flow_kanban.py:188
 #: designs/regions.py:365 designs/templatetags/gtdesigns_tags.py:26
 #: templates/gentelella/widgets/checkyesno.html:2 widgets/core.py:804
 msgid "No"
@@ -1500,17 +1504,17 @@ msgstr "no es una plantilla de Django válida: %s"
 msgid "Heading"
 msgstr "Título"
 
-#: designs/components.py:193
+#: designs/components.py:196
 #, python-format
 msgid "%r is not an \"app.Model\" label"
 msgstr "%r no es una etiqueta \"app.Model\""
 
-#: designs/components.py:201
+#: designs/components.py:204
 #, python-format
 msgid "unknown model %r"
 msgstr "modelo desconocido %r"
 
-#: designs/components.py:203
+#: designs/components.py:206
 #, python-format
 msgid ""
 "model %r is not exposed to designs: call "
@@ -1519,49 +1523,54 @@ msgstr ""
 "el modelo %r no está expuesto a los diseños: llama a "
 "djgentelella.designs.exposure.expose() sobre él desde un gtdesigns.py"
 
-#: designs/components.py:226
+#: designs/components.py:229
 msgid ""
 "cannot be empty: AllPermissionByAction refuses an action without permissions"
 msgstr ""
 "no puede estar vacío: AllPermissionByAction rechaza una acción sin permisos"
 
-#: designs/components.py:237
+#: designs/components.py:240
 #, python-format
 msgid "unknown permission %r"
 msgstr "permiso desconocido %r"
 
-#: designs/components.py:294 designs/data_components.py:425
+#: designs/components.py:297 designs/data_components.py:425
 #, python-format
 msgid "%r needs djgentelella.flows in INSTALLED_APPS"
 msgstr "%r necesita djgentelella.flows en INSTALLED_APPS"
 
-#: designs/components.py:303
+#: designs/components.py:306
 #, python-format
 msgid "no flow %r (djgentelella.flows)"
 msgstr "no hay un flujo %r (djgentelella.flows)"
 
-#: designs/components.py:332 designs/pipeline.py:510
+#: designs/components.py:335 designs/pipeline.py:510
 #, python-format
 msgid "no pipeline step %r is registered"
 msgstr "no hay ningún paso de pipeline %r registrado"
 
-#: designs/components.py:339
+#: designs/components.py:354
+#, python-format
+msgid "no list of values %r"
+msgstr "no hay una lista de valores %r"
+
+#: designs/components.py:361
 #, python-format
 msgid "no form %r in \"forms\""
 msgstr "no hay ningún formulario %r en \"forms\""
 
-#: designs/components.py:367
+#: designs/components.py:389
 #, python-format
 msgid "data source %r needs djgentelella.datasources in INSTALLED_APPS"
 msgstr ""
 "la fuente de datos %r necesita djgentelella.datasources en INSTALLED_APPS"
 
-#: designs/components.py:378
+#: designs/components.py:400 lov_store.py:249
 #, python-format
 msgid "unknown data source %r"
 msgstr "fuente de datos desconocida %r"
 
-#: designs/components.py:380
+#: designs/components.py:402
 #, python-format
 msgid "no permission for data source %r"
 msgstr "sin permiso para la fuente de datos %r"
@@ -1624,51 +1633,51 @@ msgstr ""
 "la página de diseño %(page)r no es una página de un %(model)s (su "
 "meta.parent)"
 
-#: designs/data_components.py:703
+#: designs/data_components.py:707
 msgid "Object management (CRUD table)"
 msgstr "Gestión de objetos (tabla CRUD)"
 
-#: designs/data_components.py:781
+#: designs/data_components.py:785
 #, python-format
 msgid "%s is required (or a \"datasource\", to only list its rows)"
 msgstr "%s es obligatorio (o un \"datasource\", para solo listar sus filas)"
 
-#: designs/data_components.py:787
+#: designs/data_components.py:791
 #, python-format
 msgid "%r goes with a \"datasource\""
 msgstr "%r va con una \"datasource\""
 
-#: designs/data_components.py:798
+#: designs/data_components.py:802
 #, python-format
 msgid "a list over a data source only reads: it has no %r"
 msgstr "una lista sobre una fuente de datos solo lee: no tiene %r"
 
-#: designs/data_components.py:802
+#: designs/data_components.py:806
 msgid "a list over a data source only reads: there is nothing to lock"
 msgstr "una lista sobre una fuente de datos solo lee: no hay nada que bloquear"
 
-#: designs/data_components.py:812 designs/regions.py:526
+#: designs/data_components.py:816 designs/regions.py:526
 msgid "row links need a data source over a model"
 msgstr "los enlaces por fila necesitan una fuente de datos sobre un modelo"
 
-#: designs/data_components.py:850
+#: designs/data_components.py:854
 #, python-format
 msgid "%r cannot be a table column"
 msgstr "%r no puede ser una columna de la tabla"
 
-#: designs/data_components.py:860 designs/data_components.py:1545
+#: designs/data_components.py:864 designs/data_components.py:1549
 #: designs/grid.py:375
 #, python-format
 msgid "%(field)r is not a text field of %(model)s"
 msgstr "%(field)r no es un campo de texto de %(model)s"
 
-#: designs/data_components.py:867 designs/flow_kanban.py:414
+#: designs/data_components.py:871 designs/flow_kanban.py:414
 #: designs/grid.py:382 designs/regions.py:675 designs/source_tables.py:140
 #, python-format
 msgid "unknown field %r"
 msgstr "campo desconocido %r"
 
-#: designs/data_components.py:875
+#: designs/data_components.py:879
 #, python-format
 msgid ""
 "%s has a field \"id\" that is not its primary key: the table needs \"id\" "
@@ -1677,34 +1686,34 @@ msgstr ""
 "%s tiene un campo \"id\" que no es su clave primaria: la tabla necesita "
 "\"id\" para la fila"
 
-#: designs/data_components.py:883 designs/data_components.py:1555
+#: designs/data_components.py:887 designs/data_components.py:1559
 #: designs/grid.py:404 designs/source_tables.py:151
 msgid "column"
 msgstr "columna"
 
-#: designs/data_components.py:886 designs/grid.py:410
+#: designs/data_components.py:890 designs/grid.py:410
 msgid "action"
 msgstr "acción"
 
-#: designs/data_components.py:1050
+#: designs/data_components.py:1054
 msgid "Inline CRUD table (children of the page parent)"
 msgstr "Tabla CRUD en línea (hijos del padre de la página)"
 
-#: designs/data_components.py:1069
+#: designs/data_components.py:1073
 msgid "an inline table needs a page with a parent (meta.parent)"
 msgstr "una tabla en línea necesita una página con padre (meta.parent)"
 
-#: designs/data_components.py:1081
+#: designs/data_components.py:1085
 #, python-format
 msgid "%(field)r is not a foreign key of %(model)s to %(parent)s"
 msgstr "%(field)r no es una clave foránea de %(model)s hacia %(parent)s"
 
-#: designs/data_components.py:1089
+#: designs/data_components.py:1093
 #, python-format
 msgid "remove %r from the form: the parent comes from the URL"
 msgstr "quita %r del formulario: el padre viene de la URL"
 
-#: designs/data_components.py:1111
+#: designs/data_components.py:1115
 msgid ""
 "say which permissions can see it: neither the data source nor the page has "
 "any"
@@ -1712,43 +1721,43 @@ msgstr ""
 "indica qué permisos pueden verlo: ni la fuente de datos ni la página tienen "
 "ninguno"
 
-#: designs/data_components.py:1129 designs/grid.py:455 designs/regions.py:583
+#: designs/data_components.py:1133 designs/grid.py:459 designs/regions.py:583
 msgid "give a \"model\" or a \"datasource\", not both"
 msgstr "indica un \"model\" o un \"datasource\", no los dos"
 
-#: designs/data_components.py:1153
+#: designs/data_components.py:1157
 msgid "computed columns go with a \"datasource\""
 msgstr "las columnas calculadas van con una \"datasource\""
 
-#: designs/data_components.py:1170
+#: designs/data_components.py:1174
 #, python-format
 msgid "%s needs a value_field"
 msgstr "%s necesita un value_field"
 
-#: designs/data_components.py:1174
+#: designs/data_components.py:1178
 #, python-format
 msgid "%(aggregate)s needs a numeric value_field; %(field)r is not one"
 msgstr "%(aggregate)s necesita un value_field numérico; %(field)r no lo es"
 
-#: designs/data_components.py:1192
+#: designs/data_components.py:1196
 msgid "Chart"
 msgstr "Gráfico"
 
-#: designs/data_components.py:1236
+#: designs/data_components.py:1240
 #, python-format
 msgid "%r cannot be grouped by"
 msgstr "no se puede agrupar por %r"
 
-#: designs/data_components.py:1244
+#: designs/data_components.py:1248
 msgid "a period needs a date group_by"
 msgstr "un periodo necesita un group_by de fecha"
 
-#: designs/data_components.py:1262 designs/regions.py:548
+#: designs/data_components.py:1266 designs/regions.py:548
 #, python-format
 msgid "%r is not the id of a facets panel of this page"
 msgstr "%r no es el id de un panel de facetas de esta página"
 
-#: designs/data_components.py:1277
+#: designs/data_components.py:1281
 #, python-format
 msgid ""
 "facets panel %(panel)r does not filter data source %(source)r, the one of "
@@ -1757,7 +1766,7 @@ msgstr ""
 "el panel de facetas %(panel)r no filtra la fuente de datos %(source)r, la "
 "del gráfico"
 
-#: designs/data_components.py:1282
+#: designs/data_components.py:1286
 #, python-format
 msgid ""
 "facets panel %r filters the rows of one parent (an inline table): a chart "
@@ -1766,7 +1775,7 @@ msgstr ""
 "el panel de facetas %r filtra las filas de un padre (una tabla en línea): un "
 "gráfico no puede seguirlo"
 
-#: designs/data_components.py:1290
+#: designs/data_components.py:1294
 #, python-format
 msgid ""
 "facets panel %(panel)r does not filter rows of %(model)s, the model of the "
@@ -1775,29 +1784,29 @@ msgstr ""
 "el panel de facetas %(panel)r no filtra filas de %(model)s, el modelo del "
 "gráfico"
 
-#: designs/data_components.py:1298
+#: designs/data_components.py:1302
 #, python-format
 msgid "facet %r is not a column the chart can filter"
 msgstr "la faceta %r no es una columna que el gráfico pueda filtrar"
 
-#: designs/data_components.py:1360
+#: designs/data_components.py:1364
 msgid "The value could not be computed."
 msgstr "No se pudo calcular el valor."
 
-#: designs/data_components.py:1372
+#: designs/data_components.py:1376
 msgid "Stat tile"
 msgstr "Indicador"
 
-#: designs/data_components.py:1414
+#: designs/data_components.py:1418
 #, python-format
 msgid "%r is not a date"
 msgstr "%r no es una fecha"
 
-#: designs/data_components.py:1453
+#: designs/data_components.py:1457
 msgid "Classic CRUD (separate pages)"
 msgstr "CRUD clásico (páginas separadas)"
 
-#: designs/data_components.py:1522
+#: designs/data_components.py:1526
 msgid ""
 "the default form (every field the model exposes) does not work: give a "
 "\"form\""
@@ -1805,37 +1814,38 @@ msgstr ""
 "el formulario por defecto (todos los campos que expone el modelo) no "
 "funciona: indica un \"form\""
 
-#: designs/data_components.py:1560
+#: designs/data_components.py:1564
 msgid "page"
 msgstr "página"
 
-#: designs/data_components.py:1729
+#: designs/data_components.py:1733
 msgid "Facets"
 msgstr "Facetas"
 
-#: designs/data_components.py:1786
+#: designs/data_components.py:1790
 #, python-format
 msgid "%(target)r is not the id of a table (%(types)s) of this page"
 msgstr "%(target)r no es el id de una tabla (%(types)s) de esta página"
 
-#: designs/data_components.py:1800 designs/data_components.py:1831
+#: designs/data_components.py:1804 designs/data_components.py:1835
 #, python-format
 msgid "%r cannot have a facet"
 msgstr "%r no puede tener una faceta"
 
-#: designs/data_components.py:1806 designs/data_components.py:1837
+#: designs/data_components.py:1810 designs/data_components.py:1841
 #: templates/gentelella/cruds/list.html:58
 msgid "Filters"
 msgstr "Filtros"
 
-#: designs/data_components.py:1819
+#: designs/data_components.py:1823
 #, python-format
 msgid "node %r has no data source to filter"
 msgstr "el nodo %r no tiene una fuente de datos que filtrar"
 
-#: designs/data_components.py:1850 designs/data_components.py:1877
-#: designs/regions.py:724 models.py:869
+#: designs/data_components.py:1854 designs/data_components.py:1881
+#: designs/regions.py:724 models.py:920
 #: templates/gentelella/cruds/detail.html:41
+#: templates/gentelella/lovs/form.html:15 views/lovs.py:100
 msgid "Value"
 msgstr "Valor"
 
@@ -1877,28 +1887,28 @@ msgstr "un %r no puede tener hijos"
 msgid "only \"page\" designs can be served"
 msgstr "solo se pueden servir diseños \"page\""
 
-#: designs/factories.py:500 designs/source_tables.py:273
+#: designs/factories.py:542 designs/source_tables.py:273
 msgid "not valid JSON"
 msgstr "no es JSON válido"
 
-#: designs/factories.py:503
+#: designs/factories.py:545
 msgid "must be a list of filter objects"
 msgstr "debe ser una lista de objetos de filtro"
 
-#: designs/factories.py:909
+#: designs/factories.py:951
 msgid "this chart follows no facets"
 msgstr "este gráfico no sigue ninguna faceta"
 
-#: designs/factories.py:925
+#: designs/factories.py:967
 #, python-format
 msgid "%r is not a facet of this chart"
 msgstr "%r no es una faceta de este gráfico"
 
-#: designs/factories.py:1148
+#: designs/factories.py:1190
 msgid "unknown facet column"
 msgstr "columna de faceta desconocida"
 
-#: designs/factories.py:1362
+#: designs/factories.py:1405
 msgid "No such object"
 msgstr "No existe el objeto"
 
@@ -1986,14 +1996,14 @@ msgstr "no hay actualización desde schema_version %d."
 msgid "a design must be a JSON object"
 msgstr "un diseño debe ser un objeto JSON"
 
-#: designs/forms.py:171
+#: designs/forms.py:190
 #, python-format
 msgid ""
 "%(widget)r cannot be used for a %(kind)s field; choose one of %(choices)s"
 msgstr ""
 "%(widget)r no se puede usar en un campo %(kind)s; elige uno de %(choices)s"
 
-#: designs/forms.py:177
+#: designs/forms.py:196
 #, python-format
 msgid ""
 "%(widget)s is for relations to a tree (TreeNode) model; %(model)s is not one"
@@ -2001,7 +2011,7 @@ msgstr ""
 "%(widget)s es para relaciones con un modelo de árbol (TreeNode); %(model)s "
 "no lo es"
 
-#: designs/forms.py:182
+#: designs/forms.py:201
 #, python-format
 msgid ""
 "%(widget)s needs a select2 lookup of %(model)s registered in a gtselects.py"
@@ -2009,57 +2019,67 @@ msgstr ""
 "%(widget)s necesita un lookup de select2 de %(model)s registrado en un "
 "gtselects.py"
 
-#: designs/forms.py:195
+#: designs/forms.py:214
 msgid "the options of a widget must be an object"
 msgstr "las opciones de un widget deben ser un objeto"
 
-#: designs/forms.py:207
+#: designs/forms.py:226
 #, python-format
 msgid "%s is an integer field: use a whole number"
 msgstr "%s es un campo entero: use un número entero"
 
-#: designs/forms.py:213
+#: designs/forms.py:232
 #, python-format
 msgid "%r is not a point field of this form"
 msgstr "%r no es un campo de punto de este formulario"
 
-#: designs/forms.py:219
+#: designs/forms.py:240
 #, python-format
 msgid "%(value)r is longer than the %(limit)d characters of %(field)s"
 msgstr "%(value)r supera los %(limit)d caracteres de %(field)s"
 
-#: designs/forms.py:227 designs/notifications.py:154 designs/pipeline.py:566
+#: designs/forms.py:254
+#, python-format
+msgid "the list does not depend on %r"
+msgstr "la lista no depende de %r"
+
+#: designs/forms.py:258
+#, python-format
+msgid "%(field)r, for %(param)r, is not another field of this form"
+msgstr "%(field)r, para %(param)r, no es otro campo de este formulario"
+
+#: designs/forms.py:265 designs/notifications.py:154 designs/pipeline.py:566
 #, python-format
 msgid "%(model)s has no field %(field)r a design may use"
 msgstr "%(model)s no tiene ningún campo %(field)r que un diseño pueda usar"
 
-#: designs/forms.py:237
+#: designs/forms.py:275
 msgid "a form must be an object"
 msgstr "un formulario debe ser un objeto"
 
-#: designs/forms.py:255
+#: designs/forms.py:293
 #, python-format
 msgid "%r is not editable"
 msgstr "%r no es editable"
 
-#: designs/forms.py:260 designs/pipeline.py:575 designs/regions.py:664
+#: designs/forms.py:298 designs/pipeline.py:575 designs/regions.py:664
 msgid "a field is listed twice"
 msgstr "un campo aparece dos veces"
 
-#: designs/forms.py:265 designs/jsonschema.py:68
+#: designs/forms.py:303 designs/jsonschema.py:68
 #, python-format
 msgid "%(value)r is not one of %(choices)s"
 msgstr "%(value)r no es uno de %(choices)s"
 
-#: designs/forms.py:268
+#: designs/forms.py:306
 msgid "render \"as_grid\" needs a \"grid\""
 msgstr "render \"as_grid\" necesita un \"grid\""
 
-#: designs/forms.py:270
+#: designs/forms.py:308
 msgid "a grid is only used with render \"as_grid\""
 msgstr "un grid solo se usa con render \"as_grid\""
 
-#: designs/forms.py:275
+#: designs/forms.py:313
 msgid ""
 "the grid must place every form field exactly once (GTForm does not render "
 "the fields it leaves out)"
@@ -2067,12 +2087,12 @@ msgstr ""
 "el grid debe colocar cada campo del formulario exactamente una vez (GTForm "
 "no muestra los campos que deja fuera)"
 
-#: designs/forms.py:281 designs/forms.py:284 designs/forms.py:292
+#: designs/forms.py:319 designs/forms.py:322 designs/forms.py:330
 #, python-format
 msgid "%r is not a field of this form"
 msgstr "%r no es un campo de este formulario"
 
-#: designs/forms.py:287
+#: designs/forms.py:325
 msgid "must be an object"
 msgstr "debe ser un objeto"
 
@@ -2141,7 +2161,11 @@ msgstr ""
 msgid "editable column"
 msgstr "columna editable"
 
-#: designs/grid.py:476
+#: designs/grid.py:423
+msgid "a grid has no cells of a list of values"
+msgstr "una grilla no tiene celdas de lista de valores"
+
+#: designs/grid.py:480
 #, python-format
 msgid ""
 "data source %(source)r is not over a model of the project: its grid only "
@@ -2150,90 +2174,90 @@ msgstr ""
 "la fuente de datos %(source)r no está sobre un modelo del proyecto: su "
 "cuadrícula solo lee, no tiene %(prop)r"
 
-#: designs/grid.py:759
+#: designs/grid.py:763
 msgid "The body must be {\"rows\": [...]}, with at least one row."
 msgstr "El cuerpo debe ser {\"rows\": [...]}, con al menos una fila."
 
-#: designs/grid.py:761
+#: designs/grid.py:765
 #, python-format
 msgid "Too many rows: at most %d in one save."
 msgstr "Demasiadas filas: como máximo %d en un guardado."
 
-#: designs/grid.py:765
+#: designs/grid.py:769
 #, python-format
 msgid "Row %d is not an object."
 msgstr "La fila %d no es un objeto."
 
-#: designs/grid.py:769
+#: designs/grid.py:773
 #, python-format
 msgid "Row %d has no valid \"key\"."
 msgstr "La fila %d no tiene una \"key\" válida."
 
-#: designs/grid.py:772
+#: designs/grid.py:776
 #, python-format
 msgid "The key %r is used twice."
 msgstr "La clave %r se usa dos veces."
 
-#: designs/grid.py:775
+#: designs/grid.py:779
 #, python-format
 msgid "Row %(row)s: \"op\" must be one of %(ops)s."
 msgstr "Fila %(row)s: \"op\" debe ser uno de %(ops)s."
 
-#: designs/grid.py:780
+#: designs/grid.py:784
 #, python-format
 msgid "Row %s: a new row has no \"id\"."
 msgstr "Fila %s: una fila nueva no tiene \"id\"."
 
-#: designs/grid.py:782
+#: designs/grid.py:786
 #, python-format
 msgid "Row %s needs the \"id\" of the row."
 msgstr "La fila %s necesita el \"id\" de la fila."
 
-#: designs/grid.py:784
+#: designs/grid.py:788
 #, python-format
 msgid "The row %s appears twice."
 msgstr "La fila %s aparece dos veces."
 
-#: designs/grid.py:791
+#: designs/grid.py:795
 #, python-format
 msgid "Row %s: \"data\" must be an object."
 msgstr "Fila %s: \"data\" debe ser un objeto."
 
-#: designs/grid.py:799
+#: designs/grid.py:803
 msgid "You cannot add rows here."
 msgstr "Aquí no puedes añadir filas."
 
-#: designs/grid.py:800
+#: designs/grid.py:804
 msgid "You cannot change this row."
 msgstr "No puedes cambiar esta fila."
 
-#: designs/grid.py:801
+#: designs/grid.py:805
 msgid "You cannot delete this row."
 msgstr "No puedes eliminar esta fila."
 
-#: designs/grid.py:833
+#: designs/grid.py:837
 msgid "The database refused the rows (a duplicate value?). Nothing was saved."
 msgstr ""
 "La base de datos rechazó las filas (¿un valor repetido?). No se guardó nada."
 
-#: designs/grid.py:849 designs/grid.py:884 designs/grid.py:899
+#: designs/grid.py:853 designs/grid.py:888 designs/grid.py:903
 #, python-format
 msgid "You cannot change these columns: %s."
 msgstr "No puedes cambiar estas columnas: %s."
 
-#: designs/grid.py:853
+#: designs/grid.py:857
 msgid "This column cannot be edited here."
 msgstr "Esta columna no se puede editar aquí."
 
-#: designs/grid.py:889
+#: designs/grid.py:893
 msgid "This row no longer exists, or you can no longer reach it."
 msgstr "Esta fila ya no existe, o ya no tienes acceso a ella."
 
-#: designs/grid.py:927
+#: designs/grid.py:931
 msgid "This row has errors."
 msgstr "Esta fila tiene errores."
 
-#: designs/grid.py:1013
+#: designs/grid.py:1017
 #, python-format
 msgid "Nothing was saved: %(failed)d of %(total)d rows have problems."
 msgstr "No se guardó nada: %(failed)d de %(total)d filas tienen problemas."
@@ -2247,7 +2271,7 @@ msgstr "se esperaba %(expected)s, llegó %(got)s"
 msgid " or "
 msgstr " o "
 
-#: designs/jsonschema.py:66 translations/transfer.py:164
+#: designs/jsonschema.py:66 translations/transfer.py:172
 #, python-format
 msgid "must be %r"
 msgstr "debe ser %r"
@@ -2520,39 +2544,44 @@ msgstr ""
 msgid "%(step)s could not be completed: nothing was saved."
 msgstr "No se pudo completar %(step)s: no se guardó nada."
 
-#: designs/publishing.py:120
+#: designs/publishing.py:71
+#, python-format
+msgid "no list of values %r in this Site"
+msgstr "no hay una lista de valores %r en este Site"
+
+#: designs/publishing.py:140
 msgid "a page is an object"
 msgstr "una página es un objeto"
 
-#: designs/publishing.py:121 flows/definitions.py:266 menu.py:571
-#: translations/transfer.py:170
+#: designs/publishing.py:141 flows/definitions.py:266 menu.py:571
+#: translations/transfer.py:178
 msgid "unknown field"
 msgstr "campo desconocido"
 
-#: designs/publishing.py:126 flows/definitions.py:270 flows/definitions.py:272
-#: menu.py:575 menu.py:577
+#: designs/publishing.py:146 flows/definitions.py:270 flows/definitions.py:272
+#: lov_store.py:233 menu.py:575 menu.py:577
 msgid "required"
 msgstr "obligatorio"
 
-#: designs/publishing.py:128 menu.py:584
+#: designs/publishing.py:148 lov_store.py:332 menu.py:584
 msgid "wrong type"
 msgstr "tipo incorrecto"
 
-#: designs/publishing.py:132
+#: designs/publishing.py:152
 msgid "a page path has no leading, trailing or double slashes"
 msgstr "la ruta de una página no tiene barras al inicio, al final ni dobles"
 
-#: designs/publishing.py:134 designs/translations.py:161 menu.py:587
+#: designs/publishing.py:154 designs/translations.py:161 menu.py:587
 #: translations/__init__.py:117
 #, python-format
 msgid "longer than %d characters"
 msgstr "más de %d caracteres"
 
-#: designs/publishing.py:139 menu.py:609
+#: designs/publishing.py:159 menu.py:609
 msgid "a list of \"app_label.codename\""
 msgstr "una lista de \"app_label.codename\""
 
-#: designs/publishing.py:143 menu.py:613
+#: designs/publishing.py:163 lov_store.py:286 menu.py:613
 #, python-format
 msgid "no permission %s"
 msgstr "no existe el permiso %s"
@@ -2589,7 +2618,7 @@ msgid "facets panel %(panel)r filters another data source than %(source)r"
 msgstr ""
 "el panel de facetas %(panel)r filtra otra fuente de datos que %(source)r"
 
-#: designs/regions.py:603 designs/source_tables.py:110
+#: designs/regions.py:603 designs/source_tables.py:110 lov_store.py:255
 #, python-format
 msgid "the columns of data source %r cannot be read"
 msgstr "no se pueden leer las columnas de la fuente de datos %r"
@@ -2652,7 +2681,7 @@ msgstr "%r no es un GTPointField (\"lat,lng\")"
 msgid "row buttons need rows of a model"
 msgstr "los botones de fila necesitan filas de un modelo"
 
-#: designs/row_buttons.py:84
+#: designs/row_buttons.py:84 lov_store.py:328 lov_store.py:391
 #, python-format
 msgid "%r is repeated"
 msgstr "%r está repetido"
@@ -2717,7 +2746,7 @@ msgstr "Solo se listan los primeros %(count)s."
 #: templates/gentelella/search/results.html:3
 #: templates/gentelella/search/results.html:7
 #: templates/gentelella/search/results.html:15
-#: templates/gentelella/search/results.html:16 widgets/lov.py:100
+#: templates/gentelella/search/results.html:16 widgets/lov.py:113
 msgid "Search"
 msgstr "Buscar"
 
@@ -2785,7 +2814,7 @@ msgstr "Añadir fila"
 #: templates/gentelella/cruds/pagination/prev_next.html:8
 #: templates/gentelella/search/results.html:46
 #: templates/gentelella/widgets/digital_signature.html:181
-#: templates/gentelella/wizard/body.html:43 widgets/lov.py:101
+#: templates/gentelella/wizard/body.html:43 widgets/lov.py:114
 msgid "Previous"
 msgstr "Anterior"
 
@@ -2794,7 +2823,7 @@ msgstr "Anterior"
 #: templates/gentelella/search/results.html:47
 #: templates/gentelella/widgets/digital_signature.html:184
 #: templates/gentelella/wizard/body.html:12
-#: templates/gentelella/wizard/body.html:48 widgets/lov.py:101
+#: templates/gentelella/wizard/body.html:48 widgets/lov.py:114
 msgid "Next"
 msgstr "Siguiente"
 
@@ -2882,6 +2911,7 @@ msgstr "Confirmar eliminación"
 #: templates/gentelella/cruds/delete.html:25
 #: templates/gentelella/cruds/detail.html:30
 #: templates/gentelella/cruds/list.html:113
+#: templates/gentelella/lovs/index.html:18
 msgid "Edit"
 msgstr "Editar"
 
@@ -3058,50 +3088,50 @@ msgstr "Usted no tiene permiso para realizar esta acción."
 msgid "Saved."
 msgstr "Guardado."
 
-#: designs/wizard.py:417
+#: designs/wizard.py:418
 msgid "Wizard (form in steps)"
 msgstr "Asistente (formulario por pasos)"
 
-#: designs/wizard.py:437
+#: designs/wizard.py:438
 #, python-format
 msgid "a wizard that edits needs a page about one %s (meta.parent)"
 msgstr "un asistente que edita necesita una página de un %s (meta.parent)"
 
-#: designs/wizard.py:441
+#: designs/wizard.py:442
 msgid "optimistic locking is for a wizard that edits (mode \"edit\")"
 msgstr "el bloqueo optimista es para un asistente que edita (modo \"edit\")"
 
-#: designs/wizard.py:451
+#: designs/wizard.py:452
 #, python-format
 msgid "step %r is repeated"
 msgstr "el paso %r está repetido"
 
-#: designs/wizard.py:469
+#: designs/wizard.py:470
 #, python-format
 msgid "%(field)r is required by %(model)s and no step asks for it"
 msgstr "%(model)s exige %(field)r y ningún paso lo pide"
 
-#: designs/wizard.py:485
+#: designs/wizard.py:486
 #, python-format
 msgid "%r is neither \"page:<path>\" nor a URL name that takes no arguments"
 msgstr "%r no es \"page:<ruta>\" ni un nombre de URL sin argumentos"
 
-#: designs/wizard.py:492
+#: designs/wizard.py:493
 #, python-format
 msgid "New %s"
 msgstr "Nuevo: %s"
 
-#: designs/wizard.py:514
+#: designs/wizard.py:515
 #, python-format
 msgid "%(field)r is already in step %(step)r"
 msgstr "%(field)r ya está en el paso %(step)r"
 
-#: designs/wizard.py:518
+#: designs/wizard.py:519
 #, python-format
 msgid "%r is the site_field: the wizard sets it"
 msgstr "%r es el site_field: lo pone el asistente"
 
-#: designs/wizard.py:525
+#: designs/wizard.py:526
 #, python-format
 msgid ""
 "a file of a wizard is uploaded in chunks (one of %s): a draft cannot keep a "
@@ -3110,12 +3140,12 @@ msgstr ""
 "un archivo de un asistente se sube por partes (uno de %s): un borrador no "
 "puede guardar un campo de archivo simple"
 
-#: designs/wizard.py:542
+#: designs/wizard.py:543
 #, python-format
 msgid "\"when\" takes one of %s"
 msgstr "\"when\" lleva uno de %s"
 
-#: designs/wizard.py:547
+#: designs/wizard.py:548
 #, python-format
 msgid "%r is not a field of an earlier step"
 msgstr "%r no es un campo de un paso anterior"
@@ -3177,14 +3207,14 @@ msgstr "No se aceptan imágenes en %(format)s. Use %(formats)s."
 msgid "The image is %(size)s; the limit is %(max)s."
 msgstr "La imagen pesa %(size)s; el límite es %(max)s."
 
-#: fields/lov.py:22
+#: fields/lov.py:22 serializers/lov.py:37
 #, python-format
 msgid "Select a valid choice. %(value)s is not one of the available choices."
 msgstr ""
 "Seleccione una opción válida. %(value)s no es una de las opciones "
 "disponibles."
 
-#: fields/lov.py:116
+#: fields/lov.py:158
 msgid "Enter a list of values."
 msgstr "Ingrese una lista de valores."
 
@@ -3519,7 +3549,7 @@ msgid "Version"
 msgstr "Versión"
 
 #: flows/models.py:45 flows/models.py:131 models.py:50 models.py:186
-#: models.py:632 models.py:669 models.py:759 models.py:811
+#: models.py:632 models.py:669 models.py:759 models.py:811 models.py:871
 #: templates/gentelella/feedback/detail.html:15
 #: templates/gentelella/theme/roller.html:15
 msgid "Site"
@@ -3754,7 +3784,8 @@ msgstr "Responsables posibles"
 msgid "Groups"
 msgstr "Grupos"
 
-#: flows/models.py:273 templates/gentelella/flows/tasks/detail.html:15
+#: flows/models.py:273 models.py:875
+#: templates/gentelella/flows/tasks/detail.html:15
 #: templates/gentelella/flows/tasks/inbox.html:44
 msgid "Owner"
 msgstr "Responsable"
@@ -3989,29 +4020,29 @@ msgstr "Revise el formulario de la tarea."
 msgid "%(task)s: %(action)s."
 msgstr "%(task)s: %(action)s."
 
-#: forms/widgetmap.py:303
+#: forms/widgetmap.py:316
 msgid "the maximum must be greater than the minimum"
 msgstr "el máximo debe ser mayor que el mínimo"
 
-#: forms/widgetmap.py:311
+#: forms/widgetmap.py:324
 msgid "a value is listed twice"
 msgstr "un valor está dos veces en la lista"
 
-#: forms/widgetmap.py:316
+#: forms/widgetmap.py:329
 msgid "not a finite number"
 msgstr "no es un número finito"
 
-#: forms/widgetmap.py:336
+#: forms/widgetmap.py:349
 #, python-format
 msgid "%r is not a widget"
 msgstr "%r no es un widget"
 
-#: forms/widgetmap.py:338
+#: forms/widgetmap.py:351
 #, python-format
 msgid "%s takes no options"
 msgstr "%s no acepta opciones"
 
-#: history/api.py:112 models.py:640 models.py:694 models.py:774
+#: history/api.py:112 models.py:640 models.py:694 models.py:774 models.py:885
 msgid "Updated"
 msgstr "Actualizado"
 
@@ -4094,6 +4125,58 @@ msgid ""
 msgstr ""
 "Este registro solo se puede guardar junto con la versión que leíste. "
 "Recárgalo e inténtalo de nuevo."
+
+#: lov_store.py:242
+msgid "data sources are not installed"
+msgstr "las fuentes de datos no están instaladas"
+
+#: lov_store.py:266
+#, python-format
+msgid "Column %s cannot be used here."
+msgstr "La columna %s no se puede usar aquí."
+
+#: lov_store.py:269
+#, python-format
+msgid "%r is not in \"depends_on\" and \"parents\" both"
+msgstr "%r no está a la vez en \"depends_on\" y en \"parents\""
+
+#: lov_store.py:299
+#, python-format
+msgid "%r is not a name for a list"
+msgstr "%r no es un nombre de lista"
+
+#: lov_store.py:305
+#, python-format
+msgid "%r is not a parameter name"
+msgstr "%r no es un nombre de parámetro"
+
+#: lov_store.py:309
+#, python-format
+msgid "the list %r is of the code and cannot be replaced"
+msgstr "la lista %r es del código y no se puede sustituir"
+
+#: lov_store.py:313
+#, python-format
+msgid "the list in code depends on %s"
+msgstr "la lista del código depende de %s"
+
+#: lov_store.py:318
+msgid "a list over a data source has no values of its own"
+msgstr "una lista sobre una fuente de datos no tiene valores propios"
+
+#: lov_store.py:322
+msgid "a list of values has no data source"
+msgstr "una lista de valores no tiene fuente de datos"
+
+#: lov_store.py:336
+#, python-format
+msgid "%r is not in \"depends_on\""
+msgstr "%r no está en \"depends_on\""
+
+#: lov_store.py:383
+#, python-format
+msgid "must be a list of at most %d lists"
+msgstr "debe ser una lista de %d listas como mucho"
 
 #: menu.py:528
 #, python-format
@@ -4406,8 +4489,9 @@ msgstr "Respondido"
 msgid "Closed"
 msgstr "Cerrado"
 
-#: models.py:760 templates/gentelella/feedback/inbox.html:16
+#: models.py:760 models.py:876 templates/gentelella/feedback/inbox.html:16
 #: templates/gentelella/feedback/inbox.html:24
+#: templates/gentelella/lovs/index.html:10
 #: templates/gentelella/menu/notification_list.html:37
 msgid "Type"
 msgstr "Tipo"
@@ -4472,23 +4556,68 @@ msgstr "Preferencia de push"
 msgid "Push preferences"
 msgstr "Preferencias de push"
 
-#: models.py:868
-msgid "List of values"
-msgstr "Lista de valores"
+#: models.py:868 models.py:877 templates/gentelella/lovs/form.html:11
+msgid "Values"
+msgstr "Valores"
 
-#: models.py:870
-msgid "Language"
-msgstr "Idioma"
+#: models.py:868 models.py:878 views/lovs.py:83
+msgid "Data source"
+msgstr "Fuente de datos"
 
-#: models.py:871 templates/gentelella/cruds/detail.html:41
+#: models.py:873 models.py:922 templates/gentelella/cruds/detail.html:41
+#: templates/gentelella/lovs/form.html:15
+#: templates/gentelella/lovs/index.html:10 views/lovs.py:103
 msgid "Label"
 msgstr "Etiqueta"
 
-#: models.py:875
+#: models.py:879 views/lovs.py:79
+msgid "Depends on"
+msgstr "Depende de"
+
+#: models.py:880 views/lovs.py:81
+msgid "Permissions"
+msgstr "Permisos"
+
+#: models.py:881
+msgid "Only signed-in users"
+msgstr "Solo usuarios con sesión"
+
+#: models.py:882
+msgid "Page size"
+msgstr "Tamaño de página"
+
+#: models.py:884 templates/gentelella/lovs/form.html:15
+#: templates/gentelella/lovs/index.html:10 views/lovs.py:107
+msgid "Enabled"
+msgstr "Activa"
+
+#: models.py:888
+msgid "Updated by"
+msgstr "Actualizado por"
+
+#: models.py:892 models.py:919 templates/gentelella/lovs/form.html:3
+#: templates/gentelella/lovs/form.html:6
+msgid "List of values"
+msgstr "Lista de valores"
+
+#: models.py:893 templates/gentelella/lovs/index.html:3
+#: templates/gentelella/lovs/index.html:6
+msgid "Lists of values"
+msgstr "Listas de valores"
+
+#: models.py:895
+msgid "Can change the global lists of values"
+msgstr "Puede cambiar las listas de valores globales"
+
+#: models.py:921
+msgid "Language"
+msgstr "Idioma"
+
+#: models.py:926
 msgid "LOV translation"
 msgstr "Traducción de LOV"
 
-#: models.py:876
+#: models.py:927
 msgid "LOV translations"
 msgstr "Traducciones de LOV"
 
@@ -4527,7 +4656,7 @@ msgstr "El endpoint debe ser una URL https."
 msgid "The endpoint is not a known push service."
 msgstr "El endpoint no es un servicio de push conocido."
 
-#: pwa/views.py:62 views/dynamic.py:97
+#: pwa/views.py:62 views/dynamic.py:98
 msgid "Authentication required."
 msgstr "Se requiere autenticación."
 
@@ -4909,6 +5038,56 @@ msgstr "Cualquiera"
 msgid "No task is waiting for you."
 msgstr "Ninguna tarea le está esperando."
 
+#: templates/gentelella/lovs/form.html:15 views/lovs.py:104
+msgid "Only when"
+msgstr "Solo cuando"
+
+#: templates/gentelella/lovs/form.html:29
+#: templates/gentelella/translations/form.html:8
+msgid "Back"
+msgstr "Volver"
+
+#: templates/gentelella/lovs/index.html:6
+#: templates/gentelella/lovs/index.html:25 translations/transfer.py:196
+#: translations/transfer.py:218 translations/views.py:240
+msgid "global"
+msgstr "global (todos los sitios)"
+
+#: templates/gentelella/lovs/index.html:8
+msgid "New list"
+msgstr "Lista nueva"
+
+#: templates/gentelella/lovs/index.html:14
+msgid "the one in code is used"
+msgstr "se usa la del código"
+
+#: templates/gentelella/lovs/index.html:19
+msgid "Translate"
+msgstr "Traducir"
+
+#: templates/gentelella/lovs/index.html:20
+msgid "Delete this list?"
+msgstr "¿Borrar esta lista?"
+
+#: templates/gentelella/lovs/index.html:27
+msgid "There are no lists."
+msgstr "No hay listas."
+
+#: templates/gentelella/lovs/index.html:30
+#: templates/gentelella/translations/index.html:34
+msgid "Download JSON"
+msgstr "Descargar JSON"
+
+#: templates/gentelella/lovs/index.html:35
+msgid "Only check it"
+msgstr "Solo comprobar"
+
+#: templates/gentelella/lovs/index.html:36
+#: templates/gentelella/translations/index.html:38
+#: templates/gentelella/translations/index.html:43
+msgid "Import"
+msgstr "Importar"
+
 #: templates/gentelella/menu/notificacion.html:30
 msgid "Show all notifications"
 msgstr "Ver todas las notificaciones"
@@ -5230,7 +5409,7 @@ msgid "You updated correctly your password please login again."
 msgstr ""
 "Actualizó su contraseña correctamente, por favor inicie sesión de nuevo."
 
-#: templates/gentelella/search/navbar_box.html:27 widgets/lov.py:102
+#: templates/gentelella/search/navbar_box.html:27 widgets/lov.py:115
 msgid "No results"
 msgstr "Sin resultados"
 
@@ -5341,10 +5520,6 @@ msgstr "Marcado"
 msgid "The sidebar of this page previews its colours."
 msgstr "La barra lateral de esta página muestra sus colores."
 
-#: templates/gentelella/translations/form.html:8
-msgid "Back"
-msgstr "Volver"
-
 #: templates/gentelella/translations/form.html:15
 msgid "Original"
 msgstr "Texto original"
@@ -5395,15 +5570,6 @@ msgstr "Exportar"
 #: templates/gentelella/translations/index.html:33
 msgid "Only the texts already translated"
 msgstr "Solo los textos ya traducidos"
-
-#: templates/gentelella/translations/index.html:34
-msgid "Download JSON"
-msgstr "Descargar JSON"
-
-#: templates/gentelella/translations/index.html:38
-#: templates/gentelella/translations/index.html:43
-msgid "Import"
-msgstr "Importar"
 
 #: templates/gentelella/translations/index.html:41
 msgid "Translations file"
@@ -5755,7 +5921,7 @@ msgstr "idioma desconocido %(code)s: el proyecto ofrece %(known)s"
 msgid "the translations are an object {language: text}"
 msgstr "las traducciones son un objeto {idioma: texto}"
 
-#: translations/store.py:168 translations/transfer.py:225
+#: translations/store.py:168 translations/transfer.py:233
 #, python-format
 msgid "there is no LOV %s"
 msgstr "no existe la LOV %s"
@@ -5768,92 +5934,87 @@ msgstr "un valor es un texto de 1 a 255 caracteres"
 msgid "an object {language: label}"
 msgstr "un objeto {idioma: etiqueta}"
 
-#: translations/transfer.py:150
+#: translations/transfer.py:158
 msgid "an object {language: text}"
 msgstr "un objeto {idioma: texto}"
 
-#: translations/transfer.py:162
+#: translations/transfer.py:170
 msgid "a translations file is a JSON object"
 msgstr "un archivo de traducciones es un objeto JSON"
 
-#: translations/transfer.py:166
+#: translations/transfer.py:174
 #, python-format
 msgid "version %r is not supported"
 msgstr "la versión %r no está soportada"
 
-#: translations/transfer.py:173
+#: translations/transfer.py:181
 msgid "a list"
 msgstr "una lista"
 
-#: translations/transfer.py:179
+#: translations/transfer.py:187
 msgid "djgentelella.designs is not installed"
 msgstr "djgentelella.designs no está instalado"
 
-#: translations/transfer.py:183
+#: translations/transfer.py:191
 msgid "a page is {site, path, texts}"
 msgstr "una página es {site, path, texts}"
 
-#: translations/transfer.py:187
+#: translations/transfer.py:195
 #, python-format
 msgid "there is no page %(path)s in %(site)s"
 msgstr "no existe la página %(path)s en %(site)s"
 
-#: translations/transfer.py:188 translations/transfer.py:210
-#: translations/views.py:239
-msgid "global"
-msgstr "global (todos los sitios)"
-
-#: translations/transfer.py:194
+#: translations/transfer.py:202
 msgid "a text is {key, translations}"
 msgstr "un texto es {key, translations}"
 
-#: translations/transfer.py:204
+#: translations/transfer.py:212
 msgid "a menu item is {site, key, translations}"
 msgstr "un ítem de menú es {site, key, translations}"
 
-#: translations/transfer.py:208
+#: translations/transfer.py:216
 #, python-format
 msgid "there is no menu item %(key)s in %(site)s"
 msgstr "no existe el ítem de menú %(key)s en %(site)s"
 
-#: translations/transfer.py:220
+#: translations/transfer.py:228
 msgid "a LOV value is {lov, value, translations}"
 msgstr "un valor de LOV es {lov, value, translations}"
 
-#: translations/transfer.py:228
+#: translations/transfer.py:236
 #, python-format
 msgid "you may not translate the LOV %s"
 msgstr "no puede traducir la LOV %s"
 
-#: translations/views.py:189 translations/views.py:236
-#: translations/views.py:268
+#: translations/views.py:190 translations/views.py:237
+#: translations/views.py:269
 msgid "The translations were saved."
 msgstr "Las traducciones se guardaron."
 
-#: translations/views.py:212
+#: translations/views.py:213
 #, python-format
 msgid "Translations of page %s"
 msgstr "Traducciones de la página %s"
 
-#: translations/views.py:243
+#: translations/views.py:244
 msgid "Translations of the menu"
 msgstr "Traducciones del menú"
 
-#: translations/views.py:274
+#: translations/views.py:275
 #, python-format
 msgid "Translations of the list %s"
 msgstr "Traducciones de la lista %s"
 
-#: translations/views.py:333
+#: translations/views.py:334
 #, python-format
 msgid "Choose a JSON file of translations (at most %d MB)."
 msgstr "Elija un archivo JSON de traducciones (de %d MB como máximo)."
 
-#: translations/views.py:339
+#: translations/views.py:340 views/lovs.py:231
 msgid "The file is not valid JSON."
 msgstr "El archivo no es JSON válido."
 
-#: translations/views.py:354
+#: translations/views.py:355
 #, python-format
 msgid ""
 "The file is valid: %(pages)d pages, %(menus)d menu items and %(lovs)d lists "
@@ -5862,7 +6023,7 @@ msgstr ""
 "El archivo es válido: cambiarían %(pages)d páginas, %(menus)d ítems de menú "
 "y %(lovs)d listas."
 
-#: translations/views.py:358
+#: translations/views.py:359
 #, python-format
 msgid "Imported: %(pages)d pages, %(menus)d menu items and %(lovs)d lists."
 msgstr ""
@@ -5888,51 +6049,51 @@ msgstr "No se pudo restaurar el registro."
 msgid "Deleted object"
 msgstr "Objeto eliminado"
 
-#: views/dynamic.py:62
+#: views/dynamic.py:63
 msgid "The body is not valid json."
 msgstr "El cuerpo no es json válido."
 
-#: views/dynamic.py:64
+#: views/dynamic.py:65
 msgid "The body must be a json object."
 msgstr "El cuerpo debe ser un objeto json."
 
-#: views/dynamic.py:68
+#: views/dynamic.py:69
 msgid "Expected {\"token\": str, \"data\": {field: value}}."
 msgstr "Se esperaba {\"token\": str, \"data\": {campo: valor}}."
 
-#: views/dynamic.py:73
+#: views/dynamic.py:74
 msgid "The form expired, reload the page."
 msgstr "El formulario expiró, recargue la página."
 
-#: views/dynamic.py:75
+#: views/dynamic.py:76
 msgid "Invalid signature."
 msgstr "Firma inválida."
 
-#: views/dynamic.py:79
+#: views/dynamic.py:80
 msgid "This form was rendered for another user."
 msgstr "Este formulario se generó para otro usuario."
 
-#: views/dynamic.py:83 views/dynamic.py:85
+#: views/dynamic.py:84 views/dynamic.py:86
 msgid "Unknown form."
 msgstr "Formulario desconocido."
 
-#: views/dynamic.py:90
+#: views/dynamic.py:91
 msgid "Method not declared in dynamic_actions."
 msgstr "Método no declarado en dynamic_actions."
 
-#: views/dynamic.py:94 views/dynamic.py:106 views/dynamic.py:121
+#: views/dynamic.py:95 views/dynamic.py:107 views/dynamic.py:122
 msgid "Permission denied."
 msgstr "Permiso denegado."
 
-#: views/dynamic.py:119
+#: views/dynamic.py:120 views/dynamic.py:137
 msgid "Unknown list of values."
 msgstr "Lista de valores desconocida."
 
-#: views/dynamic.py:125
+#: views/dynamic.py:126
 msgid "page must be an integer."
 msgstr "page debe ser un entero."
 
-#: views/dynamic.py:127
+#: views/dynamic.py:128
 #, python-format
 msgid "page must be between 1 and %(max)d."
 msgstr "page debe estar entre 1 y %(max)d."
@@ -5954,6 +6115,52 @@ msgstr "Escriba una dirección."
 msgid "The geocoder did not answer."
 msgstr "El geocodificador no respondió."
 
+#: views/lovs.py:71 views/lovs.py:73
+msgid "It is not valid JSON."
+msgstr "No es JSON válido."
+
+#: views/lovs.py:80
+msgid "The parameters, as JSON: [\"country\"]"
+msgstr "Los parámetros, en JSON: [\"country\"]"
+
+#: views/lovs.py:82
+msgid "As JSON: [\"app.codename\"]"
+msgstr "En JSON: [\"app.codename\"]"
+
+#: views/lovs.py:84
+msgid "As JSON: {\"datasource\": \"\", \"value\": \"pk\", \"label\": \"\"}"
+msgstr "En JSON: {\"datasource\": \"\", \"value\": \"pk\", \"label\": \"\"}"
+
+#: views/lovs.py:113
+msgid "A value and its label go together."
+msgstr "Un valor y su etiqueta van juntos."
+
+#: views/lovs.py:183
+msgid "There is already a list with that name."
+msgstr "Ya hay una lista con ese nombre."
+
+#: views/lovs.py:190
+msgid "The list was saved."
+msgstr "La lista se guardó."
+
+#: views/lovs.py:201
+msgid "The list was deleted."
+msgstr "La lista se borró."
+
+#: views/lovs.py:225
+#, python-format
+msgid "Choose a JSON file of at most %d MB."
+msgstr "Elija un archivo JSON de %d MB como mucho."
+
+#: views/lovs.py:236
+msgid "The file is valid."
+msgstr "El archivo es válido."
+
+#: views/lovs.py:241
+#, python-format
+msgid "Imported: %(created)d new lists and %(updated)d changed."
+msgstr "Importado: %(created)d listas nuevas y %(updated)d cambiadas."
+
 #: views/markdown.py:17
 msgid "The text is too long to preview."
 msgstr "El texto es demasiado largo para previsualizarlo."
@@ -5971,7 +6178,7 @@ msgstr "Desconocido"
 msgid "%(value)s of %(stars)s"
 msgstr "%(value)s de %(stars)s"
 
-#: widgets/extras.py:62 widgets/lov.py:100 widgets/maps.py:87
+#: widgets/extras.py:62 widgets/lov.py:113 widgets/maps.py:87
 msgid "Clear"
 msgstr "Limpiar"
 
@@ -6015,7 +6222,12 @@ msgstr "Imagen actual"
 msgid "New image"
 msgstr "Imagen nueva"
 
-#: widgets/lov.py:102
+#: widgets/lov.py:51
+#, python-format
+msgid "The list of values %s is not available."
+msgstr "La lista de valores %s no está disponible."
+
+#: widgets/lov.py:115
 msgid "Select an element"
 msgstr "Seleccione un elemento"
 

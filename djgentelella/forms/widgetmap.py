@@ -86,6 +86,8 @@ WIDGETS = {
         'ClearableFileInput', 'DateMaskInput', 'DateTimeMaskInput',
         'EmailMaskInput', 'PhoneNumberMaskInput', 'ColorInput', 'NullBooleanSelect',
     )},
+    'LOVSelect': 'djgentelella.widgets.lov.LOVSelect',
+    'LOVPopupSelect': 'djgentelella.widgets.lov.LOVPopupSelect',
     'EditorTinymce': 'djgentelella.widgets.tinymce.EditorTinymce',
     'TextareaWysiwyg': 'djgentelella.widgets.wysiwyg.TextareaWysiwyg',
     'TaggingInput': 'djgentelella.widgets.tagging.TaggingInput',
@@ -124,19 +126,23 @@ TREE_FORM_FIELDS = {
 }
 #: Chunked uploads: an API takes the upload token (``ChunkedFileField``), not
 #: the base64 content.
+#: Widgets of a list of values (``lov`` is required).
+LOV_WIDGETS = frozenset({'LOVSelect', 'LOVPopupSelect'})
 UPLOAD_WIDGETS = frozenset({'FileChunkedUpload', 'PDFViewerWidget'})
 
 #: Widgets offered for each kind of field. The first usable one is the default;
 #: new widgets go at the end of their lists, so no default changes.
 WIDGETS_BY_KIND = {
     'string': ['TextInput', 'Textarea', 'TaggingInput', 'PhoneNumberMaskInput',
-               'ColorInput', 'ComboboxInput', 'QRCodeInput', 'GeocodedAddressInput'],
-    'slug': ['TextInput'],
+               'ColorInput', 'ComboboxInput', 'QRCodeInput', 'GeocodedAddressInput',
+               'LOVSelect', 'LOVPopupSelect'],
+    'slug': ['TextInput', 'LOVSelect', 'LOVPopupSelect'],
     'email': ['EmailInput', 'EmailMaskInput', 'TextInput'],
     'url': ['URLInput', 'TextInput', 'QRCodeInput'],
     'text': ['Textarea', 'EditorTinymce', 'TextareaWysiwyg', 'TextInput',
              'MarkdownInput'],
-    'integer': ['NumberInput', 'StarRatingInput', 'RangeInput'],
+    'integer': ['NumberInput', 'StarRatingInput', 'RangeInput', 'LOVSelect',
+                'LOVPopupSelect'],
     'decimal': ['FloatInput', 'NumberInput', 'RangeInput'],
     'float': ['FloatInput', 'NumberInput', 'RangeInput'],
     'boolean': ['YesNoInput', 'CheckboxInput', 'SwitchInput'],
@@ -222,6 +228,12 @@ WIDGET_OPTIONS = {
         'quality': {**_NUMBER, 'minimum': 0.1, 'maximum': 1, 'default': 0.9,
                     'title': 'Quality (JPEG and WEBP)'},
     },
+    **{key: {
+        'lov': {'type': 'string', 'minLength': 1, 'maxLength': 100, 'x-lov': True,
+                'title': 'List of values'},
+        'parents': {'type': 'object', 'additionalProperties': FIELD_NAME,
+                    'title': 'Parameter of the list: field of the form'},
+    } for key in sorted(LOV_WIDGETS)},
     'GeocodedAddressInput': {
         'point_field': {**FIELD_NAME,
                         'title': 'Point field of the form the place fills'},
@@ -293,6 +305,7 @@ def widget_options(key):
     the options :data:`WIDGET_OPTIONS` declares and no other (an empty
     ``properties`` for a widget without options)."""
     return {'type': 'object', 'additionalProperties': False,
+            **({'required': ['lov']} if key in LOV_WIDGETS else {}),
             'properties': dict(WIDGET_OPTIONS.get(key, {}))}
 
 

@@ -150,7 +150,8 @@ def translations_index(request):
             sum(1 for item in items if not (item.translations or {}).get(code))
             for code, _name in languages]}]
     if 'lovs' in sections:
-        for name, lov in sorted(lovs.get_lovs().items()):
+        for name, lov in sorted(lovs.get_lovs(
+                site=get_current_site(request)).items()):
             if not lov.has_permission(request):
                 continue
             rows = store.lov_rows(lov, request)
@@ -251,7 +252,7 @@ def translate_lov(request, name):
     """The labels of one LOV's values."""
     _require(request, 'lovs')
     try:
-        lov = lovs.get_lov(name)
+        lov = lovs.get_lov(name, get_current_site(request), request)
     except LookupError:
         raise Http404() from None
     if not lov.has_permission(request):
@@ -260,7 +261,7 @@ def translate_lov(request, name):
         update = {}
         for value, texts in _rows_from_post(request, _count(request)):
             update[value] = texts
-        errors = store.save_lov(name, update)
+        errors = store.save_lov(name, update, get_current_site(request))
         if errors:
             for error in errors:
                 messages.error(request, str(error))

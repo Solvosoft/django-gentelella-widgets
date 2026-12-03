@@ -55,7 +55,7 @@ _registry = {}
 
 class LOV:
     def __init__(self, name, func, depends_on=(), perms=(), login_required=True,
-                 page_size=20, all_values=None, owner=''):
+                 page_size=20, all_values=None, owner='', overridable=False):
         if isinstance(depends_on, str) or isinstance(perms, str):
             raise ImproperlyConfigured(
                 'register_lov(%r): depends_on and perms are lists' % name)
@@ -69,9 +69,16 @@ class LOV:
         #: Who registered it (``'djodo.app.<slug>'``...): a label to list
         #: the LOVs of one owner, with no effect on permissions or the Site.
         self.owner = owner or ''
+        #: Whether a list of the database may replace or hide it.
+        self.overridable = overridable
 
     def __repr__(self):
         return '<LOV %s depends_on=%r>' % (self.name, self.depends_on)
+
+    @property
+    def translation_key(self):
+        """The ``LOVTranslation.lov`` of its labels."""
+        return self.name
 
     def has_permission(self, request):
         user = getattr(request, 'user', None)
@@ -135,7 +142,7 @@ class LOV:
             return pairs
         codes = translations.candidates(language)
         rows = apps.get_model('djgentelella', 'LOVTranslation').objects.filter(
-            lov=self.name, language__in=codes,
+            lov=self.translation_key, language__in=codes,
             value__in={str(value) for value, _label in pairs}).values_list(
             'value', 'language', 'label')
         found = {}
@@ -165,6 +172,22 @@ class LOV:
             return []
         return [_pair(row) for row in rows]
 
+    def labels(self, values, parents=None, request=None):
+        """``{str(value): label}`` of those of ``values`` the LOV has, in one
+        query when it is a queryset."""
+        wanted = {str(value) for value in values}
+        if not wanted:
+            return {}
+        try:
+            result = self.evaluate(request, parents, '')
+            if isinstance(result, QuerySet):
+                narrowed = _filter_value(result, wanted, '__in')
+                result = result if narrowed is None else narrowed
+            pairs = [pair for pair in map(_pair, result) if str(pair[0]) in wanted]
+        except (LookupError, *INVALID_VALUE_ERRORS):
+            return {}
+        return {str(value): label for value, label in self.translate(pairs)}
+
     def contains(self, value, parents=None, request=None):
         return self.find(value, parents, request) is not None
 
@@ -173,18 +196,18 @@ class LOV:
         return None if pair is None else pair[1]
 
 
-def _filter_value(queryset, value):
+def _filter_value(queryset, value, lookup=''):
     """``queryset`` reduced to the row whose option value is ``value``, the
     same value :meth:`LOV.page` offers: the pk of a queryset of models, the
     first column of a ``values_list()`` or ``values()``. None when that column
     cannot be filtered on; the rows are compared one by one then."""
     if issubclass(queryset._iterable_class, ModelIterable):
-        return queryset.filter(pk=value)
+        return queryset.filter(**{'pk' + lookup: value})
     column = next(iter(queryset.query.selected or ()), None)
     if column is None:
         return None
     try:
-        return queryset.filter(**{column: value})
+        return queryset.filter(**{column + lookup: value})
     except FieldError:
         return None
 
@@ -200,7 +223,7 @@ def _pair(row):
 
 
 def register_lov(name, depends_on=(), perms=(), login_required=True, page_size=20,
-                 all_values=None, owner=''):
+                 all_values=None, owner='', overridable=False):
     """Register the decorated function as the LOV ``name``.
 
     ``perms`` are checked with ``user.has_perms``; ``login_required=False``
@@ -209,6 +232,9 @@ def register_lov(name, depends_on=(), perms=(), login_required=True, page_size=2
     the parents, for the translation screen. ``owner`` is a free label of who
     registered it (``get_lovs(owner=...)`` lists them), like the ``tags`` of a
     pipeline process: it changes neither the permissions nor the Site.
+    ``overridable``: a ``ListOfValues`` of the same name, in a Site or global,
+    may replace or hide it; by default none can, so what the code validates
+    with it cannot be widened from the database.
     """
     if not isinstance(name, str) or not name or '/' in name:
         raise ImproperlyConfigured('A LOV name is a non empty string without /')
@@ -216,7 +242,8 @@ def register_lov(name, depends_on=(), perms=(), login_required=True, page_size=2
     def decorator(func):
         _registry[name] = LOV(name, func, depends_on=depends_on, perms=perms,
                               login_required=login_required, page_size=page_size,
-                              all_values=all_values, owner=owner)
+                              all_values=all_values, owner=owner,
+                              overridable=overridable)
         return func
     return decorator
 
@@ -226,22 +253,84 @@ def autodiscover():
     autodiscover_once('gtlovs')
 
 
-def get_lov(name):
-    """The LOV registered as ``name``; LookupError if there is none."""
+#: ``get_lov()`` without a Site: only the LOVs in code.
+CODE_ONLY = object()
+
+
+def code_lov(name):
+    """The LOV registered as ``name``, or ``None``."""
     if name not in _registry:
         autodiscover()
-    try:
-        return _registry[name]
-    except KeyError:
-        raise LookupError('No LOV registered as %r' % name) from None
+    return _registry.get(name)
 
 
-def get_lovs(owner=None):
-    """``{name: LOV}``; only those of ``owner`` when given."""
+def get_lov(name, site=CODE_ONLY, request=None):
+    """The LOV ``name``; LookupError if there is none.
+
+    With ``site`` -- a Site, or ``None`` for the global scope -- a
+    ``ListOfValues`` of that Site comes first, then a global one, then the one
+    in code; one that is not ``overridable`` is always the one in code. A
+    disabled row hides what is behind it. ``request`` keeps the rows read.
+    Without ``site``, only the LOVs in code.
+    """
+    found = code_lov(name)
+    if site is not CODE_ONLY and (found is None or found.overridable):
+        # It imports this module.
+        from djgentelella.lov_store import stored_lov  # noqa: PLC0415 (circular)
+        hidden, stored = stored_lov(name, site, request)
+        if hidden:
+            found = None
+        elif stored is not None:
+            return stored
+    if found is None:
+        raise LookupError('No LOV registered as %r' % name)
+    return found
+
+
+def get_lovs(owner=None, site=CODE_ONLY):
+    """``{name: LOV}``; only those of ``owner`` when given. With ``site``,
+    those of the database too, as :func:`get_lov` resolves them."""
     autodiscover()
+    found = dict(_registry)
+    if site is not CODE_ONLY:
+        # It imports this module.
+        from djgentelella.lov_store import stored_lovs  # noqa: PLC0415 (circular)
+        for name, (hidden, stored) in stored_lovs(site).items():
+            if name in found and not found[name].overridable:
+                continue
+            if hidden:
+                found.pop(name, None)
+            elif stored is not None:
+                found[name] = stored
     if owner is None:
-        return dict(_registry)
-    return {name: lov for name, lov in _registry.items() if lov.owner == owner}
+        return found
+    return {name: lov for name, lov in found.items() if lov.owner == owner}
+
+
+def form_lov(name, request=None, site=CODE_ONLY):
+    """The LOV of a form: of the Site of ``request``, else of ``site``. One of
+    a Site that is gone is a :class:`MissingLOV`; one only in code raises
+    ``LookupError``, a mistake of the code."""
+    if request is not None:
+        # sites imports the models.
+        from djgentelella.sites import get_current_site  # noqa: PLC0415
+        site = get_current_site(request)
+    if site is CODE_ONLY:
+        return get_lov(name)
+    try:
+        return get_lov(name, site, request)
+    except LookupError:
+        return MissingLOV(name)
+
+
+class MissingLOV(LOV):
+    """What a field of a Site uses when its list is gone: no options."""
+
+    def __init__(self, name):
+        super().__init__(name, lambda request, q='': [])
+
+    def has_permission(self, request):
+        return False
 
 
 def unregister_lov(name):

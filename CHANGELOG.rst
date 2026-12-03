@@ -17,6 +17,9 @@ New features
   ``parent_perms`` (a list or by action), ``parent_site_field`` and
   ``has_parent_permission()``; overriding ``get_parent_queryset()`` skips none.
   ``BaseInlineObjectManagement`` has it.
+* Lists of values in the database, by Site (``ListOfValues``, migration 0030), with
+  their screen (``gt-lovs/``), transfer and commands; ``LOVSerializerField`` and the
+  LOV widgets in the forms of a design. ``GTForm(request=)``.
 * Computed columns (``computed``) and control breaks with subtotals of the whole
   group (``break``) in the query parameters of the data sources, their exports and
   the designs.

@@ -34,7 +34,7 @@ from djgentelella import lov as lovs
 from djgentelella import translations as core
 from djgentelella.designs.jsonschema import Error
 from djgentelella.models import MenuItem
-from djgentelella.sites import site_q
+from djgentelella.sites import get_current_site, site_q
 from djgentelella.translations import store
 
 __all__ = ['ALL_SITES', 'FORMAT', 'VERSION', 'export_translations',
@@ -62,6 +62,13 @@ def _only(texts, languages):
     if languages is None:
         return dict(texts)
     return {code: text for code, text in texts.items() if code in languages}
+
+
+def _lov_site(request, site):
+    """The Site whose LOVs are translated: the request's, else ``site``."""
+    if request is not None:
+        return get_current_site(request)
+    return None if site is ALL_SITES else site
 
 
 def _pages(site=ALL_SITES):
@@ -119,7 +126,8 @@ def export_translations(*, languages=None, sections=SECTIONS, request=None,
         data['menus'] = menus
     if 'lovs' in sections:
         rows = []
-        for name, lov in sorted(lovs.get_lovs().items()):
+        for name, lov in sorted(lovs.get_lovs(
+                site=_lov_site(request, site)).items()):
             if request is not None and not lov.has_permission(request):
                 continue
             for value, label, found in store.lov_rows(lov, request):
@@ -220,7 +228,7 @@ def _plan(data, request=None, site=ALL_SITES):
             errors.append(Error(where, _('a LOV value is {lov, value, translations}')))
             continue
         try:
-            lov = lovs.get_lov(entry['lov'])
+            lov = lovs.get_lov(entry['lov'], _lov_site(request, site), request)
         except LookupError:
             errors.append(Error(where, _('there is no LOV %s') % entry['lov']))
             continue
@@ -261,7 +269,8 @@ def import_translations(data, *, dry_run=False, request=None, site=ALL_SITES):
         with transaction.atomic():
             for kind, target, update, where in work:
                 save, section = savers[kind]
-                found = save(target, update)
+                found = save(target, update, _lov_site(request, site)) \
+                    if kind == 'lov' else save(target, update)
                 if found:
                     errors.extend(Error(where + error.path.lstrip('$'),
                                         error.message) for error in found)

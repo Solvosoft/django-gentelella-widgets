@@ -1,0 +1,41 @@
+{% extends 'gentelella/base.html' %}
+{% load i18n %}
+{% block title %}{% trans 'Lists of values' %}{% endblock %}
+{% block content %}
+<div class="x_panel gt-lovs">
+  <div class="x_title"><h2>{% trans 'Lists of values' %} <small>{% if site %}{{ site }}{% else %}{% trans 'global' %}{% endif %}</small></h2><div class="clearfix"></div></div>
+  <div class="x_content">
+    {% if can_add %}<p><a class="btn btn-sm btn-success" href="{% url 'gt_lovs_add' %}"><i class="fa fa-plus" aria-hidden="true"></i> {% trans 'New list' %}</a></p>{% endif %}
+    <table class="table table-sm table-striped">
+      <thead><tr><th>{% trans 'Name' %}</th><th>{% trans 'Label' %}</th><th>{% trans 'Type' %}</th><th>{% trans 'Enabled' %}</th><th></th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.name }}{% if row.name in ignored %} <span class="badge bg-warning text-dark">{% trans 'the one in code is used' %}</span>{% endif %}</td>
+        <td>{{ row.label }}</td><td>{{ row.get_kind_display }}</td>
+        <td>{{ row.enabled|yesno }}</td>
+        <td class="text-end">
+          {% if can_edit %}<a class="btn btn-sm btn-outline-primary" href="{% url 'gt_lovs_edit' row.pk %}">{% trans 'Edit' %}</a>{% endif %}
+          {% if can_translate and row.enabled %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'gt_translations_lov' row.name %}">{% trans 'Translate' %}</a>{% endif %}
+          {% if can_delete %}<form method="post" action="{% url 'gt_lovs_delete' row.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" onclick="return confirm('{% trans 'Delete this list?' %}')">{% trans 'Delete' %}</button></form>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% for row in others %}
+      <tr class="text-muted"><td>{{ row.name }}</td><td>{{ row.label }}</td><td>{{ row.get_kind_display }}</td><td>{{ row.enabled|yesno }}</td><td class="text-end">{% trans 'global' %}</td></tr>
+      {% endfor %}
+      {% if not rows and not others %}<tr><td colspan="5" class="text-muted">{% trans 'There are no lists.' %}</td></tr>{% endif %}
+      </tbody>
+    </table>
+    <p><a class="btn btn-sm btn-secondary" href="{% url 'gt_lovs_export' %}"><i class="fa fa-download" aria-hidden="true"></i> {% trans 'Download JSON' %}</a></p>
+    {% if can_add and can_edit %}
+    <form method="post" action="{% url 'gt_lovs_import' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="file" name="file" accept="application/json" class="form-control form-control-sm w-auto d-inline-block" aria-label="{% trans 'File' %}">
+      <label class="ms-2"><input type="checkbox" name="dry_run" value="1"> {% trans 'Only check it' %}</label>
+      <button class="btn btn-sm btn-secondary">{% trans 'Import' %}</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

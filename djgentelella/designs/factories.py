@@ -81,6 +81,7 @@ from djgentelella.permission_management import (
     AllPermissionByAction, all_permission, get_actions_by_perms,
 )
 from djgentelella.serializers import GTDateField, GTDateTimeField, GTMarkdownHTMLField
+from djgentelella.serializers.lov import LOVSerializerField
 from djgentelella.serializers.selects import GTS2SerializerBase
 from djgentelella.sites import site_q
 
@@ -329,6 +330,14 @@ def _display_method(name, many):
     return get_display
 
 
+def _lov_display(name):
+    def get_display(self, obj) -> str:
+        field = self.fields[name]
+        found = field.to_representation(field.get_attribute(obj))
+        return found['text'] if found else ''
+    return get_display
+
+
 def display_fields(build):
     """The list fields the detail shows as text: relations and choices."""
     return [name for name in build.list_fields
@@ -347,6 +356,32 @@ def markdown_fields(build):
         return []
     return [form_field.name for form_field in form.fields
             if form_field.widget == MARKDOWN_WIDGET]
+
+
+def lov_fields(build):
+    """``{field: options}`` of the fields of the form with a list of values."""
+    form = getattr(build, 'form', None)
+    if form is None:
+        return {}
+    return {form_field.name: form_field.options for form_field in form.fields
+            if form_field.widget in widgetmap.LOV_WIDGETS}
+
+
+def _lov_field(build, name, read=False):
+    """The :class:`~djgentelella.serializers.lov.LOVSerializerField` of a field
+    with a list of values, or ``None``."""
+    options = lov_fields(build).get(name)
+    if options is None:
+        return None
+    model_field = build.model._meta.get_field(name)
+    integer = field_kind(build.model, name) == 'integer'
+    return LOVSerializerField(
+        options['lov'], parents=options.get('parents'),
+        coerce=int if integer else None, read_only=read,
+        **({} if read else {
+            'required': not (model_field.blank or model_field.has_default()),
+            'allow_null': model_field.null,
+            'allow_blank': model_field.blank and not integer}))
 
 
 def read_fields(build):
@@ -380,7 +415,8 @@ def _make_serializer(build, role):
     if role == 'list':
         names = build.list_fields
         for name in names:
-            declared = _list_field(opts.get_field(name))
+            declared = _lov_field(build, name, read=True) \
+                or _list_field(opts.get_field(name))
             if declared is not None:
                 attrs[name] = declared
         attrs['actions'] = serializers.SerializerMethodField()
@@ -393,7 +429,8 @@ def _make_serializer(build, role):
     elif role == 'write':
         names = build.form.field_names
         for name in names:
-            declared = _write_field(opts.get_field(name), name in uploads)
+            declared = _lov_field(build, name) \
+                or _write_field(opts.get_field(name), name in uploads)
             if declared is not None:
                 attrs[name] = declared
         meta_fields = list(names)
@@ -401,10 +438,15 @@ def _make_serializer(build, role):
     elif role == 'read':
         names = read_fields(build)
         for name in names:
-            declared = _read_field(opts.get_field(name), name in uploads)
+            declared = _lov_field(build, name, read=True) \
+                or _read_field(opts.get_field(name), name in uploads)
             if declared is not None:
                 attrs[name] = declared
         meta_fields = ['id'] + names
+        for name in lov_fields(build):
+            attrs[name + '_display'] = serializers.SerializerMethodField()
+            attrs['get_%s_display' % name] = _lov_display(name)
+            meta_fields.append(name + '_display')
         for name in display_fields(build):
             kind = field_kind(model, name)
             if kind == 'choices':
@@ -782,7 +824,7 @@ class ManagementMixin:
     def detail_template(self, request, *args, **kwargs):
         """The squirrelly template of the detail modal (escaped by squirrelly)."""
         build = self.gtdesign_build
-        shown = set(display_fields(build))
+        shown = set(display_fields(build)) | set(lov_fields(build))
         markdown = set(markdown_fields(build))
         rows = []
         for name in build.list_fields:
@@ -1270,8 +1312,9 @@ class DesignCRUDMixin(CRUDMixin):
     def get_form(self, *args, **kwargs):
         # The choices of a relation to a model with a site_field: the rows of
         # the request's Site and the global ones.
-        return limit_form_choices(super().get_form(*args, **kwargs),
-                                  request_site(self.request))
+        form = super().get_form(*args, **kwargs)
+        form.request = self.request
+        return limit_form_choices(form, request_site(self.request))
 
     def get_success_url(self):
         return self.gtdesign_base()

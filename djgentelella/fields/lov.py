@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Model
 from django.utils.translation import gettext_lazy as _
 
-from djgentelella.lov import get_lov
+from djgentelella.lov import CODE_ONLY, form_lov
 from djgentelella.widgets.lov import LOVSelect, LOVSelectMultiple
 
 
@@ -24,9 +24,27 @@ class LOVFieldMixin:
     }
     widget_class = LOVSelect
 
-    def __init__(self, lov, *, parents=None, coerce=None, widget=None, **kwargs):
-        """``lov`` is the registered name; ``parents`` maps a parameter of the
-        LOV to the form field that holds it when the names differ."""
+    def __init__(self, lov=None, *, parents=None, coerce=None, widget=None,
+                 site=CODE_ONLY, keep_current=False, **kwargs):
+        """``lov`` is the name of the LOV; ``parents`` maps a parameter of the
+        LOV to the form field that holds it when the names differ.
+
+        Without ``lov`` (a class in ``Meta.field_classes``) both are those of
+        the ``widget``. The LOV is the one of the Site of ``form.request``, else
+        of ``site`` -- by default, only the LOVs in code --; one that is gone
+        leaves a Site's field without options. With ``keep_current`` the initial
+        value is accepted even when the LOV has it no more."""
+        if lov is None:
+            if isinstance(widget, type) or not getattr(widget, 'lov', None):
+                raise TypeError('%s needs the name of a LOV, or a widget with one'
+                                % type(self).__name__)
+            lov, parents = widget.lov, parents or widget.parents
+        # What a model field gives the form field of its own class.
+        for name in ('max_length', 'min_value', 'max_value', 'strip', 'empty_value'):
+            kwargs.pop(name, None)
+        self.site = site
+        self.keep_current = keep_current
+        self.name = None
         self.lov_name = lov
         self.parents = dict(parents or {})
         self.coerce = coerce
@@ -39,11 +57,15 @@ class LOVFieldMixin:
 
     @property
     def lov(self):
-        return get_lov(self.lov_name)
+        form = self._form()
+        return form_lov(self.lov_name, getattr(form, 'request', None),
+                        getattr(form, 'gt_site', self.site))
 
     def get_bound_field(self, form, field_name):
         # Every form deep-copies its fields, so this state is per form.
         self._form_ref = weakref.ref(form)
+        self.name = field_name
+        self.widget.lov_site = getattr(form, 'gt_site', self.site)
         self.widget.lov_prefix = form.prefix or ''
         self.widget.lov_parent_values = self.parent_values()
         self.widget.lov_request = getattr(form, 'request', None)
@@ -77,8 +99,15 @@ class LOVFieldMixin:
 
     def valid_value(self, value):
         form = self._form()
-        return self.lov.contains(value, self.parent_values(),
-                                 getattr(form, 'request', None))
+        if self.keep_current and form is not None and self.name:
+            initial = form.get_initial_for_field(self, self.name)
+            if initial not in (None, '') and str(_parent_value(initial)) == str(value):
+                return True
+        try:
+            return self.lov.contains(value, self.parent_values(),
+                                     getattr(form, 'request', None))
+        except LookupError:  # the data source of the LOV is not there
+            return False
 
     def _coerce(self, value):
         if self.coerce is None or value in ('', None):
@@ -108,6 +137,19 @@ class LOVChoiceField(LOVFieldMixin, forms.Field):
 
     def clean(self, value):
         return self._coerce(super().clean(value))
+
+
+class LOVIntegerChoiceField(LOVChoiceField):
+    """The same for an integer field of a model: the value as an ``int``, and
+    ``None`` when it is empty."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('coerce', int)
+        super().__init__(*args, **kwargs)
+
+    def clean(self, value):
+        value = super().clean(value)
+        return None if value == '' else value
 
 
 class LOVMultipleChoiceField(LOVFieldMixin, forms.Field):

@@ -214,8 +214,9 @@ class DesignWizardView(GTWizardView):
     def get_form(self, step, data=None):
         # The choices of a relation to a model with a site_field: the rows of
         # the request's Site and the global ones.
-        return limit_form_choices(super().get_form(step, data),
-                                  get_current_site(self.request))
+        form = super().get_form(step, data)
+        form.request = self.request
+        return limit_form_choices(form, get_current_site(self.request))
 
     def get_step_pipeline(self, step):
         # Resolved with the document: a PipelineBuild already.

@@ -26,8 +26,10 @@ from djgentelella.models import (
     PushSubscription,
     PushPreference,
     LOVTranslation,
+    ListOfValues,
 )
 from djgentelella.models import PermissionsCategoryManagement
+from djgentelella.lov_store import clean_lov
 from djgentelella.sites import sites_installed
 from djgentelella.utils import clean_cache
 from django.contrib.admin.models import LogEntry
@@ -260,6 +262,36 @@ class PushPreferenceAdmin(admin.ModelAdmin):
 
 admin.site.register(PushSubscription, PushSubscriptionAdmin)
 admin.site.register(PushPreference, PushPreferenceAdmin)
+
+
+class ListOfValuesForm(forms.ModelForm):
+    """What the screen of the lists checks (lov_store)."""
+
+    class Meta:
+        model = ListOfValues
+        fields = ['site', 'name', 'label', 'owner', 'kind', 'entries', 'source',
+                  'depends_on', 'perms', 'login_required', 'page_size', 'enabled']
+
+    def clean(self):
+        data = super().clean()
+        if not self.errors:
+            row = ListOfValues(**data)
+            clean_lov(row)
+        return data
+
+
+class ListOfValuesAdmin(admin.ModelAdmin):
+    form = ListOfValuesForm
+    list_display = ['name', 'site', 'label', 'kind', 'enabled']
+    list_filter = ['site', 'kind', 'enabled']
+    search_fields = ['name', 'label']
+
+    def save_model(self, request, obj, form, change):
+        obj.updated_by = request.user
+        super().save_model(request, obj, form, change)
+
+
+admin.site.register(ListOfValues, ListOfValuesAdmin)
 
 
 class LOVTranslationAdmin(admin.ModelAdmin):

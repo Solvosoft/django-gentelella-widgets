@@ -40,6 +40,7 @@ from .search.urls import urlpatterns as search_urls
 from .theme.urls import urlpatterns as theme_urls
 from .feedback.urls import urlpatterns as feedback_urls
 from .pwa.urls import urlpatterns as pwa_urls
+from djgentelella.views import lovs
 from djgentelella.translations.urls import urlpatterns as translations_urls
 
 logger = logging.getLogger(__name__)
@@ -193,6 +194,12 @@ base_urlpatterns = [
     path('api/history/', include(history_router.urls)),
     path('gtapis/dynamic/', dynamic_action_view, name='gt-dynamic-action'),
     path('gtapis/lov/<str:name>/', lov_view, name='gt-lov'),
+    path('gt-lovs/', lovs.lov_index, name='gt_lovs'),
+    path('gt-lovs/add/', lovs.lov_edit, name='gt_lovs_add'),
+    path('gt-lovs/<int:pk>/', lovs.lov_edit, name='gt_lovs_edit'),
+    path('gt-lovs/<int:pk>/delete/', lovs.lov_delete, name='gt_lovs_delete'),
+    path('gt-lovs/export/', lovs.lov_export, name='gt_lovs_export'),
+    path('gt-lovs/import/', lovs.lov_import, name='gt_lovs_import'),
     path('gtapis/markdown/preview/', markdown_preview_view,
          name='gt-markdown-preview'),
     path('gtapis/geocode/', geocode_view, name='gt-geocode'),

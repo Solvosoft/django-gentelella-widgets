@@ -103,3 +103,4 @@ from .RowActions_Test import *
 from .RowButtons_Test import *
 from .Computed_Test import *
 from .ComputedDesigns_Test import *
+from .StoredLov_Test import *

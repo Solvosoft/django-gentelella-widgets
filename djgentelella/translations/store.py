@@ -141,7 +141,7 @@ def lov_rows(lov, request=None, limit=1000):
     """``[(value, label, {language: label})]``: the values of the LOV
     (:meth:`~djgentelella.lov.LOV.values`) and those with a translation
     that it did not return, labelled with the value itself."""
-    stored = lov_translations(lov.name)
+    stored = lov_translations(lov.translation_key)
     rows, seen = [], set()
     for value, label in lov.values(request, limit=limit):
         value = str(value)
@@ -155,15 +155,15 @@ def lov_rows(lov, request=None, limit=1000):
 
 
 @retry_on_deadlock
-def save_lov(name, update):
-    """Apply ``update`` (``{value: {language: label}}``) to LOV ``name``:
-    ``[]``, or the errors and nothing written."""
+def save_lov(name, update, site=lov.CODE_ONLY):
+    """Apply ``update`` (``{value: {language: label}}``) to LOV ``name``
+    (of ``site``, with one): ``[]``, or the errors and nothing written."""
     # The blank option of a LOV is shown with the rest, but has no label to keep.
     update = {value: texts for value, texts in update.items()
               if value != '' or not isinstance(texts, dict) or any(texts.values())}
     errors = []
     try:
-        lov.get_lov(name)
+        key = lov.get_lov(name, site).translation_key
     except LookupError:
         errors.append(Error('$', _('there is no LOV %s') % name))
     for value, texts in update.items():
@@ -184,9 +184,9 @@ def save_lov(name, update):
                 text = (text or '').strip()
                 if text:
                     model.objects.update_or_create(
-                        lov=name, value=value, language=code,
+                        lov=key, value=value, language=code,
                         defaults={'label': text})
                 else:
-                    model.objects.filter(lov=name, value=value,
+                    model.objects.filter(lov=key, value=value,
                                          language=code).delete()
     return []

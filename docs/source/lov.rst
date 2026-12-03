@@ -122,9 +122,45 @@ a free string: ``get_lovs(owner=...)`` lists only that owner's and
 label, like the ``tags`` of a pipeline process: it changes neither who may
 open the LOV nor its Site.
 
------------------
-Not yet
------------------
+-------------------------
+Lists in the database
+-------------------------
 
-LOVs stored in the database (a ``StaticLOV`` model per Site) are not part of
-this version.
+A ``ListOfValues`` is a list of one Site, or a global one: its own ``entries``
+(``[{"value", "label", "parents": {"country": "cr"}, "enabled"}]``) or columns of a
+data source (``{"datasource", "value", "label", "filters", "parents", "search"}``),
+with ``depends_on``, ``perms``, ``login_required`` and ``page_size``.
+
+``get_lov(name, site, request)`` looks for it in the Site, then among the global
+ones, then in code; ``get_lov(name)``, only in code. The endpoint and the
+translations use the Site of the request; ``LOVChoiceField``, the one of
+``form.request`` (``GTForm(..., request=request)``) or its ``site=``. A row that is
+not ``enabled`` hides what is behind it. A LOV in code is replaced or hidden only
+with ``register_lov(..., overridable=True)``: what the code validates with it cannot
+be widened from the database. A list of a Site keeps its own translations.
+
+A list over a data source is read as whoever asks: it takes the permission of the
+source besides its ``perms``, and a column the request does not see is a 404.
+
+**In an API** the field is ``djgentelella.serializers.lov.LOVSerializerField(lov,
+parents=, coerce=, keep_current=True)``: it checks what is written, with the parents
+of the data or of the instance, and reads ``{"id", "text"}``. ``keep_current``
+accepts the value the instance has already; ``LOVChoiceField`` has it off by default
+and the forms of a design on. In a ``ModelForm``, ``field_classes = {'x':
+LOVChoiceField}`` (``LOVIntegerChoiceField`` for an integer) takes the LOV from
+``LOVSelect(lov='states', parents={...})``.
+
+**In a design**, ``"widgets": {"state": "LOVSelect"}`` (or ``LOVPopupSelect``) and
+``"widget_options": {"state": {"lov": "states", "parents": {"country": "nation"}}}``
+on a text, slug or integer field without choices. Publishing asks for the list in the
+Site. The cells of a grid have none.
+
+**Moving them**: ``lov_store.export_lovs(site)``, ``validate_lovs(data, site, user)``
+and ``import_lovs(data, site, user, replace=False)`` (all or none, with the
+translations), and the commands ``gtlovs_export`` and ``gtlovs_import``. With
+``user``, a list names only sources and permissions that user has.
+
+**The screen** is ``gt-lovs/``, with the permissions of ``ListOfValues``, for the
+lists of the Site of the request. The global ones are edited in a request without a
+Site, by a superuser or with ``djgentelella.change_global_lov``, and in the admin.
+MySQL has no conditional unique indexes: there two global lists could share a name.

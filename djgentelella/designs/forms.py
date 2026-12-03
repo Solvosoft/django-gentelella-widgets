@@ -28,6 +28,7 @@ from django import forms
 from django.utils.translation import gettext as _
 
 from djgentelella.designs.exposure import limit_form_choices, request_site
+from djgentelella.fields.lov import LOVChoiceField, LOVIntegerChoiceField
 from djgentelella.forms import widgetmap
 from djgentelella.forms.forms import GTForm
 from djgentelella.groute import routes
@@ -69,6 +70,20 @@ def default_form(model, fields=None):
              if is_form_field(model_field)
              and (allowed is None or model_field.name in allowed)]
     return {'model': opts.label, 'fields': names}
+
+
+class DesignLOVField(LOVChoiceField):
+    """The LOV field of a design: a value the row has already is kept."""
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('keep_current', True)
+        super().__init__(*args, **kwargs)
+
+
+class DesignLOVIntegerField(LOVIntegerChoiceField):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('keep_current', True)
+        super().__init__(*args, **kwargs)
 
 
 @dataclass
@@ -123,6 +138,9 @@ class FormBuild:
             if form_field.widget in widgetmap.TREE_FORM_FIELDS:
                 field_classes[form_field.name] = \
                     widgetmap.TREE_FORM_FIELDS[form_field.widget]
+            elif form_field.widget in widgetmap.LOV_WIDGETS:
+                field_classes[form_field.name] = DesignLOVIntegerField \
+                    if form_field.kind == 'integer' else DesignLOVField
         meta = type('Meta', (), {'model': self.model, 'fields': self.field_names,
                                  'widgets': widgets, 'field_classes': field_classes})
         attrs = {'__module__': __name__, 'Meta': meta}
@@ -147,6 +165,7 @@ class FormBuild:
                 if hasattr(form_field, 'queryset'):
                     form_field.queryset = form_field.queryset.none()
         elif request is not None:
+            form.request = request
             limit_form_choices(form, request_site(request))
         return form
 
@@ -211,6 +230,8 @@ def _options_errors(build_path, name, widget, options, by_name, names, rctx):
                 widgetmap.field_kind(by_name[point]) != 'point':
             rctx.error(path + '.point_field',
                        _('%r is not a point field of this form') % (point,))
+    if widget in widgetmap.LOV_WIDGETS:
+        _lov_errors(options, names, name, path, rctx)
     if widget == 'ComboboxInput':
         limit = getattr(by_name[name], 'max_length', None)
         for choice in options.get('choices') or []:
@@ -220,6 +241,23 @@ def _options_errors(build_path, name, widget, options, by_name, names, rctx):
                                                 'the %(limit)d characters of '
                                                 '%(field)s') % {
                     'value': value, 'limit': limit, 'field': name})
+
+
+def _lov_errors(options, names, name, path, rctx):
+    """The LOV of a field, and its ``parents``: each parameter it depends on is
+    a field of the form, not the field itself."""
+    lov = rctx.lov(options['lov'], path + '.lov')
+    if lov is None:
+        return
+    parents = options.get('parents') or {}
+    for param in sorted(set(parents) - set(lov.depends_on)):
+        rctx.error(path + '.parents', _('the list does not depend on %r') % (param,))
+    for param in lov.depends_on:
+        parent = parents.get(param, param)
+        if parent not in names or parent == name:
+            rctx.error(path + '.parents', _('%(field)r, for %(param)r, is not another '
+                                            'field of this form') % {
+                'field': parent, 'param': param})
 
 
 def no_field(model_label, name):
@@ -301,6 +339,8 @@ def build_form(key, data, rctx, path):
             continue
         widget, lookup = found
         options = widget_options.get(name)
+        if options is None and widget in widgetmap.LOV_WIDGETS:
+            options = {}  # its "lov" is required
         if options is not None:
             _options_errors(path, name, widget, options, by_name, names, rctx)
         build.fields.append(FormFieldBuild(

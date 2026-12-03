@@ -63,7 +63,11 @@ class GTForm(forms.Form):
         if 'render_type' in kwargs and hasattr(self, kwargs['render_type']):
             render_type = kwargs.pop('render_type')
 
+        request = kwargs.pop('request', None)
         super().__init__(*args, **kwargs)
+        if request is not None:
+            #: Whoever fills the form: the LOVs of its Site (fields.lov).
+            self.request = request
 
         # Per form, not on self.renderer: that is the renderer every form of
         # the process shares, so setting it there switched the template of

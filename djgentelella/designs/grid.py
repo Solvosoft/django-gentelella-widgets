@@ -418,6 +418,10 @@ class InteractiveGridComponent(RuntimeComponent):
                           rctx, path + '.props')
         if form is None:
             return build
+        if any(item.widget in widgetmap.LOV_WIDGETS for item in form.fields):
+            rctx.error(path + '.props.widgets',
+                       _('a grid has no cells of a list of values'))
+            return build
 
         build.title = props.get('title') or plural(model)
         build.model = model
