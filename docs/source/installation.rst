@@ -467,8 +467,8 @@ types with them.
 Databases
 -----------------
 
-The suite passes on SQLite and PostgreSQL; on MySQL 8.4 a few tests assume what
-the other two have. MySQL and MariaDB have no
+The suite passes on SQLite, PostgreSQL 17 and MySQL 8.4; MariaDB is not tested.
+MySQL and MariaDB have no
 conditional unique indexes, so Django leaves them out (``models.W036``): there
 the *global* rows (those without a Site) of menu keys, settings, design pages
 and flow definitions, and the open events of the alerts, are not unique in the
