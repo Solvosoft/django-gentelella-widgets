@@ -203,14 +203,14 @@ release: sdist
 sdist: clean check-migrations patch-pylp
 	cd demo && python manage.py loaddevstatic && python manage.py createbasejs
 	python -m pylp
-	cd djgentelella && django-admin compilemessages -l es
+	cd djgentelella && django-admin compilemessages -l es --settings=django.conf.global_settings
 	python3 -m build
 	$(MAKE) check-dist
 	ls -l dist
 
 fuzzysdist: patch-pylp
 	cd demo && python manage.py makemigrations && python manage.py loaddevstatic && python manage.py createbasejs
-	cd djgentelella && django-admin compilemessages -l es
+	cd djgentelella && django-admin compilemessages -l es --settings=django.conf.global_settings
 	python -m pylp
 	python3 -m build
 
@@ -229,7 +229,7 @@ messages:
 		--no-obsolete $(JS_IGNORE)
 
 trans:
-	cd djgentelella && django-admin compilemessages --locale es
+	cd djgentelella && django-admin compilemessages --locale es --settings=django.conf.global_settings
 
 menu:
 	cd demo && python manage.py createdemo
