@@ -1,6 +1,21 @@
 Changelog
 ===========
 
+Unreleased
+--------------------
+
+Bug fixes
+""""""""""""""""""
+
+* PDF viewers (digital signature and ``PDFViewerWidget``): with several PDFs on
+  one page, pages past the length of the last PDF loaded failed with
+  "Invalid page request" (pdf.js 5.4 keeps one page count for the whole page).
+  Each viewer restores its own count before asking for a page.
+* A page that fails to render no longer freezes the viewer: the previous, next
+  and page number controls keep working.
+* Digital signature: the page number typed in the input is rendered (it was sent
+  as text and rejected), and the page signed is the page shown.
+
 0.9.0 (2026-12-03)
 --------------------
 

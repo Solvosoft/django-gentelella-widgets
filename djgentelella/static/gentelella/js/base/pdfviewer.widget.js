@@ -58,9 +58,17 @@ $.fn.pdfviewerwidget = function(){
             }
         }
 
+        // pdf.js 5.4 shares one page count (PagesMapper) between all loaded documents
+        function syncPagesMapper() {
+            if (state.pdfDoc && typeof pdfjsLib !== 'undefined' && pdfjsLib.PagesMapper) {
+                pdfjsLib.PagesMapper.instance.pagesNumber = state.pdfDoc.numPages;
+            }
+        }
+
         function renderPage(num) {
             if (!state.pdfDoc || !canvas) return Promise.resolve();
             state.pageRendering = true;
+            syncPagesMapper();
 
             return state.pdfDoc.getPage(num).then(function(page) {
                 var viewport = page.getViewport({ scale: state.scale });
@@ -72,16 +80,18 @@ $.fn.pdfviewerwidget = function(){
                     canvasContext: ctx,
                     viewport: viewport
                 }).promise.then(function() {
-                    state.pageRendering = false;
                     if (pageNumEl) pageNumEl.textContent = num;
                     state.pageNum = num;
-
-                    if (state.pageNumPending !== null) {
-                        var pending = state.pageNumPending;
-                        state.pageNumPending = null;
-                        return renderPage(pending);
-                    }
                 });
+            }).catch(function(error) {
+                console.error('Error rendering PDF page ' + num, error);
+            }).then(function() {
+                state.pageRendering = false;
+                if (state.pageNumPending !== null) {
+                    var pending = state.pageNumPending;
+                    state.pageNumPending = null;
+                    return renderPage(pending);
+                }
             });
         }
 
@@ -139,6 +149,7 @@ $.fn.pdfviewerwidget = function(){
         if (fitWidthBtn) {
             fitWidthBtn.addEventListener('click', function() {
                 if (!state.pdfDoc || !canvasContainer) return;
+                syncPagesMapper();
                 state.pdfDoc.getPage(state.pageNum).then(function(page) {
                     var containerWidth = canvasContainer.offsetWidth - 40;
                     var viewport = page.getViewport({ scale: 1 });

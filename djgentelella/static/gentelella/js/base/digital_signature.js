@@ -224,7 +224,15 @@ class PdfSignatureComponent {
 
     }
 
+    // pdf.js 5.4 shares one page count (PagesMapper) between all loaded documents
+    syncPagesMapper() {
+        if (typeof pdfjsLib !== 'undefined' && pdfjsLib.PagesMapper) {
+            pdfjsLib.PagesMapper.instance.pagesNumber = this.pdfDoc.numPages;
+        }
+    }
+
     adjustScaleToContainer() {
+        this.syncPagesMapper();
         return this.pdfDoc.getPage(this.pageNum).then((page) => {
             const containerWidth = Math.min(this.sub_canvas_container.offsetWidth, 1200);
             const viewport = page.getViewport({scale: 1});
@@ -235,7 +243,17 @@ class PdfSignatureComponent {
 
 
     renderPage(num) {
+        num = parseInt(num, 10);
+        if (!this.pdfDoc || isNaN(num) || num < 1 || num > this.pdfDoc.numPages) {
+            return;
+        }
+
+        this.pageNum = num;
         this.pageRendering = true;
+        this.page_num.textContent = num;
+        this.page_number.value = num;
+        this.syncPagesMapper();
+
         this.pdfDoc.getPage(num).then((page) => {
             const viewport = page.getViewport({scale: this.scale});
             this.canvas.height = viewport.height;
@@ -244,18 +262,17 @@ class PdfSignatureComponent {
             const renderContext = {
                 canvasContext: this.canvas.getContext('2d'), viewport: viewport
             };
-            const renderTask = page.render(renderContext);
-
-            renderTask.promise.then(() => {
-                this.pageRendering = false;
-                if (this.pageNumPending !== null) {
-                    this.renderPage(this.pageNumPending);
-                    this.pageNumPending = null;
-                }
-            });
+            return page.render(renderContext).promise;
+        }).catch((error) => {
+            console.error("Error rendering PDF page " + num, error);
+        }).finally(() => {
+            this.pageRendering = false;
+            if (this.pageNumPending !== null) {
+                const pending = this.pageNumPending;
+                this.pageNumPending = null;
+                this.renderPage(pending);
+            }
         });
-        this.page_num.textContent = num;
-        this.page_number.value = num;
     }
 
     initInteract() {
